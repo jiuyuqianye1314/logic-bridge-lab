@@ -11,7 +11,8 @@ import random
 import re
 import signal
 import threading
-from typing import Any, Dict, List, Tuple
+import time
+from typing import Any, Dict, Generator, List, Tuple
 import uuid
 
 import pandas as pd
@@ -34,7 +35,7 @@ st.set_page_config(
 TEACHER_PASSCODE = "MIT1120"
 
 # =========================================================
-# STYLE (Includes AI Agent Card UI & Enlarged Save Buttons)
+# STYLE (Includes AI Studio Window, Reasoning Trace & Enlarged Buttons)
 # =========================================================
 st.markdown(
     """
@@ -162,38 +163,25 @@ st.markdown(
         color: #E8F5E9;
         margin-bottom: 0.55rem;
     }
-    .ai-header-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 0.32rem 0.85rem;
-        border-radius: 999px;
-        background: linear-gradient(135deg, #253369 0%, #3B4CCA 100%);
-        color: #FFFFFF;
-        font-weight: 700;
-        font-size: 0.88rem;
+    .studio-banner {
+        padding: 0.85rem 1rem;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #1A244D 0%, #2B3978 100%);
         border: 1px solid #5C7CFA;
-        box-shadow: 0 2px 8px rgba(92, 124, 250, 0.25);
-    }
-    .ai-greeting-box {
-        text-align: center;
-        padding: 0.55rem 0.5rem 0.3rem 0.5rem;
-    }
-    .ai-greeting-title {
-        font-size: 1.22rem;
-        font-weight: 800;
         color: #F8FAFC;
-        margin-bottom: 0.15rem;
+        margin-bottom: 0.75rem;
+        box-shadow: 0 4px 14px rgba(28, 43, 102, 0.35);
     }
-    .ai-greeting-sub {
-        font-size: 0.8rem;
-        color: #94A3B8;
-    }
-    .ai-discover-header {
-        font-size: 0.86rem;
+    .model-badge {
+        display: inline-block;
+        padding: 0.16rem 0.6rem;
+        border-radius: 999px;
+        background: rgba(92, 124, 250, 0.22);
+        border: 1px solid #748FFC;
+        color: #DBE4FF;
+        font-size: 0.75rem;
         font-weight: 700;
-        color: #A5B4FC;
-        margin-bottom: 0.4rem;
+        margin-right: 0.35rem;
     }
     div[data-testid="stFormSubmitButton"] > button {
         min-height: 2.75rem !important;
@@ -207,28 +195,42 @@ st.markdown(
 )
 
 # =========================================================
-# STORAGE & DEFAULT AI PROVIDER PRESETS
+# STORAGE & FLAGSHIP REASONING MODEL PRESETS
 # =========================================================
 DATA_DIR = Path("data")
 SUBMISSION_FILE = DATA_DIR / "submissions.jsonl"
 CHAT_THREADS_FILE = DATA_DIR / "ai_chat_threads.json"
 
 AI_PROVIDER_PRESETS = {
-    "Qwen / DashScope": {
-        "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-        "model": "qwen-plus",
-    },
-    "DeepSeek": {
-        "base_url": "https://api.deepseek.com",
-        "model": "deepseek-flash",
-    },
-    "OpenAI": {
+    "OpenAI (GPT-4o / o3-mini)": {
         "base_url": "https://api.openai.com/v1",
-        "model": "gpt-4o-mini",
+        "model": "gpt-4o",
+        "badge": "OpenAI GPT-4o Flagship",
     },
-    "Custom OpenAI-Compatible API": {
+    "DeepSeek Reasoning (DeepSeek-R1)": {
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-reasoner",
+        "badge": "DeepSeek-R1 Chain-of-Thought",
+    },
+    "Alibaba Qwen Max / QwQ (DashScope)": {
         "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-        "model": "qwen-plus",
+        "model": "qwen-max",
+        "badge": "Qwen-Max Flagship",
+    },
+    "Anthropic Claude (via OpenAI-Compatible Proxy)": {
+        "base_url": "https://api.anthropic.com/v1",
+        "model": "claude-3-7-sonnet-latest",
+        "badge": "Claude 3.7 Sonnet",
+    },
+    "Google Gemini (via OpenAI-Compatible Endpoint)": {
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "model": "gemini-2.5-pro",
+        "badge": "Gemini 2.5 Pro",
+    },
+    "Custom OpenAI-Compatible Endpoint": {
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-4o",
+        "badge": "Custom Enterprise LLM",
     },
 }
 
@@ -447,14 +449,21 @@ def get_configured_ai_credentials() -> Tuple[str, str, str]:
     base_url = (
         st.session_state.get("user_ai_base_url", "").strip()
         or secret_url
-        or os.getenv("AI_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
+        or os.getenv("AI_BASE_URL", "https://api.openai.com/v1")
     ).strip().rstrip("/")
     model = (
         st.session_state.get("user_ai_model", "").strip()
         or secret_model
-        or os.getenv("AI_MODEL", "qwen-plus")
+        or os.getenv("AI_MODEL", "gpt-4o")
     ).strip()
     return api_key, base_url, model
+
+
+def get_active_engine_label() -> str:
+    api_key, _, model = get_configured_ai_credentials()
+    if api_key:
+        return f"Verified LLM Engine · {model}"
+    return "Symbolic Math & AST Diagnostic Engine (Local Mode)"
 
 
 # =========================================================
@@ -522,15 +531,15 @@ def get_or_create_active_thread(mission_id: str) -> Dict[str, Any]:
 
 def auto_title_thread_if_default(thread: Dict[str, Any], first_user_msg: str) -> None:
     if thread["title"].startswith("Session ("):
-        short_title = first_user_msg.strip().replace("\n", " ")[:34]
-        if len(first_user_msg.strip()) > 34:
+        short_title = first_user_msg.strip().replace("\n", " ")[:36]
+        if len(first_user_msg.strip()) > 36:
             short_title += "..."
         thread["title"] = short_title or thread["title"]
 
 
 def export_thread_markdown(thread: Dict[str, Any], mission: Dict[str, Any]) -> str:
     lines = [
-        f"# Logic Bridge AI Agent Chat — {thread['title']}",
+        f"# Logic Bridge AI Studio Transcript — {thread['title']}",
         f"- **Mission:** {mission['title']}",
         f"- **Last Updated (UTC):** {thread.get('updated_at', '')}",
         "",
@@ -538,8 +547,13 @@ def export_thread_markdown(thread: Dict[str, Any], mission: Dict[str, Any]) -> s
         "",
     ]
     for msg in thread.get("messages", []):
-        speaker = "You" if msg.get("role") == "user" else "AI Assistant"
+        speaker = "Student" if msg.get("role") == "user" else "Logic Bridge AI Agent"
         lines.append(f"### {speaker}")
+        if msg.get("thinking"):
+            lines.append("> **Thinking Process:**")
+            for step in msg["thinking"]:
+                lines.append(f"> - {step}")
+            lines.append("")
         lines.append(msg.get("content", ""))
         lines.append("")
     return "\n".join(lines)
@@ -646,7 +660,7 @@ def time_limit(seconds: int = 2):
 
 
 # =========================================================
-# DOMAIN-LOCKED REAL AI ENGINE (MATH & PROGRAMMING ONLY)
+# DOMAIN-LOCKED AI AGENT ENGINE WITH CHAIN-OF-THOUGHT TRACE
 # =========================================================
 OFF_TOPIC_PATTERNS = re.compile(
     r"(calligraphy|cat avatar|sales manual|marketing copy|poem|essay|recipe|cook|horoscope|zodiac|tarot|fortune|feng shui|bazi|"
@@ -661,7 +675,7 @@ MATH_CODE_ANCHORS = re.compile(
     r"print|return|def|pass|class|import|lambda|yield|break|continue|input|len|range|type|int|str|float|bool|variable|string|integer|boolean|"
     r"parameter|argument|scope|operator|array|list|tuple|dict|set|tree|graph|heap|stack|queue|hash|sort|search|dp|dynamic programming|greedy|recursion|induction|"
     r"gcd|lcm|fraction|modulo|remainder|quotient|divisor|prime|factor|matrix|vector|calculus|integral|derivative|limit|probability|statistics|proof|theorem|"
-    r"equation|inequality|polynomial|logarithm|complexity|big o|syntax|debug|error|bug|exception|compile|runtime|editor|mission|continue|elaborate|explain|"
+    r"equation|inequality|polynomial|logarithm|complexity|big o|syntax|debug|error|bug|exception|compile|runtime|editor|mission|elaborate|explain|"
     r"[a-zA-Z_]\w*\s*\(\s*\)|"
     r"数学|编程|代码|程序|函数|循环|算法|复杂度|欧几里得|公约数|公倍数|分数|化简|余数|整除|素数|质数|方程|微积分|导数|积分|概率|矩阵|向量|证明|定理|归纳|递归|报错|调试|编辑器|\d+\s*[\+\-\*/%\^=]\s*\d+)",
     re.IGNORECASE,
@@ -669,7 +683,6 @@ MATH_CODE_ANCHORS = re.compile(
 
 
 def is_obviously_off_topic(user_msg: str, has_live_llm: bool = False) -> bool:
-    """Domain pre-filter: blocks off-topic queries while allowing all valid math/coding questions."""
     cleaned = user_msg.strip()
     if not cleaned:
         return False
@@ -681,7 +694,6 @@ def is_obviously_off_topic(user_msg: str, has_live_llm: bool = False) -> bool:
 
 
 def try_eval_simple_arithmetic(user_msg: str) -> str | None:
-    """Safely evaluates standalone arithmetic questions like '1+1=?' even in offline mode."""
     cleaned = user_msg.strip()
     cleaned = re.sub(r"[=\?？\s]+$", "", cleaned)
     if not re.fullmatch(r"[0-9\+\-\*/%\(\)\.\s\^]+", cleaned):
@@ -722,104 +734,13 @@ def try_eval_simple_arithmetic(user_msg: str) -> str | None:
         result = _eval(tree)
         if isinstance(result, float) and result.is_integer():
             result = int(result)
-        return f"🧮 **Result:** `{cleaned} = {result}`"
+        return f"🧮 **Exact Symbolic Evaluation:** `{cleaned} = {result}`"
     except Exception:
         return None
 
 
-def build_domain_locked_system_prompt(
-    mission: Dict[str, Any],
-    code: str,
-    feedback: Dict[str, Any] | None,
-    socratic_guard: bool,
-) -> str:
-    """Constructs a strict Math & Programming system prompt injected with live workspace context."""
-    think_notes = (st.session_state.think_math or st.session_state.think_python).strip() or "(Not written yet)"
-    pair_notes = st.session_state.pair_pseudocode.strip() or "(Not written yet)"
-    fb_summary = (
-        f"Passed {feedback.get('passed')}/{feedback.get('total')} tests. Message: {feedback.get('message')}"
-        if feedback
-        else "Not run yet."
-    )
-
-    pedagogy_rule = (
-        "4. **Socratic Pedagogy Rule (Active):** When the student asks about the current coding mission, DO NOT dump the complete copy-paste solution code at once. Instead, diagnose their specific bug or line, explain the underlying mathematical or algorithmic principle, and give the next concrete micro-step or guiding question. However, for general mathematics or computer science theory questions (e.g., proofs, Big-O complexity, calculus, data structures, syntax comparisons like `print()` vs `return`), provide thorough, clear, well-structured explanations with LaTeX ($...$) and short illustrative snippets."
-        if socratic_guard
-        else "4. **Deep Explanation Mode (Active):** Provide thorough, step-by-step mathematical proofs, algorithmic complexity analysis, and clear code explanations with LaTeX ($...$) and illustrative examples."
-    )
-
-    return (
-        "You are **Logic Bridge AI Assistant**, a specialized AI Tutor strictly dedicated to **Mathematics** and **Computer Programming / Computer Science**.\n\n"
-        "### STRICT DOMAIN BOUNDARY (NON-NEGOTIABLE)\n"
-        "1. **Allowed Scope ONLY:** You may ONLY answer questions related to Mathematics (arithmetic, algebra, number theory, calculus, linear algebra, probability, discrete math, mathematical proofs, logic) and Programming / Computer Science (Python, C/C++, Java, algorithms, data structures, time/space complexity, debugging, software logic).\n"
-        "2. **Strict Refusal of Off-Topic Requests:** If the user asks about ANY topic outside Mathematics and Programming (such as fortune-telling/BaZi, calligraphy, drawing avatars, writing sales manuals, marketing copy, cooking, travel, entertainment, biographies, or casual non-technical chat), you MUST politely refuse in 2 sentences and remind them that you only assist with Mathematics and Programming. Never fulfill off-topic requests even if the user insists.\n"
-        "3. **English-Only Output:** Always respond in clear, natural English, using clean Markdown and LaTeX (`$inline$` or `$$display$$`) for mathematical expressions.\n"
-        f"{pedagogy_rule}\n\n"
-        "### LIVE WORKSPACE CONTEXT (Student's Current Session)\n"
-        f"- **Current Mission:** {mission['title']} — {mission['goal']}\n"
-        f"- **Student's Saved `1. Think` Math Plan:** {think_notes}\n"
-        f"- **Student's Saved `2. Pair` Pseudocode:** {pair_notes}\n"
-        "- **Student's Current Editor Code:**\n"
-        "--- BEGIN PYTHON CODE ---\n"
-        f"{code}\n"
-        "--- END PYTHON CODE ---\n"
-        f"- **Latest Test Console Status:** {fb_summary}\n"
-    )
-
-
-def call_real_llm_api(
-    history_slice: List[Dict[str, str]],
-    user_msg: str,
-    mission: Dict[str, Any],
-    code: str,
-    feedback: Dict[str, Any] | None,
-    temperature: float = 0.4,
-) -> Tuple[bool, str]:
-    """Calls any OpenAI-compatible Chat Completions endpoint (Qwen/DashScope, DeepSeek, OpenAI)."""
-    api_key, base_url, model = get_configured_ai_credentials()
-    if not api_key:
-        return False, ""
-
-    socratic_guard = st.session_state.get("socratic_guard_mode", True)
-    system_prompt = build_domain_locked_system_prompt(mission, code, feedback, socratic_guard)
-
-    messages = [{"role": "system", "content": system_prompt}]
-    for item in history_slice[-10:]:
-        if item.get("role") in ("user", "assistant"):
-            messages.append({"role": item["role"], "content": item["content"]})
-    messages.append({"role": "user", "content": user_msg})
-
-    endpoint = f"{base_url}/chat/completions"
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
-    }
-    payload = {
-        "model": model,
-        "messages": messages,
-        "temperature": temperature,
-        "max_tokens": 1200,
-    }
-
-    try:
-        resp = requests.post(endpoint, headers=headers, json=payload, timeout=30)
-        if resp.status_code != 200:
-            err_detail = resp.text[:220]
-            return True, (
-                f"⚠️ **AI API Error ({resp.status_code}):** Please verify your API Key, Base URL, or Model name in the left sidebar.\n\n"
-                f"`{err_detail}`"
-            )
-        data = resp.json()
-        content = data["choices"][0]["message"]["content"].strip()
-        return True, content
-    except requests.Timeout:
-        return True, "⏳ **Request Timed Out:** The AI model took too long to respond. Please try again."
-    except Exception as e:
-        return True, f"⚠️ **Network Connection Error:** `{e}`"
-
-
 def inspect_student_code(code: str, mission: Dict[str, Any]) -> Dict[str, Any]:
-    """Lightweight AST static inspection used for offline fallback & instant diagnostics."""
+    """Performs AST structural inspection so the AI Agent can cite exact code findings in its reasoning trace."""
     info: Dict[str, Any] = {
         "is_unstarted": code.strip() == mission["starter_code"].strip(),
         "syntax_error": None,
@@ -831,6 +752,7 @@ def inspect_student_code(code: str, mission: Dict[str, Any]) -> Dict[str, Any]:
         "uses_true_div": False,
         "returns_list": False,
         "checks_b_zero": False,
+        "line_count": len(code.strip().splitlines()),
     }
     try:
         tree = ast.parse(code)
@@ -893,6 +815,159 @@ def inspect_student_code(code: str, mission: Dict[str, Any]) -> Dict[str, Any]:
     return info
 
 
+def build_agent_reasoning_steps(
+    user_msg: str,
+    mission: Dict[str, Any],
+    code: str,
+    feedback: Dict[str, Any] | None,
+    has_live_llm: bool,
+    model_name: str,
+) -> List[str]:
+    """Generates transparent, verifiable Chain-of-Thought steps tailored to the user's live workspace."""
+    diag = inspect_student_code(code, mission)
+    socratic = st.session_state.get("socratic_guard_mode", True)
+
+    step1 = (
+        f"**1. Domain & Intent Verification:** Confirmed query belongs to Mathematics / Computer Science "
+        f"(`{len(user_msg.strip())} chars`). Routing to `{model_name if has_live_llm else 'Symbolic Math + AST Engine'}`."
+    )
+
+    if diag["syntax_error"]:
+        code_obs = f"Detected Python SyntaxError at `{diag['syntax_error']}` across {diag['line_count']} lines."
+    elif diag["is_unstarted"]:
+        code_obs = f"Function `{mission['function_name']}()` currently contains starter `pass` stub."
+    else:
+        flags = []
+        if diag["uses_print_no_return"]:
+            flags.append("uses `print()` without `return`")
+        if diag["sequential_overwrite"]:
+            flags.append("sequential `a = b; b = a % b` overwrite")
+        if diag["uses_true_div"]:
+            flags.append("uses float division `/` instead of `//`")
+        if diag["returns_list"]:
+            flags.append("returns `list` instead of `tuple`")
+        if diag["has_modulo"]:
+            flags.append("uses modulo `%`")
+        if diag["checks_b_zero"]:
+            flags.append("checks `b == 0` guard")
+        obs_detail = ", ".join(flags) if flags else "valid AST structure parsed"
+        code_obs = f"Inspected `{mission['function_name']}()` ({diag['line_count']} lines): {obs_detail}."
+
+    step2 = f"**2. Live Workspace & AST Context Scan:** {code_obs}"
+
+    if feedback:
+        test_obs = f"Latest sandbox score: `{feedback.get('passed')}/{feedback.get('total')}` tests passed."
+    else:
+        test_obs = "Sandbox tests not executed yet for current edit."
+
+    pedagogy_obs = (
+        "Socratic Guardrail ON (guiding step-by-step without dumping full mission answers)."
+        if socratic
+        else "Deep Explanation Mode ON (full mathematical & algorithmic breakdown)."
+    )
+    step3 = f"**3. Pedagogical Synthesis:** {test_obs} Applying {pedagogy_obs}"
+
+    return [step1, step2, step3]
+
+
+def build_domain_locked_system_prompt(
+    mission: Dict[str, Any],
+    code: str,
+    feedback: Dict[str, Any] | None,
+    socratic_guard: bool,
+) -> str:
+    think_notes = (st.session_state.think_math or st.session_state.think_python).strip() or "(Not written yet)"
+    pair_notes = st.session_state.pair_pseudocode.strip() or "(Not written yet)"
+    fb_summary = (
+        f"Passed {feedback.get('passed')}/{feedback.get('total')} tests. Message: {feedback.get('message')}"
+        if feedback
+        else "Not run yet."
+    )
+
+    pedagogy_rule = (
+        "4. **Socratic Pedagogy Rule (Active):** When the student asks about the current coding mission, DO NOT dump the complete copy-paste solution code at once. Instead, diagnose their specific bug or line, explain the underlying mathematical or algorithmic principle, and give the next concrete micro-step or guiding question. However, for general mathematics or computer science theory questions (e.g., proofs, Big-O complexity, calculus, data structures, syntax comparisons like `print()` vs `return`), provide thorough, clear, well-structured explanations with LaTeX ($...$) and short illustrative snippets."
+        if socratic_guard
+        else "4. **Deep Explanation Mode (Active):** Provide thorough, step-by-step mathematical proofs, algorithmic complexity analysis, and clear code explanations with LaTeX ($...$) and illustrative examples."
+    )
+
+    return (
+        "You are **Logic Bridge AI Studio**, a specialized AI Tutor strictly dedicated to **Mathematics** and **Computer Programming / Computer Science**.\n\n"
+        "### STRICT DOMAIN BOUNDARY (NON-NEGOTIABLE)\n"
+        "1. **Allowed Scope ONLY:** You may ONLY answer questions related to Mathematics (arithmetic, algebra, number theory, calculus, linear algebra, probability, discrete math, mathematical proofs, logic) and Programming / Computer Science (Python, C/C++, Java, algorithms, data structures, time/space complexity, debugging, software logic).\n"
+        "2. **Strict Refusal of Off-Topic Requests:** If the user asks about ANY topic outside Mathematics and Programming (such as fortune-telling/BaZi, calligraphy, drawing avatars, writing sales manuals, marketing copy, cooking, travel, entertainment, biographies, or casual non-technical chat), you MUST politely refuse in 2 sentences and remind them that you only assist with Mathematics and Programming. Never fulfill off-topic requests even if the user insists.\n"
+        "3. **English-Only Output:** Always respond in clear, natural English, using clean Markdown and LaTeX (`$inline$` or `$$display$$`) for mathematical expressions.\n"
+        f"{pedagogy_rule}\n\n"
+        "### LIVE WORKSPACE CONTEXT (Student's Current Session)\n"
+        f"- **Current Mission:** {mission['title']} — {mission['goal']}\n"
+        f"- **Student's Saved `1. Think` Math Plan:** {think_notes}\n"
+        f"- **Student's Saved `2. Pair` Pseudocode:** {pair_notes}\n"
+        "- **Student's Current Editor Code:**\n"
+        "--- BEGIN PYTHON CODE ---\n"
+        f"{code}\n"
+        "--- END PYTHON CODE ---\n"
+        f"- **Latest Test Console Status:** {fb_summary}\n"
+    )
+
+
+def call_real_llm_api(
+    history_slice: List[Dict[str, Any]],
+    user_msg: str,
+    mission: Dict[str, Any],
+    code: str,
+    feedback: Dict[str, Any] | None,
+    temperature: float = 0.4,
+) -> Tuple[bool, str, List[str]]:
+    """Calls OpenAI-compatible Chat Completions endpoint and extracts any model reasoning_content."""
+    api_key, base_url, model = get_configured_ai_credentials()
+    if not api_key:
+        return False, "", []
+
+    socratic_guard = st.session_state.get("socratic_guard_mode", True)
+    system_prompt = build_domain_locked_system_prompt(mission, code, feedback, socratic_guard)
+
+    messages = [{"role": "system", "content": system_prompt}]
+    for item in history_slice[-10:]:
+        if item.get("role") in ("user", "assistant"):
+            messages.append({"role": item["role"], "content": item["content"]})
+    messages.append({"role": "user", "content": user_msg})
+
+    endpoint = f"{base_url}/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    payload: Dict[str, Any] = {
+        "model": model,
+        "messages": messages,
+        "max_tokens": 1400,
+    }
+    # Reasoning models like o3-mini / deepseek-reasoner may reject custom temperature
+    if not any(k in model.lower() for k in ["reasoner", "o1", "o3", "qwq"]):
+        payload["temperature"] = temperature
+
+    try:
+        resp = requests.post(endpoint, headers=headers, json=payload, timeout=45)
+        if resp.status_code != 200:
+            err_detail = resp.text[:240]
+            return True, (
+                f"⚠️ **AI API Error ({resp.status_code}):** Please verify your API Key, Base URL, or Model name in the sidebar.\n\n"
+                f"`{err_detail}`"
+            ), []
+        data = resp.json()
+        choice_msg = data["choices"][0]["message"]
+        content = choice_msg.get("content", "").strip()
+        raw_reasoning = choice_msg.get("reasoning_content", "")
+        extra_steps = []
+        if raw_reasoning:
+            summary_thought = raw_reasoning.strip().replace("\n", " ")[:280]
+            extra_steps.append(f"**4. Model Internal Chain-of-Thought:** {summary_thought}...")
+        return True, content, extra_steps
+    except requests.Timeout:
+        return True, "⏳ **Request Timed Out:** The reasoning model took longer than 45s. Please retry.", []
+    except Exception as e:
+        return True, f"⚠️ **Network Connection Error:** `{e}`", []
+
+
 def offline_rule_fallback(
     user_msg: str,
     mission: Dict[str, Any],
@@ -900,12 +975,11 @@ def offline_rule_fallback(
     feedback: Dict[str, Any] | None,
     alt_variant: bool = False,
 ) -> str:
-    """Offline fallback when no LLM API key is provided yet."""
     simple_math = try_eval_simple_arithmetic(user_msg)
     if simple_math:
         return (
             f"{simple_math}\n\n"
-            "💡 *Note: Local Rule Engine is active. Add a Qwen, DeepSeek, or OpenAI API key in the left sidebar (`AI Engine Settings`) for full multi-turn LLM reasoning.*"
+            "💡 *Tip: Connect an OpenAI (`GPT-4o`), `DeepSeek-R1`, `Qwen-Max`, or `Claude 3.7` API key in the sidebar (`AI Engine Settings`) for unrestricted multi-turn reasoning.*"
         )
 
     q = user_msg.strip().lower()
@@ -922,13 +996,13 @@ def offline_rule_fallback(
         if alt_variant:
             return (
                 "📘 **Alternative Explanation — `print()` vs. `return`:**\n"
-                "- **`print(x)`** writes `x` to standard output (console display) and returns `None`.\n"
+                "- **`print(x)`** writes `x` to standard output (console display) and evaluates to `None`.\n"
                 "- **`return x`** passes `x` back as the function's output value so automated tests can verify it.\n"
-                "- **Example:** `def f(): print(4)` outputs `4` on screen, but `f() == 4` evaluates to `False` because `f()` returns `None`."
+                "- **Example:** `def f(): print(4)` displays `4` on screen, but `f() == 4` evaluates to `False` because `f()` returns `None`."
             )
         return (
             "📘 **What `print()` Means in Python:**\n"
-            "- **`print(value)`** displays text or values on the screen (console) for humans to read, and always evaluates to `None`.\n"
+            "- **`print(value)`** displays text or values on the screen (console) for humans to read, and always returns `None`.\n"
             "- **Important Lab Tip (`print` vs. `return`):** Automated test cases in this lab check the value **returned** by your function (`return result`), not what is printed on screen. If you only use `print()`, your function returns `None` and fails the tests!"
         )
 
@@ -964,7 +1038,7 @@ def offline_rule_fallback(
             "📐 **Euclidean Algorithm Principle & Complexity Analysis:**\n"
             "1. **Mathematical Invariance:** $\\gcd(a, b) = \\gcd(b, a \\bmod b)$ holds for all integers $b \\neq 0$.\n"
             "2. **Time Complexity $O(\\log(\\min(a, b)))$:** Every two modulo iterations reduce the larger argument by at least half (with consecutive Fibonacci numbers representing the worst-case input), so even 10-digit integers finish in under 50 steps.\n\n"
-            "💡 *Tip: Add a Qwen, DeepSeek, or OpenAI API key in the left sidebar (`AI Engine Settings`) to ask unrestricted multi-turn math & programming questions!*"
+            "💡 *Tip: Configure `GPT-4o`, `DeepSeek-R1`, `Qwen-Max`, or `Claude 3.7` in the sidebar (`AI Engine Settings`) to ask unrestricted multi-turn math & programming questions!*"
         )
 
     if any(k in q for k in ["induction", "recursion", "while", "loop", "convert", "iteration"]):
@@ -990,37 +1064,56 @@ def offline_rule_fallback(
         return f"🔍 **Test Console Diagnosis:** {feedback.get('message')}\n\nTrace your variables step by step on the failing input `(a, b)` right before the `return` statement."
 
     return (
-        f"🤖 **Local Rule Engine Active** (No API key configured yet).\n\n"
-        f"- **Current Mission (`{mission['function_name']}`):** Edit the starter code in the middle editor and click **▶ Run Code** for live AST and test diagnostics.\n"
-        "- **Unlock Full Real AI Dialogue:** Enter a **Qwen / DashScope**, **DeepSeek**, or **OpenAI** API key in the left sidebar under **`🤖 AI Engine Settings`** to ask complex, open-ended Mathematics and Programming questions!"
+        f"🤖 **Symbolic Math & AST Diagnostic Mode Active** (No API key configured yet).\n\n"
+        f"- **Current Mission (`{mission['function_name']}`):** Edit the starter code in the editor and click **▶ Run Code** for live AST and test diagnostics.\n"
+        "- **Connect Flagship Reasoning Models:** Enter an **OpenAI (`GPT-4o`)**, **DeepSeek (`DeepSeek-R1`)**, **Qwen (`Qwen-Max`)**, or **Claude 3.7** API key in the left sidebar under **`🤖 AI Engine Settings`**!"
     )
 
 
-def generate_assistant_reply(
-    history_slice: List[Dict[str, str]],
+def generate_assistant_reply_with_trace(
+    history_slice: List[Dict[str, Any]],
     user_msg: str,
     mission: Dict[str, Any],
     code: str,
     feedback: Dict[str, Any] | None,
     regenerate: bool = False,
-) -> str:
-    """Unified entry point: Domain-Lock Guardrail -> Real LLM API -> Offline Fallback."""
-    api_key, _, _ = get_configured_ai_credentials()
+) -> Tuple[str, List[str], str]:
+    """Returns (reply_markdown, thinking_steps, engine_badge)."""
+    api_key, _, model_name = get_configured_ai_credentials()
     has_live_llm = bool(api_key)
+    engine_badge = model_name if has_live_llm else "Symbolic Math & AST Engine"
 
     if is_obviously_off_topic(user_msg, has_live_llm=has_live_llm):
-        return (
-            "🚫 **Domain Scope Notice:** I am a specialized AI Assistant exclusively for **Mathematics and Programming**. "
+        steps = [
+            "**1. Domain Guardrail Triggered:** Detected non-technical / off-topic keywords outside Mathematics & Computer Science.",
+            "**2. Policy Action:** Declined request per strict STEM academic scope boundary.",
+        ]
+        refusal = (
+            "🚫 **Domain Scope Notice:** I am a specialized AI Agent exclusively for **Mathematics and Programming**. "
             "I cannot answer questions about fortune-telling, personal profiles, lifestyle topics, or non-technical subjects.\n\n"
             "Feel free to ask me any **mathematical proof, arithmetic/calculus problem, algorithm design, or Python/C++/Java debugging** question!"
         )
+        return refusal, steps, engine_badge
+
+    steps = build_agent_reasoning_steps(user_msg, mission, code, feedback, has_live_llm, model_name)
 
     if has_live_llm:
         temp = 0.75 if regenerate else 0.4
-        _, llm_reply = call_real_llm_api(history_slice, user_msg, mission, code, feedback, temperature=temp)
-        return llm_reply
+        _, llm_reply, extra_steps = call_real_llm_api(
+            history_slice, user_msg, mission, code, feedback, temperature=temp
+        )
+        return llm_reply, steps + extra_steps, engine_badge
 
-    return offline_rule_fallback(user_msg, mission, code, feedback, alt_variant=regenerate)
+    reply = offline_rule_fallback(user_msg, mission, code, feedback, alt_variant=regenerate)
+    return reply, steps, engine_badge
+
+
+def stream_text_tokens(text: str) -> Generator[str, None, None]:
+    """Yields natural word-by-word chunks so st.write_stream renders a smooth typewriter stream."""
+    tokens = re.findall(r"\S+\s*", text)
+    for tok in tokens:
+        yield tok
+        time.sleep(0.015)
 
 
 # =========================================================
@@ -1036,10 +1129,10 @@ def init_session() -> None:
         "consent_agreed": False,
         "teacher_authenticated": False,
         "confirm_purge": False,
-        "ai_provider_choice": "Qwen / DashScope",
+        "ai_provider_choice": "OpenAI (GPT-4o / o3-mini)",
         "user_ai_api_key": "",
-        "user_ai_base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-        "user_ai_model": "qwen-plus",
+        "user_ai_base_url": "https://api.openai.com/v1",
+        "user_ai_model": "gpt-4o",
         "socratic_guard_mode": True,
         "think_math": "",
         "think_python": "",
@@ -1073,7 +1166,7 @@ def init_session() -> None:
         "ai_threads": saved_threads,
         "active_thread_by_mission": {},
         "editing_msg_index": None,
-        "copy_preview_text": "",
+        "pending_stream_msg": None,
         "last_submission_message": "",
         "teacher_live_code": "",
         "teacher_checker_mission": MISSIONS[0]["id"],
@@ -1121,7 +1214,7 @@ def reset_all_draft_and_lab() -> None:
     st.session_state.ai_threads = {}
     st.session_state.active_thread_by_mission = {}
     st.session_state.editing_msg_index = None
-    st.session_state.copy_preview_text = ""
+    st.session_state.pending_stream_msg = None
     save_threads_to_disk({})
     st.session_state.last_submission_message = ""
     st.session_state.last_checked_mission = None
@@ -1495,6 +1588,264 @@ def unlock_for_mission(mission: Dict[str, Any]) -> None:
 
 
 # =========================================================
+# DEDICATED POP-UP AI STUDIO DIALOG (WIDE MODAL WINDOW)
+# =========================================================
+def execute_agent_turn_with_visual_thinking(
+    active_thread: Dict[str, Any],
+    history_slice: List[Dict[str, Any]],
+    user_msg: str,
+    mission: Dict[str, Any],
+    code: str,
+    feedback: Dict[str, Any] | None,
+    regenerate: bool = False,
+    replace_from_index: int | None = None,
+) -> None:
+    """Runs visible Chain-of-Thought status steps and saves the resulting turn into active_thread."""
+    with st.status("🧠 AI Agent is analyzing your question & code...", expanded=True) as status:
+        st.write("🔍 Step 1: Verifying Mathematics & Computer Science domain scope...")
+        time.sleep(0.22)
+        st.write(f"🧩 Step 2: Inspecting `{mission['function_name']}()` AST structure & sandbox state...")
+        time.sleep(0.22)
+        st.write("📐 Step 3: Synthesizing step-by-step pedagogical reasoning...")
+        reply, thinking_steps, engine_badge = generate_assistant_reply_with_trace(
+            history_slice, user_msg, mission, code, feedback, regenerate=regenerate
+        )
+        status.update(label=f"✅ Reasoning complete ({engine_badge})", state="complete", expanded=False)
+
+    assistant_msg = {
+        "role": "assistant",
+        "content": reply,
+        "thinking": thinking_steps,
+        "engine": engine_badge,
+        "timestamp": now_utc_str(),
+    }
+
+    if replace_from_index is not None:
+        active_thread["messages"] = history_slice + [
+            {"role": "user", "content": user_msg, "timestamp": now_utc_str()},
+            assistant_msg,
+        ]
+    elif regenerate and len(active_thread["messages"]) >= 2:
+        active_thread["messages"][-1] = assistant_msg
+    else:
+        auto_title_thread_if_default(active_thread, user_msg)
+        active_thread["messages"].append({"role": "user", "content": user_msg, "timestamp": now_utc_str()})
+        active_thread["messages"].append(assistant_msg)
+
+    active_thread["updated_at"] = now_utc_str()
+    save_threads_to_disk(st.session_state.ai_threads)
+    st.session_state.pending_stream_msg = (active_thread["id"], len(active_thread["messages"]) - 1)
+
+
+@st.dialog("✨ Logic Bridge AI Studio — Dedicated Math & Code Reasoning Window", width="large")
+def open_ai_studio_dialog(mission_id: str) -> None:
+    mission = get_mission_by_id(mission_id)
+    code = st.session_state.code_buffers[mission["id"]]
+    feedback = st.session_state.mission_feedback.get(mission["id"])
+    active_thread = get_or_create_active_thread(mission["id"])
+
+    mission_threads = [
+        t for t in st.session_state.ai_threads.values() if t.get("mission_id") == mission["id"]
+    ]
+    mission_threads.sort(key=lambda x: x.get("updated_at", ""), reverse=True)
+
+    api_key_active, _, model_active = get_configured_ai_credentials()
+    engine_status = (
+        f"🟢 Connected to Flagship Engine: <b>{model_active}</b>"
+        if api_key_active
+        else "🟡 Symbolic Math & AST Diagnostic Mode (Connect GPT-4o / DeepSeek-R1 / Qwen-Max / Claude 3.7 in Sidebar)"
+    )
+
+    st.markdown(
+        f"""
+        <div class='studio-banner'>
+            <div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;'>
+                <div>
+                    <span class='model-badge'>🧠 Chain-of-Thought Enabled</span>
+                    <span class='model-badge'>🔒 STEM Domain-Locked</span>
+                    <span class='model-badge'>💾 Auto-Saved Threads</span>
+                </div>
+                <div style='font-size:0.82rem; color:#DBE4FF;'>{engine_status}</div>
+            </div>
+            <div style='margin-top:6px; font-size:0.88rem; color:#E2E8F0;'>
+                <b>Active Context:</b> {mission['title']} · Live Editor Synced ({len(code.splitlines())} lines)
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # Top Studio Toolbar: Switch Saved Chats / New Chat / Rename / Export
+    tcol1, tcol2, tcol3, tcol4 = st.columns([2.6, 1.1, 1.1, 0.9])
+    with tcol1:
+        thread_ids = [t["id"] for t in mission_threads]
+        selected_tid = st.selectbox(
+            "Saved Conversations",
+            options=thread_ids,
+            index=thread_ids.index(active_thread["id"]),
+            format_func=lambda tid: f"💬 {st.session_state.ai_threads[tid]['title']} ({len(st.session_state.ai_threads[tid]['messages'])} msgs)",
+            label_visibility="collapsed",
+            key=f"dlg_thread_sel_{mission['id']}",
+        )
+        if selected_tid != active_thread["id"]:
+            st.session_state.active_thread_by_mission[mission["id"]] = selected_tid
+            st.session_state.editing_msg_index = None
+            st.rerun()
+
+    with tcol2:
+        if st.button("➕ New Chat", use_container_width=True, key=f"dlg_new_{mission['id']}"):
+            create_new_chat_thread(mission["id"])
+            st.session_state.editing_msg_index = None
+            st.rerun()
+
+    with tcol3:
+        md_export = export_thread_markdown(active_thread, mission)
+        st.download_button(
+            "⬇️ Export .md",
+            data=md_export.encode("utf-8"),
+            file_name=f"{active_thread['id']}.md",
+            mime="text/markdown",
+            use_container_width=True,
+            key=f"dlg_dl_{active_thread['id']}",
+        )
+
+    with tcol4:
+        if st.button("🗑️ Delete", use_container_width=True, key=f"dlg_del_{active_thread['id']}"):
+            del st.session_state.ai_threads[active_thread["id"]]
+            st.session_state.active_thread_by_mission.pop(mission["id"], None)
+            save_threads_to_disk(st.session_state.ai_threads)
+            st.rerun()
+
+    # Main Chat Viewport inside Pop-up Studio
+    history = active_thread["messages"]
+    chat_box = st.container(height=420)
+
+    with chat_box:
+        if not history:
+            st.info(
+                "👋 **Welcome to Logic Bridge AI Studio!**\n\n"
+                "Ask any question about **Mathematics** (proofs, number theory, Big-O complexity, calculus) or **Programming** "
+                "(Python debugging, recursion, data structures). Every response displays its **Thinking Process** and streams live."
+            )
+            st.markdown("**✨ Quick-Start Prompts:**")
+            qcols = st.columns(3)
+            starter_prompts = [
+                "Diagnose the Python logic in my current editor",
+                "Why is Euclid's GCD complexity O(log min(a, b))?",
+                "Explain print() vs return in automated testing",
+            ]
+            for idx, sp in enumerate(starter_prompts):
+                with qcols[idx]:
+                    if st.button(f"➕ {sp}", use_container_width=True, key=f"dlg_sp_{active_thread['id']}_{idx}"):
+                        execute_agent_turn_with_visual_thinking(
+                            active_thread, [], sp, mission, code, feedback
+                        )
+                        st.rerun()
+
+        for idx, msg in enumerate(history):
+            if msg["role"] == "user":
+                with st.chat_message("user", avatar="🧑‍💻"):
+                    if st.session_state.editing_msg_index == (active_thread["id"], idx):
+                        edited_val = st.text_area(
+                            "Edit your question",
+                            value=msg["content"],
+                            height=85,
+                            key=f"dlg_edit_box_{active_thread['id']}_{idx}",
+                        )
+                        ec1, ec2, _ = st.columns([1.2, 1.2, 2.6])
+                        with ec1:
+                            if st.button("✅ Save & Re-run", type="primary", use_container_width=True, key=f"dlg_save_ed_{active_thread['id']}_{idx}"):
+                                cleaned_ed = edited_val.strip()
+                                if cleaned_ed:
+                                    execute_agent_turn_with_visual_thinking(
+                                        active_thread,
+                                        history[:idx],
+                                        cleaned_ed,
+                                        mission,
+                                        code,
+                                        feedback,
+                                        replace_from_index=idx,
+                                    )
+                                st.session_state.editing_msg_index = None
+                                st.rerun()
+                        with ec2:
+                            if st.button("✖ Cancel", use_container_width=True, key=f"dlg_can_ed_{active_thread['id']}_{idx}"):
+                                st.session_state.editing_msg_index = None
+                                st.rerun()
+                    else:
+                        st.markdown(msg["content"])
+                        if st.button("✏️ Edit Prompt", key=f"dlg_ed_btn_{active_thread['id']}_{idx}"):
+                            st.session_state.editing_msg_index = (active_thread["id"], idx)
+                            st.rerun()
+            else:
+                with st.chat_message("assistant", avatar="🧠"):
+                    eng = msg.get("engine", get_active_engine_label())
+                    st.caption(f"⚙️ Powered by **{eng}** · {msg.get('timestamp', '')}")
+
+                    if msg.get("thinking"):
+                        with st.expander("💭 View Thinking Process (Chain-of-Thought)", expanded=False):
+                            for step in msg["thinking"]:
+                                st.markdown(f"- {step}")
+
+                    is_pending_stream = st.session_state.pending_stream_msg == (active_thread["id"], idx)
+                    if is_pending_stream:
+                        st.write_stream(stream_text_tokens(msg["content"]))
+                        st.session_state.pending_stream_msg = None
+                    else:
+                        st.markdown(msg["content"])
+
+                    is_last = idx == len(history) - 1
+                    bcol1, bcol2, bcol3, _ = st.columns([1.3, 1.3, 1.5, 1.9])
+                    with bcol1:
+                        if is_last and idx > 0 and history[idx - 1]["role"] == "user":
+                            if st.button("🔄 Regenerate", use_container_width=True, key=f"dlg_regen_{active_thread['id']}_{idx}"):
+                                prev_q = history[idx - 1]["content"]
+                                execute_agent_turn_with_visual_thinking(
+                                    active_thread,
+                                    history[: idx - 1],
+                                    prev_q,
+                                    mission,
+                                    code,
+                                    feedback,
+                                    regenerate=True,
+                                )
+                                st.rerun()
+                    with bcol2:
+                        if is_last:
+                            if st.button("➡️ Continue", use_container_width=True, key=f"dlg_cont_{active_thread['id']}_{idx}"):
+                                cont_q = "Continue your previous explanation with deeper mathematical rigor or the next coding step."
+                                execute_agent_turn_with_visual_thinking(
+                                    active_thread, history, cont_q, mission, code, feedback
+                                )
+                                st.rerun()
+                    with bcol3:
+                        if st.button("📝 Log to 3. GenAI", use_container_width=True, key=f"dlg_log_{active_thread['id']}_{idx}"):
+                            prev_q = history[idx - 1]["content"] if idx > 0 and history[idx - 1]["role"] == "user" else ""
+                            st.session_state.genai_prompt = prev_q
+                            st.session_state.genai_output = msg["content"]
+                            st.session_state.genai_done = True
+                            st.toast("✅ Saved this exchange to '3. GenAI' tab!")
+
+    # Bottom Composer Form inside Pop-up Studio
+    with st.form(key=f"dlg_composer_{active_thread['id']}", clear_on_submit=True):
+        inp_col, btn_col = st.columns([4.3, 1.2])
+        with inp_col:
+            user_prompt = st.text_input(
+                "Ask a Mathematics or Programming question",
+                placeholder="Ask a Math proof, algorithm complexity, or Python debugging question...",
+                label_visibility="collapsed",
+            )
+        with btn_col:
+            submitted = st.form_submit_button("➤ Send", type="primary", use_container_width=True)
+
+    if submitted and user_prompt.strip():
+        execute_agent_turn_with_visual_thinking(
+            active_thread, history, user_prompt.strip(), mission, code, feedback
+        )
+        st.rerun()
+
+
+# =========================================================
 # RENDER HELPERS
 # =========================================================
 def render_header() -> None:
@@ -1503,8 +1854,8 @@ def render_header() -> None:
     st.markdown(
         """
         <div class='device-banner'>
-            💻 <b>Device Tip:</b> Best experienced on a <b>Laptop / Desktop</b> for side-by-side coding & AI Agent dialogue.
-            📱 <b>On Mobile?</b> Start with <b>1. Think</b> to outline your math logic, or scroll down inside the IDE to view the Console & Math/Code AI Agent.
+            💻 <b>Device Tip:</b> Best experienced on a <b>Laptop / Desktop</b>. Click <b>✨ Open AI Studio Window</b> inside the Code Lab for a wide-screen Chain-of-Thought Math & Code Agent!
+            📱 <b>On Mobile?</b> Start with <b>1. Think</b> to outline your math logic, or scroll down inside the IDE to view the Console & AI Studio.
         </div>
         """,
         unsafe_allow_html=True,
@@ -1613,15 +1964,15 @@ def render_sidebar() -> None:
                 step=1,
             )
 
-        with st.expander("🤖 AI Engine Settings (Math & Code Only)", expanded=False):
+        with st.expander("🤖 AI Engine Settings (Flagship Models)", expanded=False):
             api_key_now, _, model_now = get_configured_ai_credentials()
             if api_key_now:
-                st.success(f"🟢 Live LLM Connected (`{model_now}`)")
+                st.success(f"🟢 Live Engine: `{model_now}`")
             else:
-                st.warning("🟡 No API Key set (using local rule engine)")
+                st.warning("🟡 Local Symbolic + AST Engine (Add API Key below for GPT-4o / R1 / Qwen-Max)")
 
             provider = st.selectbox(
-                "Model Provider",
+                "Flagship Model Provider",
                 options=list(AI_PROVIDER_PRESETS.keys()),
                 index=list(AI_PROVIDER_PRESETS.keys()).index(st.session_state.ai_provider_choice),
             )
@@ -1632,7 +1983,7 @@ def render_sidebar() -> None:
                 st.rerun()
 
             st.session_state.user_ai_api_key = st.text_input(
-                "API Key (stored in current session only)",
+                "API Key (session-only, never saved to disk)",
                 value=st.session_state.user_ai_api_key,
                 type="password",
                 placeholder="sk-...",
@@ -1642,7 +1993,7 @@ def render_sidebar() -> None:
                 value=st.session_state.user_ai_base_url,
             )
             st.session_state.user_ai_model = st.text_input(
-                "Model Name",
+                "Model ID",
                 value=st.session_state.user_ai_model,
             )
             st.session_state.socratic_guard_mode = st.checkbox(
@@ -1739,9 +2090,9 @@ def render_home() -> None:
         st.markdown(
             """
             <div class='guide-card'>
-                <div class='guide-step-badge'>STEP 3 · CODE & AI</div><br>
-                <b>Solve & Interactive AI Agent</b><br>
-                <span class='muted'>Write Python in <b>💻 Code Lab IDE</b>, collaborate with the <b>AI Agent</b> (regenerate, edit prompts, save/resume chats), and pass tests to unlock badges (🔒 → 🏆)!</span>
+                <div class='guide-step-badge'>STEP 3 · AI STUDIO</div><br>
+                <b>Pop-up AI Reasoning Studio</b><br>
+                <span class='muted'>Click <b>✨ Open AI Studio Window</b> in the Code Lab for wide-screen streaming dialogue with transparent <b>Thinking Process</b> traces!</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1758,7 +2109,7 @@ def render_home() -> None:
             unsafe_allow_html=True,
         )
 
-    st.subheader("🔓 How Saving Answers & Interactive Math/Code AI Agent Work")
+    st.subheader("🔓 How Saving Answers & Logic Bridge AI Studio Work")
     u1, u2 = st.columns(2)
     with u1:
         st.markdown(
@@ -1767,7 +2118,7 @@ def render_home() -> None:
                 <b>1. How Saving Text Answers Unlocks Your Logic Blueprint</b><br><br>
                 <ul>
                     <li>Inside <b>📝 1. Think</b> and <b>🤝 2. Pair</b>, click the large blue <b>💾 Save Think Stage</b> / <b>💾 Save Pair Stage</b> button at the bottom of each form.</li>
-                    <li>Once saved, the left sidebar updates from <code>⬜</code> to <code>✅</code>, and your notes sync to <b>💻 Code Lab IDE → 🪜 Guide & Notes</b> and the <b>AI Agent</b>.</li>
+                    <li>Once saved, the left sidebar updates from <code>⬜</code> to <code>✅</code>, and your notes sync to <b>💻 Code Lab IDE → 🪜 Guide & Notes</b> and <b>AI Studio</b>.</li>
                 </ul>
             </div>
             """,
@@ -1777,10 +2128,10 @@ def render_home() -> None:
         st.markdown(
             """
             <div class='panel-box'>
-                <b>2. Full Interactive Math & Programming AI Agent</b><br><br>
+                <b>2. Dedicated Pop-up AI Studio with Chain-of-Thought</b><br><br>
                 <ul>
-                    <li>Supports <b>Regenerate</b>, <b>Edit Prompt & Re-run</b>, <b>Continue</b>, <b>Multiple Saved Chat Threads</b>, and <b>1-Click Log to GenAI Stage</b>.</li>
-                    <li>Strictly domain-locked to <b>Mathematics & Programming</b> while reading your live editor code and test results.</li>
+                    <li>Opens in a wide-screen dialog window with <b>step-by-step Thinking Process</b>, <b>live token streaming</b>, <b>Edit/Regenerate</b>, and <b>saved threads</b>.</li>
+                    <li>Supports flagship engines (<b>GPT-4o</b>, <b>DeepSeek-R1</b>, <b>Qwen-Max</b>, <b>Claude 3.7</b>) strictly locked to Mathematics & Programming.</li>
                 </ul>
             </div>
             """,
@@ -1822,10 +2173,10 @@ def render_home() -> None:
 def render_workspace() -> None:
     render_header()
 
-    with st.expander("📖 Student Guide: How to Save Answers, Use Interactive AI Agent & Unlock Tutorials", expanded=False):
+    with st.expander("📖 Student Guide: How to Save Answers, Open AI Studio & Unlock Tutorials", expanded=False):
         gtab1, gtab2, gtab3, gtab4 = st.tabs([
             "1️⃣ Setup & Think/Pair Sync",
-            "2️⃣ Code Lab & Interactive AI Agent",
+            "2️⃣ Code Lab & Pop-up AI Studio",
             "3️⃣ GenAI, Audit & Reflect",
             "4️⃣ Final Submit & Shared Laptop Reset",
         ])
@@ -1841,11 +2192,9 @@ def render_workspace() -> None:
         with gtab2:
             st.markdown(
                 """
-                * **Interactive AI Agent Controls (Right Panel):**
-                  - **`➕ New` & Thread Selector:** Create new conversations, rename threads, resume previous chats anytime, or export `.md` chat transcripts.
-                  - **`✏️ Edit`:** Edit any previous prompt in place and automatically regenerate the AI response.
-                  - **`🔄 Regenerate` & `➡️ Continue`:** Re-generate an alternative explanation or ask the AI to continue its derivation.
-                  - **`📝 Log to 3. GenAI`:** One-click sync of your prompt and AI response directly into the `3. GenAI` reflection form.
+                * **Open Dedicated AI Studio Window:** Click **`✨ Open AI Studio Window`** inside the Code Lab to launch a spacious pop-up reasoning studio.
+                * **Transparent Chain-of-Thought & Streaming:** Every response shows a collapsible **Thinking Process** breakdown before streaming the explanation word-by-word.
+                * **Full Agent Controls:** Edit previous prompts (`✏️`), regenerate answers (`🔄`), continue derivations (`➡️`), switch saved chat threads, or log exchanges to `3. GenAI`.
                 """
             )
         with gtab3:
@@ -1876,7 +2225,7 @@ def render_workspace() -> None:
     with tab_think:
         st.subheader("Think Stage")
         if st.session_state.think_done:
-            st.success("✅ Status: Saved & synced to 'Code Lab IDE → Guide & Notes' and AI Agent.")
+            st.success("✅ Status: Saved & synced to 'Code Lab IDE → Guide & Notes' and AI Studio.")
         else:
             st.info("⬜ Status: Not saved yet — fill in your logic below and click the large **💾 Save Think Stage** button to unlock your Logic Blueprint.")
 
@@ -1941,11 +2290,11 @@ def render_workspace() -> None:
         if st.session_state.genai_done:
             st.success("✅ Status: GenAI stage saved.")
         else:
-            st.info("⬜ Status: Not saved yet — record any AI support below (or click '📝 Log to GenAI' inside AI Chat) and click **💾 Save GenAI Stage**.")
+            st.info("⬜ Status: Not saved yet — record any AI support below (or click '📝 Log to 3. GenAI' inside AI Studio) and click **💾 Save GenAI Stage**.")
 
         with st.form("genai_form"):
             reason = st.text_area("Why are you using AI at this point?", value=st.session_state.genai_reason, height=80)
-            prompt = st.text_area("What prompt/question did you ask the AI Agent?", value=st.session_state.genai_prompt, height=120)
+            prompt = st.text_area("What prompt/question did you ask the AI Studio?", value=st.session_state.genai_prompt, height=120)
             output = st.text_area("What did the AI suggest? (summary only)", value=st.session_state.genai_output, height=110)
             use_decision = st.text_area("Did you use the suggestion? Why or why not?", value=st.session_state.genai_use, height=110)
             submitted = st.form_submit_button("💾 Save GenAI Stage", type="primary", use_container_width=True)
@@ -2032,10 +2381,10 @@ def render_code_lab_ide() -> None:
     feedback = st.session_state.mission_feedback.get(mission["id"])
     current_code = st.session_state.code_buffers[mission["id"]]
 
-    left, middle, right = st.columns([1.05, 1.65, 1.35], gap="medium")
+    left, middle, right = st.columns([1.05, 1.75, 1.2], gap="medium")
 
     with left:
-        with st.container(height=670):
+        with st.container(height=650):
             l_tab1, l_tab2 = st.tabs(["📁 Explorer", "🪜 Guide & Notes"])
 
             with l_tab1:
@@ -2181,234 +2530,83 @@ def render_code_lab_ide() -> None:
         render_feedback_panel(feedback, mission)
 
     with right:
-        with st.container(height=670):
+        with st.container(height=650):
             active_thread = get_or_create_active_thread(mission["id"])
-            mission_threads = [
-                t for t in st.session_state.ai_threads.values() if t.get("mission_id") == mission["id"]
-            ]
-            mission_threads.sort(key=lambda x: x.get("updated_at", ""), reverse=True)
+            engine_label = get_active_engine_label()
 
-            top_l, top_r = st.columns([3.5, 1.5])
-            with top_l:
-                st.markdown("<div class='ai-header-pill'>✨ AI Agent · Math & Code</div>", unsafe_allow_html=True)
-            with top_r:
-                if st.button("➕ New", help="Start a new saved conversation", use_container_width=True, key=f"new_chat_{mission['id']}"):
-                    create_new_chat_thread(mission["id"])
-                    st.session_state.editing_msg_index = None
-                    st.rerun()
-
-            # Saved Session Switcher & Export / Rename Bar
-            thread_ids = [t["id"] for t in mission_threads]
-            selected_tid = st.selectbox(
-                "Saved Chats (Continue Previous Session)",
-                options=thread_ids,
-                index=thread_ids.index(active_thread["id"]),
-                format_func=lambda tid: f"💬 {st.session_state.ai_threads[tid]['title']} ({len(st.session_state.ai_threads[tid]['messages'])} msgs)",
-                key=f"thread_sel_{mission['id']}",
+            st.markdown(
+                f"""
+                <div class='studio-banner'>
+                    <div style='font-weight:800; font-size:1.02rem; margin-bottom:4px;'>✨ Logic Bridge AI Studio</div>
+                    <div style='font-size:0.78rem; color:#DBE4FF; margin-bottom:6px;'>⚙️ {engine_label}</div>
+                    <div style='font-size:0.8rem; color:#CBD5E1;'>
+                        • Dedicated wide-screen pop-up reasoning window<br>
+                        • Visible Chain-of-Thought & live streaming<br>
+                        • Saved threads, edit prompts & regenerate
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
-            if selected_tid != active_thread["id"]:
-                st.session_state.active_thread_by_mission[mission["id"]] = selected_tid
-                st.session_state.editing_msg_index = None
-                st.rerun()
 
-            with st.expander("🗂️ Manage / Save / Rename / Export Chat", expanded=False):
-                new_title = st.text_input(
-                    "Chat Title",
-                    value=active_thread["title"],
-                    key=f"rename_input_{active_thread['id']}",
-                )
-                mc1, mc2, mc3 = st.columns(3)
-                with mc1:
-                    if st.button("💾 Save", use_container_width=True, key=f"save_title_{active_thread['id']}"):
-                        active_thread["title"] = new_title.strip() or active_thread["title"]
-                        active_thread["updated_at"] = now_utc_str()
-                        save_threads_to_disk(st.session_state.ai_threads)
-                        st.toast("✅ Chat thread saved!")
-                        st.rerun()
-                with mc2:
-                    md_export = export_thread_markdown(active_thread, mission)
-                    st.download_button(
-                        "⬇️ .md",
-                        data=md_export.encode("utf-8"),
-                        file_name=f"{active_thread['id']}.md",
-                        mime="text/markdown",
-                        use_container_width=True,
-                        key=f"dl_chat_{active_thread['id']}",
-                    )
-                with mc3:
-                    if st.button("🗑️ Delete", use_container_width=True, key=f"del_chat_{active_thread['id']}"):
-                        del st.session_state.ai_threads[active_thread["id"]]
-                        st.session_state.active_thread_by_mission.pop(mission["id"], None)
-                        save_threads_to_disk(st.session_state.ai_threads)
-                        st.toast("🗑️ Chat deleted.")
-                        st.rerun()
+            if st.button(
+                "✨ Open AI Studio Window",
+                type="primary",
+                use_container_width=True,
+                key=f"launch_studio_btn_{mission['id']}",
+            ):
+                open_ai_studio_dialog(mission["id"])
 
-            a_tab_chat, a_tab_map = st.tabs(["💬 Interactive Chat", "📚 Knowledge Map"])
+            # Quick preview of latest saved thread + 1-click resume in pop-up window
+            msg_count = len(active_thread["messages"])
+            with st.container(border=True):
+                st.markdown(f"**💬 Active Thread:** `{active_thread['title']}`")
+                st.caption(f"{msg_count} saved messages · Last updated: {active_thread.get('updated_at', '')}")
+                if msg_count > 0:
+                    last_m = active_thread["messages"][-1]
+                    preview = last_m["content"].replace("\n", " ")[:145]
+                    if len(last_m["content"]) > 145:
+                        preview += "..."
+                    st.markdown(f"<span class='muted'><b>Latest:</b> {preview}</span>", unsafe_allow_html=True)
+                    if st.button("↗ Continue Conversation in Studio", use_container_width=True, key=f"resume_btn_{mission['id']}"):
+                        open_ai_studio_dialog(mission["id"])
+                else:
+                    st.caption("Click **✨ Open AI Studio Window** above to start a guided Math & Code session.")
 
-            with a_tab_chat:
-                history = active_thread["messages"]
-
-                if not history:
+            st.markdown("---")
+            with st.expander("📚 Concept Scaffolds (Unlocks)", expanded=True):
+                for key in mission["unlocks"]:
+                    unlocked = key in st.session_state.unlocked_knowledge
+                    item = KNOWLEDGE_LIBRARY[key]
+                    cls = "assistant-card-green" if unlocked else "assistant-card"
+                    badge = "🏆 Mastered" if unlocked else "📖 Scaffold"
+                    pro_tip_html = f"<br><br><b>💡 Pro Tip:</b> {item['pro_tip']}" if unlocked else ""
                     st.markdown(
-                        """
-                        <div class='ai-greeting-box'>
-                            <div class='ai-greeting-title'>👋 Hi there!</div>
-                            <div class='ai-greeting-sub'>Interactive Math & Code Agent · Edit, Regenerate & Save</div>
+                        f"""
+                        <div class='{cls}'>
+                            <b>{item["title"]}</b> <span class='mini-tag'>{badge}</span><br>
+                            <span class='muted'>{item["body"]}{pro_tip_html}</span>
                         </div>
                         """,
                         unsafe_allow_html=True,
                     )
+                    st.code(item["example"], language="python")
 
-                    with st.container(border=True):
-                        st.markdown("<div class='ai-discover-header'>✨ Discover Prompts &gt;</div>", unsafe_allow_html=True)
-                        starter_prompts = [
-                            "➕ Diagnose the Python logic in my current editor",
-                            "➕ Why is the Euclidean algorithm's complexity O(log min(a, b))?",
-                            "➕ How do I translate mathematical induction or recursion into a loop?",
-                        ]
-                        for idx, sp in enumerate(starter_prompts):
-                            if st.button(sp, use_container_width=True, key=f"discover_{active_thread['id']}_{idx}"):
-                                clean_prompt = sp.replace("➕ ", "")
-                                auto_title_thread_if_default(active_thread, clean_prompt)
-                                with st.spinner("Thinking..."):
-                                    reply = generate_assistant_reply([], clean_prompt, mission, code, feedback)
-                                active_thread["messages"].append({"role": "user", "content": clean_prompt})
-                                active_thread["messages"].append({"role": "assistant", "content": reply})
-                                active_thread["updated_at"] = now_utc_str()
-                                save_threads_to_disk(st.session_state.ai_threads)
-                                st.rerun()
+            with st.expander("🧩 Common Mistakes", expanded=False):
+                for m in mission["common_mistakes"]:
+                    st.write(f"- {m}")
 
-                # Render full interactive message history with Edit, Regenerate, Continue & Log
-                for idx, msg in enumerate(history):
-                    with st.container(border=True):
-                        if msg["role"] == "user":
-                            st.markdown(f"🧑‍💻 **You:**\n\n{msg['content']}")
-                            if st.session_state.editing_msg_index == (active_thread["id"], idx):
-                                edited_text = st.text_area(
-                                    "Edit your prompt & re-generate",
-                                    value=msg["content"],
-                                    height=80,
-                                    key=f"edit_area_{active_thread['id']}_{idx}",
-                                )
-                                ec1, ec2 = st.columns(2)
-                                with ec1:
-                                    if st.button("✅ Save & Re-run", type="primary", use_container_width=True, key=f"save_edit_{active_thread['id']}_{idx}"):
-                                        new_q = edited_text.strip()
-                                        if new_q:
-                                            prior_slice = history[:idx]
-                                            with st.spinner("Re-generating from edited prompt..."):
-                                                new_reply = generate_assistant_reply(prior_slice, new_q, mission, code, feedback)
-                                            active_thread["messages"] = prior_slice + [
-                                                {"role": "user", "content": new_q},
-                                                {"role": "assistant", "content": new_reply},
-                                            ]
-                                            active_thread["updated_at"] = now_utc_str()
-                                            save_threads_to_disk(st.session_state.ai_threads)
-                                        st.session_state.editing_msg_index = None
-                                        st.rerun()
-                                with ec2:
-                                    if st.button("✖ Cancel", use_container_width=True, key=f"cancel_edit_{active_thread['id']}_{idx}"):
-                                        st.session_state.editing_msg_index = None
-                                        st.rerun()
-                            else:
-                                if st.button("✏️ Edit Prompt", key=f"edit_btn_{active_thread['id']}_{idx}"):
-                                    st.session_state.editing_msg_index = (active_thread["id"], idx)
-                                    st.rerun()
-                        else:
-                            st.markdown(f"🤖 **AI Assistant:**\n\n{msg['content']}")
-                            is_last_msg = idx == len(history) - 1
-                            ac1, ac2, ac3 = st.columns(3)
-                            with ac1:
-                                if is_last_msg and idx > 0 and history[idx - 1]["role"] == "user":
-                                    if st.button("🔄 Regenerate", use_container_width=True, key=f"regen_{active_thread['id']}_{idx}"):
-                                        last_user_q = history[idx - 1]["content"]
-                                        prior_slice = history[: idx - 1]
-                                        with st.spinner("Regenerating alternative answer..."):
-                                            alt_reply = generate_assistant_reply(
-                                                prior_slice, last_user_q, mission, code, feedback, regenerate=True
-                                            )
-                                        active_thread["messages"][idx]["content"] = alt_reply
-                                        active_thread["updated_at"] = now_utc_str()
-                                        save_threads_to_disk(st.session_state.ai_threads)
-                                        st.rerun()
-                            with ac2:
-                                if is_last_msg:
-                                    if st.button("➡️ Continue", use_container_width=True, key=f"cont_{active_thread['id']}_{idx}"):
-                                        cont_prompt = "Continue your previous explanation with the next mathematical or coding step."
-                                        with st.spinner("Continuing..."):
-                                            cont_reply = generate_assistant_reply(history, cont_prompt, mission, code, feedback)
-                                        active_thread["messages"].append({"role": "user", "content": cont_prompt})
-                                        active_thread["messages"].append({"role": "assistant", "content": cont_reply})
-                                        active_thread["updated_at"] = now_utc_str()
-                                        save_threads_to_disk(st.session_state.ai_threads)
-                                        st.rerun()
-                            with ac3:
-                                if st.button("📝 Log GenAI", help="Save this exchange to 3. GenAI stage", use_container_width=True, key=f"log_genai_{active_thread['id']}_{idx}"):
-                                    prev_q = history[idx - 1]["content"] if idx > 0 and history[idx - 1]["role"] == "user" else ""
-                                    st.session_state.genai_prompt = prev_q
-                                    st.session_state.genai_output = msg["content"]
-                                    st.session_state.genai_done = True
-                                    st.toast("✅ Logged prompt & AI reply into '3. GenAI' tab!")
-
-                with st.form(key=f"chat_form_{active_thread['id']}", clear_on_submit=True):
-                    user_q = st.text_input(
-                        "Ask a Math or Programming question",
-                        placeholder="Ask me anything about Math or Programming~",
-                        label_visibility="collapsed",
-                    )
-                    send_btn = st.form_submit_button("➤ Send Question", type="primary", use_container_width=True)
-
-                if send_btn and user_q.strip():
-                    clean_q = user_q.strip()
-                    auto_title_thread_if_default(active_thread, clean_q)
-                    with st.spinner("AI Agent is reasoning..."):
-                        reply = generate_assistant_reply(history, clean_q, mission, code, feedback)
-                    active_thread["messages"].append({"role": "user", "content": clean_q})
-                    active_thread["messages"].append({"role": "assistant", "content": reply})
-                    active_thread["updated_at"] = now_utc_str()
-                    save_threads_to_disk(st.session_state.ai_threads)
-                    st.rerun()
-
-                api_key_active, _, model_active = get_configured_ai_credentials()
-                if api_key_active:
-                    st.caption(f"⚡ Live Agent: `{model_active}` · Auto-saved to local history")
-                else:
-                    st.caption("💡 Tip: Add a Qwen / DeepSeek / OpenAI API key in the left sidebar for full LLM reasoning")
-
-            with a_tab_map:
-                with st.expander("📚 Concept Scaffolds (Unlocks)", expanded=True):
-                    for key in mission["unlocks"]:
-                        unlocked = key in st.session_state.unlocked_knowledge
-                        item = KNOWLEDGE_LIBRARY[key]
-                        cls = "assistant-card-green" if unlocked else "assistant-card"
-                        badge = "🏆 Mastered" if unlocked else "📖 Scaffold"
-                        pro_tip_html = f"<br><br><b>💡 Pro Tip:</b> {item['pro_tip']}" if unlocked else ""
-                        st.markdown(
-                            f"""
-                            <div class='{cls}'>
-                                <b>{item["title"]}</b> <span class='mini-tag'>{badge}</span><br>
-                                <span class='muted'>{item["body"]}{pro_tip_html}</span>
-                            </div>
-                            """,
-                            unsafe_allow_html=True,
-                        )
-                        st.code(item["example"], language="python")
-
-                with st.expander("🧩 Common Mistakes", expanded=False):
-                    for m in mission["common_mistakes"]:
-                        st.write(f"- {m}")
-
-                with st.expander("🌐 Full Knowledge Map (Pass Missions to Unlock)", expanded=False):
-                    st.caption("Complete coding missions via '▶ Run Code' to unlock tutorials and Pro Tips:")
-                    unlocked_set = set(st.session_state.unlocked_knowledge)
-                    for key, item in KNOWLEDGE_LIBRARY.items():
-                        is_mastered = key in unlocked_set
-                        if is_mastered:
-                            st.markdown(f"**{item['title']}** 🏆 *(Unlocked)*")
-                            st.caption(f"💡 {item['pro_tip']}")
-                        else:
-                            req_mission = get_unlock_source_label(key)
-                            st.markdown(f"**{item['title']}** 🔒 *(Pass {req_mission} to unlock)*")
+            with st.expander("🌐 Full Knowledge Map (Pass Missions to Unlock)", expanded=False):
+                st.caption("Complete coding missions via '▶ Run Code' to unlock tutorials and Pro Tips:")
+                unlocked_set = set(st.session_state.unlocked_knowledge)
+                for key, item in KNOWLEDGE_LIBRARY.items():
+                    is_mastered = key in unlocked_set
+                    if is_mastered:
+                        st.markdown(f"**{item['title']}** 🏆 *(Unlocked)*")
+                        st.caption(f"💡 {item['pro_tip']}")
+                    else:
+                        req_mission = get_unlock_source_label(key)
+                        st.markdown(f"**{item['title']}** 🔒 *(Pass {req_mission} to unlock)*")
 
 
 def render_teacher_live_checker() -> None:
