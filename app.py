@@ -34,7 +34,7 @@ st.set_page_config(
 TEACHER_PASSCODE = "MIT1120"
 
 # =========================================================
-# VISUAL DESIGN SYSTEM (Color-Coded Zones, Hero Banner, Cards & Badges)
+# VISUAL DESIGN SYSTEM (Color-Coded Zones, Monitor Bezel & Desktop Launch Animation)
 # =========================================================
 st.markdown(
     """
@@ -87,6 +87,241 @@ st.markdown(
         margin-bottom: 0.85rem;
     }
 
+    /* =========================================================
+       REALISTIC COMPUTER MONITOR BEZEL & STAND FOR CODE LAB IDE
+       ========================================================= */
+    /* Target the specific Streamlit container holding the IDE */
+    div[data-testid="stVerticalBlock"]:has(> div.element-container .monitor-anchor) {
+        background: linear-gradient(180deg, #0D111C 0%, #111827 100%);
+        border: 14px solid #1E2433;
+        outline: 2px solid #475569;
+        border-radius: 22px 22px 14px 14px;
+        padding: 0 18px 20px 18px !important;
+        box-shadow:
+            0 25px 60px rgba(0, 0, 0, 0.75),
+            inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        position: relative;
+        margin-top: 0.4rem;
+        animation: ideScreenReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes ideScreenReveal {
+        0% {
+            opacity: 0.25;
+            transform: scale(0.96);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    /* OS Window Top Bar inside the Monitor */
+    .monitor-os-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(90deg, #161B26 0%, #1F2636 50%, #161B26 100%);
+        margin: 0 -18px 12px -18px;
+        padding: 9px 16px;
+        border-bottom: 1px solid #2E374D;
+        border-radius: 8px 8px 0 0;
+    }
+    .mac-dots {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+    .mac-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    .mac-red { background: #FF5F56; border: 1px solid #E0443E; }
+    .mac-yellow { background: #FFBD2E; border: 1px solid #DEA123; }
+    .mac-green { background: #27C93F; border: 1px solid #1AAB29; }
+
+    .os-window-title {
+        color: #CBD5E1;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: rgba(15, 23, 42, 0.7);
+        padding: 3px 14px;
+        border-radius: 6px;
+        border: 1px solid #334155;
+    }
+    .os-status-pills {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.74rem;
+        color: #94A3B8;
+        font-weight: 600;
+    }
+
+    /* Metallic Monitor Chin, Neck & Base Stand */
+    .monitor-hardware-chin {
+        width: calc(100% + 28px);
+        margin-left: -14px;
+        height: 30px;
+        background: linear-gradient(180deg, #CBD5E1 0%, #94A3B8 100%);
+        border-radius: 0 0 18px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #334155;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+        border-top: 1px solid #E2E8F0;
+    }
+    .monitor-stand-neck {
+        width: 130px;
+        height: 44px;
+        margin: 0 auto;
+        background: linear-gradient(90deg, #64748B 0%, #CBD5E1 50%, #64748B 100%);
+        clip-path: polygon(12% 0%, 88% 0%, 100% 100%, 0% 100%);
+        box-shadow: inset 0 6px 12px rgba(15, 23, 42, 0.35);
+    }
+    .monitor-stand-base {
+        width: 290px;
+        height: 12px;
+        margin: 0 auto 14px auto;
+        background: linear-gradient(180deg, #E2E8F0 0%, #94A3B8 100%);
+        border-radius: 6px 6px 3px 3px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    /* =========================================================
+       DESKTOP TO IDE LAUNCH OVERLAY ANIMATION (NON-BLOCKING)
+       ========================================================= */
+    .desktop-boot-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        background: radial-gradient(circle at 25% 25%, #1E3A8A 0%, #0F172A 55%, #090D16 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        pointer-events: none;
+        animation: overlayFadeOut 0.55s ease-in-out 2.55s forwards;
+    }
+    @keyframes overlayFadeOut {
+        0% { opacity: 1; visibility: visible; }
+        100% { opacity: 0; visibility: hidden; }
+    }
+
+    .desktop-topbar {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 20px;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(10px);
+        color: #E2E8F0;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .desktop-center-stage {
+        position: relative;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Expanding IDE Splash Window */
+    .ide-launch-window {
+        width: 540px;
+        max-width: 88vw;
+        background: #161B26;
+        border: 2px solid #5C7CFA;
+        border-radius: 16px;
+        padding: 24px 28px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+        text-align: center;
+        opacity: 0;
+        transform: scale(0.25) translateY(160px);
+        animation: windowPopOpen 0.75s cubic-bezier(0.16, 1, 0.3, 1) 1.45s forwards;
+    }
+    @keyframes windowPopOpen {
+        0% { opacity: 0; transform: scale(0.25) translateY(160px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Bottom macOS-style Dock */
+    .desktop-dock-wrap {
+        display: flex;
+        justify-content: center;
+        padding-bottom: 26px;
+        position: relative;
+    }
+    .desktop-dock {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 22px;
+        background: rgba(30, 41, 59, 0.72);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 22px;
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6);
+    }
+    .dock-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.72rem;
+        color: #FFFFFF;
+        position: relative;
+    }
+    .dock-finder { background: linear-gradient(135deg, #38BDF8, #0284C7); }
+    .dock-term { background: linear-gradient(135deg, #334155, #0F172A); border: 1px solid #64748B; }
+    .dock-vscode {
+        background: linear-gradient(135deg, #2563EB, #1D4ED8);
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+        animation: iconClickBounce 0.55s ease 1.05s forwards;
+    }
+    .dock-pycharm {
+        background: linear-gradient(135deg, #10B981 0%, #EAB308 100%);
+        color: #0F172A;
+    }
+    .dock-ai { background: linear-gradient(135deg, #9333EA, #4F46E5); }
+
+    @keyframes iconClickBounce {
+        0% { transform: scale(1); }
+        35% { transform: scale(0.84); box-shadow: 0 0 0 14px rgba(96, 165, 250, 0); }
+        70% { transform: scale(1.16) translateY(-8px); }
+        100% { transform: scale(1.06) translateY(-4px); }
+    }
+
+    /* Animated Mouse Cursor moving onto VS Code / PyCharm */
+    .virtual-cursor {
+        position: fixed;
+        width: 26px;
+        height: 26px;
+        z-index: 1000000;
+        left: 68%;
+        top: 62%;
+        animation: cursorMoveAndClick 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cursorMoveAndClick {
+        0% { left: 72%; top: 55%; transform: scale(1); }
+        72% { left: calc(50% - 10px); top: calc(100% - 62px); transform: scale(1); }
+        85% { left: calc(50% - 10px); top: calc(100% - 62px); transform: scale(0.78); }
+        100% { left: calc(50% - 10px); top: calc(100% - 62px); transform: scale(1); }
+    }
+
     /* Stage Color-Coded Banners */
     .stage-banner-think {
         padding: 0.9rem 1.15rem;
@@ -137,7 +372,7 @@ st.markdown(
         border-left: 4px solid #3B82F6;
         color: #93C5FD;
         font-weight: 700;
-        font-size: 0.86rem;
+        font-size: 0.84rem;
         margin-bottom: 0.55rem;
     }
     .zone-header-slate {
@@ -147,7 +382,7 @@ st.markdown(
         border-left: 4px solid #10B981;
         color: #6EE7B7;
         font-weight: 700;
-        font-size: 0.86rem;
+        font-size: 0.84rem;
         margin-bottom: 0.55rem;
     }
     .zone-header-purple {
@@ -157,7 +392,7 @@ st.markdown(
         border-left: 4px solid #A855F7;
         color: #D8B4FE;
         font-weight: 700;
-        font-size: 0.86rem;
+        font-size: 0.84rem;
         margin-bottom: 0.55rem;
     }
 
@@ -543,14 +778,13 @@ PAGES = [
 
 
 # =========================================================
-# VISUAL SVG DIAGRAMS (Zero External Dependencies)
+# VISUAL FLOW DIAGRAM & DESKTOP BOOT ANIMATION HELPERS
 # =========================================================
 def render_learning_loop_svg() -> None:
     """Renders a crisp, color-coded horizontal 5-stage workflow diagram using single-line HTML Flexbox."""
     flow_html = (
         "<div style='display:flex; align-items:stretch; justify-content:space-between; gap:10px; "
         "background:#0F1629; padding:16px; border-radius:14px; border:1px solid #2A365C; overflow-x:auto; margin:6px 0 14px 0;'>"
-        # Step 1
         "<div style='flex:1; min-width:165px; background:#172554; border:2px solid #3B82F6; border-radius:12px; padding:12px;'>"
         "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
         "<span style='background:#3B82F6; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>1</span>"
@@ -560,7 +794,6 @@ def render_learning_loop_svg() -> None:
         "<span style='background:#1D4ED8; color:#DBEAFE; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Human First</span>"
         "</div>"
         "<div style='display:flex; align-items:center; color:#64748B; font-size:20px; font-weight:bold;'>➔</div>"
-        # Step 2
         "<div style='flex:1; min-width:165px; background:#083344; border:2px solid #06B6D4; border-radius:12px; padding:12px;'>"
         "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
         "<span style='background:#06B6D4; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>2</span>"
@@ -570,7 +803,6 @@ def render_learning_loop_svg() -> None:
         "<span style='background:#0E7490; color:#CFFAFE; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Peer Alignment</span>"
         "</div>"
         "<div style='display:flex; align-items:center; color:#64748B; font-size:20px; font-weight:bold;'>➔</div>"
-        # Step 3
         "<div style='flex:1; min-width:170px; background:#2E1065; border:2px solid #A855F7; border-radius:12px; padding:12px;'>"
         "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
         "<span style='background:#A855F7; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>3</span>"
@@ -580,7 +812,6 @@ def render_learning_loop_svg() -> None:
         "<span style='background:#6B21A8; color:#F3E8FF; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Guided Scaffolding</span>"
         "</div>"
         "<div style='display:flex; align-items:center; color:#64748B; font-size:20px; font-weight:bold;'>➔</div>"
-        # Step 4
         "<div style='flex:1; min-width:165px; background:#451A03; border:2px solid #F59E0B; border-radius:12px; padding:12px;'>"
         "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
         "<span style='background:#F59E0B; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>4</span>"
@@ -590,7 +821,6 @@ def render_learning_loop_svg() -> None:
         "<span style='background:#B45309; color:#FEF3C7; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Critical Evaluation</span>"
         "</div>"
         "<div style='display:flex; align-items:center; color:#64748B; font-size:20px; font-weight:bold;'>➔</div>"
-        # Step 5
         "<div style='flex:1; min-width:165px; background:#064E3B; border:2px solid #10B981; border-radius:12px; padding:12px;'>"
         "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
         "<span style='background:#10B981; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>5</span>"
@@ -602,6 +832,43 @@ def render_learning_loop_svg() -> None:
         "</div>"
     )
     st.markdown(flow_html, unsafe_allow_html=True)
+
+
+def render_desktop_launch_transition() -> None:
+    """Renders a 2.6-second simulated OS desktop animation where a cursor clicks VS Code / PyCharm and expands the IDE."""
+    boot_html = (
+        "<div class='desktop-boot-overlay'>"
+        "<div class='desktop-topbar'>"
+        "<div> &nbsp;<b>LogicBridge OS</b> &nbsp;·&nbsp; Desktop Environment</div>"
+        "<div>Wi-Fi 100% &nbsp;·&nbsp; Python 3.12 Ready &nbsp;·&nbsp; STEM Sandbox</div>"
+        "</div>"
+        "<div class='desktop-center-stage'>"
+        "<div class='ide-launch-window'>"
+        "<div style='font-size:2.2rem; margin-bottom:8px;'>💻 + 🐍</div>"
+        "<div style='font-size:1.25rem; font-weight:800; color:#F8FAFC; margin-bottom:4px;'>Launching Logic Bridge IDE...</div>"
+        "<div style='font-size:0.86rem; color:#93C5FD; margin-bottom:14px;'>Initializing PyCharm / VS Code Python Sandbox &amp; AI Studio</div>"
+        "<div style='height:6px; width:100%; background:#1E293B; border-radius:999px; overflow:hidden;'>"
+        "<div style='height:100%; width:100%; background:linear-gradient(90deg, #3B82F6, #10B981);'></div>"
+        "</div>"
+        "</div>"
+        "</div>"
+        "<div class='desktop-dock-wrap'>"
+        "<div class='desktop-dock'>"
+        "<div class='dock-icon dock-finder'>😊<span style='font-size:9px; margin-top:2px;'>Finder</span></div>"
+        "<div class='dock-icon dock-term'>&gt;_<span style='font-size:9px; margin-top:2px;'>Terminal</span></div>"
+        "<div class='dock-icon dock-vscode'>VS<span style='font-size:9px; margin-top:2px;'>VS Code</span></div>"
+        "<div class='dock-icon dock-pycharm'>PC<span style='font-size:9px; margin-top:2px;'>PyCharm</span></div>"
+        "<div class='dock-icon dock-ai'>✨<span style='font-size:9px; margin-top:2px;'>AI Studio</span></div>"
+        "</div>"
+        "</div>"
+        "<div class='virtual-cursor'>"
+        "<svg width='26' height='26' viewBox='0 0 24 24' fill='#FFFFFF' stroke='#0F172A' stroke-width='2'>"
+        "<path d='M4 2L20 11L12 14L9 22L4 2Z'/>"
+        "</svg>"
+        "</div>"
+        "</div>"
+    )
+    st.markdown(boot_html, unsafe_allow_html=True)
 
 
 # =========================================================
@@ -1306,6 +1573,8 @@ def init_session() -> None:
         "socratic_guard_mode": True,
         "ai_studio_open": False,
         "ai_studio_mission_id": MISSIONS[0]["id"],
+        "play_desktop_boot": False,
+        "desktop_boot_seen": False,
         "think_math": "",
         "think_python": "",
         "pair_pseudocode": "",
@@ -1355,6 +1624,8 @@ def reset_all_draft_and_lab() -> None:
     st.session_state.class_id = ""
     st.session_state.consent_agreed = False
     st.session_state.ai_studio_open = False
+    st.session_state.play_desktop_boot = False
+    st.session_state.desktop_boot_seen = False
     st.session_state.think_math = ""
     st.session_state.think_python = ""
     st.session_state.pair_pseudocode = ""
@@ -2134,6 +2405,9 @@ def render_sidebar() -> None:
         if page != st.session_state.page:
             st.session_state.page = page
             st.session_state.ai_studio_open = False
+            if page == "2. Learning Workspace" and not st.session_state.desktop_boot_seen:
+                st.session_state.play_desktop_boot = True
+                st.session_state.desktop_boot_seen = True
 
         st.markdown("---")
         with st.expander("1️⃣ Step 1: Anonymous Setup", expanded=True):
@@ -2245,7 +2519,6 @@ def render_sidebar() -> None:
 # PAGES (Visual, Scannable, Color-Coded)
 # =========================================================
 def render_home() -> None:
-    # 1. HERO MISSION BANNER (Above the fold, crystal-clear purpose + immediate CTA)
     hero_left, hero_right = st.columns([2.4, 1.1], gap="large")
     with hero_left:
         st.markdown(
@@ -2272,19 +2545,18 @@ def render_home() -> None:
         )
         if st.button("🚀 Launch Learning Workspace", type="primary", use_container_width=True):
             st.session_state.page = "2. Learning Workspace"
+            st.session_state.play_desktop_boot = True
+            st.session_state.desktop_boot_seen = True
             st.rerun()
 
-    # Compact Privacy & Device Bar (1 line instead of a giant green box)
     st.info(
         "🔒 **100% Anonymous & Ungraded:** Use a random code (e.g., `MIT_01`) in the left sidebar—never enter your real name or Student ID. "
         "💻 Best experienced on a **Laptop / Desktop**."
     )
 
-    # 2. VISUAL 5-STAGE ARCHITECTURE DIAGRAM (SVG)
     st.markdown("### 🗺️ How Logic Bridge Lab Works (5-Stage Learning Loop)")
     render_learning_loop_svg()
 
-    # 3. THREE VISUAL PILLARS (Why this platform exists — scannable cards, zero walls of text)
     st.markdown("### 🎯 Why This Platform Exists")
     p1, p2, p3 = st.columns(3, gap="medium")
     with p1:
@@ -2327,7 +2599,6 @@ def render_home() -> None:
             unsafe_allow_html=True,
         )
 
-    # 4. 4-STEP QUICK-START STRIP
     st.markdown("### ⚡ 60-Second Quick-Start")
     s1, s2, s3, s4 = st.columns(4, gap="small")
     with s1:
@@ -2377,12 +2648,24 @@ def render_home() -> None:
 
 
 def render_workspace() -> None:
+    # Trigger desktop-to-IDE click transition animation when entering Workspace
+    if st.session_state.get("play_desktop_boot"):
+        render_desktop_launch_transition()
+        st.session_state.play_desktop_boot = False
+
     summary = current_draft_summary()
-    render_compact_subpage_header(
-        "🛠️ Learning Workspace",
-        "Follow the color-coded stages: Code Lab IDE · Think (Blue) · Pair (Cyan) · GenAI (Purple) · Audit (Amber) · Reflect (Green)",
-        f"Progress: {summary['completeness_score']} Stages · {summary['missions_completed']}/{len(MISSIONS)} Missions",
-    )
+    hcol1, hcol2 = st.columns([4.6, 1.1])
+    with hcol1:
+        render_compact_subpage_header(
+            "🛠️ Learning Workspace",
+            "Follow the color-coded stages: Code Lab IDE · Think (Blue) · Pair (Cyan) · GenAI (Purple) · Audit (Amber) · Reflect (Green)",
+            f"Progress: {summary['completeness_score']} Stages · {summary['missions_completed']}/{len(MISSIONS)} Missions",
+        )
+    with hcol2:
+        st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+        if st.button("🖥️ Replay Boot", help="Replay Desktop → IDE Launch Animation", use_container_width=True):
+            st.session_state.play_desktop_boot = True
+            st.rerun()
 
     tab_ide, tab_think, tab_pair, tab_genai, tab_audit, tab_reflect = st.tabs([
         "💻 Code Lab IDE",
@@ -2407,7 +2690,7 @@ def render_workspace() -> None:
             unsafe_allow_html=True,
         )
         if st.session_state.think_done:
-            st.success("✅ Saved & synced to 'Code Lab IDE → Guide & Notes' and AI Studio.")
+            st.success("✅ Saved & synced to 'Code Lab IDE → Blueprint' and AI Studio.")
 
         with st.form("think_form"):
             think_math = st.text_area(
@@ -2442,7 +2725,7 @@ def render_workspace() -> None:
             unsafe_allow_html=True,
         )
         if st.session_state.pair_done:
-            st.success("✅ Saved & synced to 'Code Lab IDE → Guide & Notes'.")
+            st.success("✅ Saved & synced to 'Code Lab IDE → Blueprint'.")
 
         with st.form("pair_form"):
             pseudocode = st.text_area(
@@ -2587,235 +2870,260 @@ def render_code_lab_ide() -> None:
     feedback = st.session_state.mission_feedback.get(mission["id"])
     current_code = st.session_state.code_buffers[mission["id"]]
 
-    left, middle, right = st.columns([1.05, 1.75, 1.2], gap="medium")
+    # Realistic Computer Monitor Screen Container wrapping the entire 3-Zone IDE
+    monitor_screen = st.container()
+    with monitor_screen:
+        st.markdown(
+            f"<div class='monitor-anchor'></div>"
+            f"<div class='monitor-os-bar'>"
+            f"<div class='mac-dots'>"
+            f"<span class='mac-dot mac-red'></span>"
+            f"<span class='mac-dot mac-yellow'></span>"
+            f"<span class='mac-dot mac-green'></span>"
+            f"</div>"
+            f"<div class='os-window-title'>🐍 LogicBridge IDE — ~/workspace/missions/{mission['id']}.py</div>"
+            f"<div class='os-status-pills'><span>PyCharm / VS Code Mode</span><span>·</span><span>Python 3.12</span></div>"
+            f"</div>",
+            unsafe_allow_html=True,
+        )
 
-    # ZONE 1 (LEFT): MISSION EXPLORER & BLUEPRINT (BLUE ACCENT)
-    with left:
-        st.markdown("<div class='zone-header-blue'>📁 ZONE 1 · MISSIONS &amp; BLUEPRINT</div>", unsafe_allow_html=True)
-        with st.container(height=625):
-            l_tab1, l_tab2 = st.tabs(["📁 Missions", "🧭 Blueprint"])
+        left, middle, right = st.columns([1.05, 1.75, 1.2], gap="medium")
 
-            with l_tab1:
-                for m in MISSIONS:
-                    done = "✅" if m["id"] in st.session_state.completed_missions else "⬜"
-                    is_current = m["id"] == mission["id"]
-                    if st.button(
-                        f"{done} {m['title']}",
-                        use_container_width=True,
-                        key=f"explorer_{m['id']}",
-                        type="primary" if is_current else "secondary",
+        # ZONE 1 (LEFT): MISSION EXPLORER & BLUEPRINT (BLUE ACCENT)
+        with left:
+            st.markdown("<div class='zone-header-blue'>📁 ZONE 1 · MISSIONS &amp; BLUEPRINT</div>", unsafe_allow_html=True)
+            with st.container(height=610):
+                l_tab1, l_tab2 = st.tabs(["📁 Missions", "🧭 Blueprint"])
+
+                with l_tab1:
+                    for m in MISSIONS:
+                        done = "✅" if m["id"] in st.session_state.completed_missions else "⬜"
+                        is_current = m["id"] == mission["id"]
+                        if st.button(
+                            f"{done} {m['title']}",
+                            use_container_width=True,
+                            key=f"explorer_{m['id']}",
+                            type="primary" if is_current else "secondary",
+                        ):
+                            st.session_state.selected_mission = m["id"]
+                            st.session_state.editing_msg_index = None
+                            st.rerun()
+
+                    st.markdown(
+                        f"""
+                        <div class='panel-box' style='margin-top: 12px; border-left: 4px solid #3B82F6;'>
+                            <b>🎯 Current Goal</b><br>
+                            <span class='muted'>{mission["goal"]}</span>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+
+                    st.markdown("**👀 Public Test Cases**")
+                    for t in mission["public_tests"]:
+                        st.markdown(
+                            f"""
+                            <div class='explorer-item'>
+                                <b>In:</b> <code>{t["input"]}</code> &nbsp;→&nbsp;
+                                <b>Expected:</b> <code>{t["expected"]}</code>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+
+                with l_tab2:
+                    if (
+                        st.session_state.think_math.strip()
+                        or st.session_state.think_python.strip()
+                        or st.session_state.pair_pseudocode.strip()
                     ):
-                        st.session_state.selected_mission = m["id"]
-                        st.session_state.editing_msg_index = None
-                        st.rerun()
+                        st.markdown("**🧭 Unlocked Logic Blueprint**")
+                        if st.session_state.think_math.strip():
+                            st.caption("**Math Logic:**")
+                            st.write(st.session_state.think_math)
+                        if st.session_state.think_python.strip():
+                            st.caption("**Python Bridge:**")
+                            st.write(st.session_state.think_python)
+                        if st.session_state.pair_pseudocode.strip():
+                            st.caption("**Pseudocode:**")
+                            st.code(st.session_state.pair_pseudocode, language="text")
+                    else:
+                        st.info("🔒 Save notes in **🔵 1. Think** or **🩵 2. Pair** to unlock your synced Blueprint here.")
+
+                    code_edited = current_code.strip() != mission["starter_code"].strip()
+                    mission_passed = mission["id"] in st.session_state.completed_missions
+
+                    st.markdown("**🪜 Stage Checklist**")
+                    steps = [
+                        ("Save math idea (Think)", st.session_state.think_done),
+                        ("Save pseudocode (Pair)", st.session_state.pair_done),
+                        ("Write & run code", code_edited or mission_passed),
+                        ("Pass all tests", mission_passed),
+                        ("Save Audit & Reflect", st.session_state.audit_done or st.session_state.reflect_done),
+                    ]
+                    for label, done in steps:
+                        st.markdown(
+                            f"<div class='step-box'>{'✅' if done else '⬜'} {label}</div>",
+                            unsafe_allow_html=True,
+                        )
+
+        # ZONE 2 (MIDDLE): PYTHON SANDBOX & TEST CONSOLE (EMERALD ACCENT)
+        with middle:
+            st.markdown("<div class='zone-header-slate'>💻 ZONE 2 · PYTHON SANDBOX &amp; TEST CONSOLE</div>", unsafe_allow_html=True)
+            code = ace_editor(
+                "Python Workspace",
+                current_code,
+                key=f"editor_{mission['id']}",
+                height=320,
+            )
+            st.session_state.code_buffers[mission["id"]] = code
+
+            b1, b2, b3, b4 = st.columns(4)
+            with b1:
+                if st.button("▶ Run Code", type="primary", use_container_width=True, key=f"run_{mission['id']}"):
+                    st.session_state.run_counts[mission["id"]] = st.session_state.run_counts.get(mission["id"], 0) + 1
+                    result = grade_code(code, mission)
+                    st.session_state.mission_feedback[mission["id"]] = result
+                    st.session_state.last_checked_mission = mission["id"]
+                    if result["ok"]:
+                        unlock_for_mission(mission)
+                        st.toast("🏆 Mission passed! New Knowledge Map tutorials unlocked!")
+                    st.rerun()
+
+            with b2:
+                if st.button("💡 Hint", use_container_width=True, key=f"hint_{mission['id']}"):
+                    current = st.session_state.hint_levels.get(mission["id"], 0)
+                    max_hints = len(mission["hints"])
+                    if current < max_hints:
+                        st.session_state.hint_levels[mission["id"]] = current + 1
+                        st.toast(f"💡 Unlocked Hint {current + 1}/{max_hints} below!")
+                    else:
+                        st.toast(f"💡 All {max_hints} hints are already shown below.")
+                    st.rerun()
+
+            with b3:
+                if st.button("📋 Tests", use_container_width=True, key=f"tests_{mission['id']}"):
+                    st.session_state.last_checked_mission = mission["id"]
+                    st.session_state.mission_feedback.setdefault(
+                        mission["id"],
+                        {
+                            "ok": False,
+                            "type": "info",
+                            "diag_tag": "",
+                            "level": "partial",
+                            "message": "Visible tests shown below. Write or refine your code, then click Run.",
+                            "passed": 0,
+                            "total": len(mission["public_tests"]) + len(mission["hidden_tests"]),
+                            "details": [
+                                {
+                                    "input": t["input"],
+                                    "expected": t["expected"],
+                                    "result": "Not run yet",
+                                    "ok": False,
+                                    "public": True,
+                                }
+                                for t in mission["public_tests"]
+                            ],
+                        },
+                    )
+                    st.rerun()
+
+            with b4:
+                if st.button("↺ Reset", use_container_width=True, key=f"reset_{mission['id']}"):
+                    st.session_state.code_buffers[mission["id"]] = mission["starter_code"]
+                    st.session_state.hint_levels[mission["id"]] = 0
+                    st.session_state.mission_feedback.pop(mission["id"], None)
+                    st.rerun()
+
+            st.markdown("#### ✅ Output Console")
+            render_feedback_panel(feedback, mission)
+
+        # ZONE 3 (RIGHT): AI REASONING STUDIO & KNOWLEDGE BADGES (PURPLE ACCENT)
+        with right:
+            st.markdown("<div class='zone-header-purple'>✨ ZONE 3 · AI STUDIO &amp; KNOWLEDGE BADGES</div>", unsafe_allow_html=True)
+            with st.container(height=610):
+                active_thread = get_or_create_active_thread(mission["id"])
+                engine_label = get_active_engine_label()
 
                 st.markdown(
                     f"""
-                    <div class='panel-box' style='margin-top: 12px; border-left: 4px solid #3B82F6;'>
-                        <b>🎯 Current Goal</b><br>
-                        <span class='muted'>{mission["goal"]}</span>
+                    <div class='studio-banner'>
+                        <div style='font-weight:800; font-size:1.02rem; margin-bottom:4px;'>✨ Logic Bridge AI Studio</div>
+                        <div style='font-size:0.78rem; color:#EDE9FE; margin-bottom:6px;'>⚙️ {engine_label}</div>
+                        <div style='font-size:0.79rem; color:#DDD6FE;'>
+                            • Dedicated wide-screen pop-up reasoning window<br>
+                            • Visible Chain-of-Thought &amp; live streaming<br>
+                            • Saved threads, edit prompts &amp; regenerate
+                        </div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
 
-                st.markdown("**👀 Public Test Cases**")
-                for t in mission["public_tests"]:
-                    st.markdown(
-                        f"""
-                        <div class='explorer-item'>
-                            <b>In:</b> <code>{t["input"]}</code> &nbsp;→&nbsp;
-                            <b>Expected:</b> <code>{t["expected"]}</code>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-
-            with l_tab2:
-                if (
-                    st.session_state.think_math.strip()
-                    or st.session_state.think_python.strip()
-                    or st.session_state.pair_pseudocode.strip()
+                if st.button(
+                    "✨ Open AI Studio Window",
+                    type="primary",
+                    use_container_width=True,
+                    key=f"launch_studio_btn_{mission['id']}",
                 ):
-                    st.markdown("**🧭 Unlocked Logic Blueprint**")
-                    if st.session_state.think_math.strip():
-                        st.caption("**Math Logic:**")
-                        st.write(st.session_state.think_math)
-                    if st.session_state.think_python.strip():
-                        st.caption("**Python Bridge:**")
-                        st.write(st.session_state.think_python)
-                    if st.session_state.pair_pseudocode.strip():
-                        st.caption("**Pseudocode:**")
-                        st.code(st.session_state.pair_pseudocode, language="text")
-                else:
-                    st.info("🔒 Save notes in **🔵 1. Think** or **🩵 2. Pair** to unlock your synced Blueprint here.")
+                    st.session_state.ai_studio_open = True
+                    st.session_state.ai_studio_mission_id = mission["id"]
+                    st.rerun()
 
-                code_edited = current_code.strip() != mission["starter_code"].strip()
-                mission_passed = mission["id"] in st.session_state.completed_missions
+                msg_count = len(active_thread["messages"])
+                with st.container(border=True):
+                    st.markdown(f"**💬 Active Thread:** `{active_thread['title']}`")
+                    st.caption(f"{msg_count} messages · Updated: {active_thread.get('updated_at', '')}")
+                    if msg_count > 0:
+                        last_m = active_thread["messages"][-1]
+                        preview = last_m["content"].replace("\n", " ")[:135]
+                        if len(last_m["content"]) > 135:
+                            preview += "..."
+                        st.markdown(f"<span class='muted'><b>Latest:</b> {preview}</span>", unsafe_allow_html=True)
+                        if st.button("↗ Continue in AI Studio", use_container_width=True, key=f"resume_btn_{mission['id']}"):
+                            st.session_state.ai_studio_open = True
+                            st.session_state.ai_studio_mission_id = mission["id"]
+                            st.rerun()
 
-                st.markdown("**🪜 Stage Checklist**")
-                steps = [
-                    ("Save math idea (Think)", st.session_state.think_done),
-                    ("Save pseudocode (Pair)", st.session_state.pair_done),
-                    ("Write & run code", code_edited or mission_passed),
-                    ("Pass all tests", mission_passed),
-                    ("Save Audit & Reflect", st.session_state.audit_done or st.session_state.reflect_done),
-                ]
-                for label, done in steps:
-                    st.markdown(
-                        f"<div class='step-box'>{'✅' if done else '⬜'} {label}</div>",
-                        unsafe_allow_html=True,
-                    )
+                with st.expander("📚 Concept Scaffolds (Unlocks)", expanded=True):
+                    for key in mission["unlocks"]:
+                        unlocked = key in st.session_state.unlocked_knowledge
+                        item = KNOWLEDGE_LIBRARY[key]
+                        cls = "assistant-card-green" if unlocked else "assistant-card"
+                        badge = "🏆 Mastered" if unlocked else "📖 Scaffold"
+                        pro_tip_html = f"<br><br><b>💡 Pro Tip:</b> {item['pro_tip']}" if unlocked else ""
+                        st.markdown(
+                            f"""
+                            <div class='{cls}'>
+                                <b>{item["title"]}</b> <span class='mini-tag'>{badge}</span><br>
+                                <span class='muted'>{item["body"]}{pro_tip_html}</span>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                        st.code(item["example"], language="python")
 
-    # ZONE 2 (MIDDLE): PYTHON SANDBOX & TEST CONSOLE (EMERALD ACCENT)
-    with middle:
-        st.markdown("<div class='zone-header-slate'>💻 ZONE 2 · PYTHON SANDBOX &amp; TEST CONSOLE</div>", unsafe_allow_html=True)
-        code = ace_editor(
-            "Python Workspace",
-            current_code,
-            key=f"editor_{mission['id']}",
-            height=330,
-        )
-        st.session_state.code_buffers[mission["id"]] = code
+                with st.expander("🧩 Common Mistakes", expanded=False):
+                    for m in mission["common_mistakes"]:
+                        st.write(f"- {m}")
 
-        b1, b2, b3, b4 = st.columns(4)
-        with b1:
-            if st.button("▶ Run Code", type="primary", use_container_width=True, key=f"run_{mission['id']}"):
-                st.session_state.run_counts[mission["id"]] = st.session_state.run_counts.get(mission["id"], 0) + 1
-                result = grade_code(code, mission)
-                st.session_state.mission_feedback[mission["id"]] = result
-                st.session_state.last_checked_mission = mission["id"]
-                if result["ok"]:
-                    unlock_for_mission(mission)
-                    st.toast("🏆 Mission passed! New Knowledge Map tutorials unlocked!")
-                st.rerun()
+                with st.expander("🌐 Full Knowledge Map", expanded=False):
+                    unlocked_set = set(st.session_state.unlocked_knowledge)
+                    for key, item in KNOWLEDGE_LIBRARY.items():
+                        if key in unlocked_set:
+                            st.markdown(f"**{item['title']}** 🏆 *(Unlocked)*")
+                            st.caption(f"💡 {item['pro_tip']}")
+                        else:
+                            req_mission = get_unlock_source_label(key)
+                            st.markdown(f"**{item['title']}** 🔒 *(Pass {req_mission})*")
 
-        with b2:
-            if st.button("💡 Hint", use_container_width=True, key=f"hint_{mission['id']}"):
-                current = st.session_state.hint_levels.get(mission["id"], 0)
-                max_hints = len(mission["hints"])
-                if current < max_hints:
-                    st.session_state.hint_levels[mission["id"]] = current + 1
-                    st.toast(f"💡 Unlocked Hint {current + 1}/{max_hints} below!")
-                else:
-                    st.toast(f"💡 All {max_hints} hints are already shown below.")
-                st.rerun()
-
-        with b3:
-            if st.button("📋 Tests", use_container_width=True, key=f"tests_{mission['id']}"):
-                st.session_state.last_checked_mission = mission["id"]
-                st.session_state.mission_feedback.setdefault(
-                    mission["id"],
-                    {
-                        "ok": False,
-                        "type": "info",
-                        "diag_tag": "",
-                        "level": "partial",
-                        "message": "Visible tests shown below. Write or refine your code, then click Run.",
-                        "passed": 0,
-                        "total": len(mission["public_tests"]) + len(mission["hidden_tests"]),
-                        "details": [
-                            {
-                                "input": t["input"],
-                                "expected": t["expected"],
-                                "result": "Not run yet",
-                                "ok": False,
-                                "public": True,
-                            }
-                            for t in mission["public_tests"]
-                        ],
-                    },
-                )
-                st.rerun()
-
-        with b4:
-            if st.button("↺ Reset", use_container_width=True, key=f"reset_{mission['id']}"):
-                st.session_state.code_buffers[mission["id"]] = mission["starter_code"]
-                st.session_state.hint_levels[mission["id"]] = 0
-                st.session_state.mission_feedback.pop(mission["id"], None)
-                st.rerun()
-
-        st.markdown("#### ✅ Output Console")
-        render_feedback_panel(feedback, mission)
-
-    # ZONE 3 (RIGHT): AI REASONING STUDIO & KNOWLEDGE BADGES (PURPLE ACCENT)
-    with right:
-        st.markdown("<div class='zone-header-purple'>✨ ZONE 3 · AI STUDIO &amp; KNOWLEDGE BADGES</div>", unsafe_allow_html=True)
-        with st.container(height=625):
-            active_thread = get_or_create_active_thread(mission["id"])
-            engine_label = get_active_engine_label()
-
-            st.markdown(
-                f"""
-                <div class='studio-banner'>
-                    <div style='font-weight:800; font-size:1.02rem; margin-bottom:4px;'>✨ Logic Bridge AI Studio</div>
-                    <div style='font-size:0.78rem; color:#EDE9FE; margin-bottom:6px;'>⚙️ {engine_label}</div>
-                    <div style='font-size:0.79rem; color:#DDD6FE;'>
-                        • Dedicated wide-screen pop-up reasoning window<br>
-                        • Visible Chain-of-Thought &amp; live streaming<br>
-                        • Saved threads, edit prompts &amp; regenerate
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-            if st.button(
-                "✨ Open AI Studio Window",
-                type="primary",
-                use_container_width=True,
-                key=f"launch_studio_btn_{mission['id']}",
-            ):
-                st.session_state.ai_studio_open = True
-                st.session_state.ai_studio_mission_id = mission["id"]
-                st.rerun()
-
-            msg_count = len(active_thread["messages"])
-            with st.container(border=True):
-                st.markdown(f"**💬 Active Thread:** `{active_thread['title']}`")
-                st.caption(f"{msg_count} messages · Updated: {active_thread.get('updated_at', '')}")
-                if msg_count > 0:
-                    last_m = active_thread["messages"][-1]
-                    preview = last_m["content"].replace("\n", " ")[:135]
-                    if len(last_m["content"]) > 135:
-                        preview += "..."
-                    st.markdown(f"<span class='muted'><b>Latest:</b> {preview}</span>", unsafe_allow_html=True)
-                    if st.button("↗ Continue in AI Studio", use_container_width=True, key=f"resume_btn_{mission['id']}"):
-                        st.session_state.ai_studio_open = True
-                        st.session_state.ai_studio_mission_id = mission["id"]
-                        st.rerun()
-
-            with st.expander("📚 Concept Scaffolds (Unlocks)", expanded=True):
-                for key in mission["unlocks"]:
-                    unlocked = key in st.session_state.unlocked_knowledge
-                    item = KNOWLEDGE_LIBRARY[key]
-                    cls = "assistant-card-green" if unlocked else "assistant-card"
-                    badge = "🏆 Mastered" if unlocked else "📖 Scaffold"
-                    pro_tip_html = f"<br><br><b>💡 Pro Tip:</b> {item['pro_tip']}" if unlocked else ""
-                    st.markdown(
-                        f"""
-                        <div class='{cls}'>
-                            <b>{item["title"]}</b> <span class='mini-tag'>{badge}</span><br>
-                            <span class='muted'>{item["body"]}{pro_tip_html}</span>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                    st.code(item["example"], language="python")
-
-            with st.expander("🧩 Common Mistakes", expanded=False):
-                for m in mission["common_mistakes"]:
-                    st.write(f"- {m}")
-
-            with st.expander("🌐 Full Knowledge Map", expanded=False):
-                unlocked_set = set(st.session_state.unlocked_knowledge)
-                for key, item in KNOWLEDGE_LIBRARY.items():
-                    if key in unlocked_set:
-                        st.markdown(f"**{item['title']}** 🏆 *(Unlocked)*")
-                        st.caption(f"💡 {item['pro_tip']}")
-                    else:
-                        req_mission = get_unlock_source_label(key)
-                        st.markdown(f"**{item['title']}** 🔒 *(Pass {req_mission})*")
+    # Metallic Monitor Stand & Base directly below the Monitor Bezel
+    st.markdown(
+        "<div class='monitor-hardware-chin'>LOGIC BRIDGE DISPLAY · 27-INCH STUDIO SANDBOX</div>"
+        "<div class='monitor-stand-neck'></div>"
+        "<div class='monitor-stand-base'></div>",
+        unsafe_allow_html=True,
+    )
 
 
 def render_teacher_live_checker() -> None:
@@ -2883,7 +3191,6 @@ def render_teacher_dashboard() -> None:
     records = load_submissions()
     summary_df = summary_dataframe(records)
 
-    # Top KPI Metric Cards
     total_subs = len(records)
     avg_missions = round(summary_df["Missions"].mean(), 1) if total_subs > 0 else 0.0
     avg_ai_chats = round(summary_df["AI Chats"].mean(), 1) if total_subs > 0 else 0.0
