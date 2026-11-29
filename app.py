@@ -546,77 +546,62 @@ PAGES = [
 # VISUAL SVG DIAGRAMS (Zero External Dependencies)
 # =========================================================
 def render_learning_loop_svg() -> None:
-    """Renders a crisp, color-coded horizontal 5-stage workflow diagram."""
-    svg_html = """
-    <div style="width:100%; overflow-x:auto; padding: 6px 0 12px 0;">
-      <svg viewBox="0 0 1060 155" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background:#0F1629; border-radius:14px; border:1px solid #2A365C;">
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
-          </marker>
-        </defs>
-
-        <!-- Step 1: Think (Blue) -->
-        <rect x="20" y="22" width="175" height="110" rx="12" fill="#172554" stroke="#3B82F6" stroke-width="2"/>
-        <circle cx="46" cy="48" r="14" fill="#3B82F6"/>
-        <text x="46" y="53" font-family="sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
-        <text x="70" y="53" font-family="sans-serif" font-size="15" font-weight="bold" fill="#93C5FD">THINK</text>
-        <text x="34" y="80" font-family="sans-serif" font-size="12" fill="#E2E8F0">Articulate math logic</text>
-        <text x="34" y="98" font-family="sans-serif" font-size="11" fill="#94A3B8">Unlocks IDE Blueprint</text>
-        <rect x="34" y="108" width="118" height="16" rx="4" fill="#1D4ED8"/>
-        <text x="93" y="120" font-family="sans-serif" font-size="10" font-weight="bold" fill="#DBEAFE" text-anchor="middle">Human First</text>
-
-        <line x1="195" y1="77" x2="225" y2="77" stroke="#64748B" stroke-width="2.5" marker-end="url(#arrow)"/>
-
-        <!-- Step 2: Pair (Cyan) -->
-        <rect x="230" y="22" width="175" height="110" rx="12" fill="#083344" stroke="#06B6D4" stroke-width="2"/>
-        <circle cx="256" cy="48" r="14" fill="#06B6D4"/>
-        <text x="256" y="53" font-family="sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
-        <text x="280" y="53" font-family="sans-serif" font-size="15" font-weight="bold" fill="#67E8F9">PAIR</text>
-        <text x="244" y="80" font-family="sans-serif" font-size="12" fill="#E2E8F0">Draft pseudocode</text>
-        <text x="244" y="98" font-family="sans-serif" font-size="11" fill="#94A3B8">Plan edge-case tests</text>
-        <rect x="244" y="108" width="126" height="16" rx="4" fill="#0E7490"/>
-        <text x="307" y="120" font-family="sans-serif" font-size="10" font-weight="bold" fill="#CFFAFE" text-anchor="middle">Peer Alignment</text>
-
-        <line x1="405" y1="77" x2="435" y2="77" stroke="#64748B" stroke-width="2.5" marker-end="url(#arrow)"/>
-
-        <!-- Step 3: GenAI Studio (Purple) -->
-        <rect x="440" y="22" width="180" height="110" rx="12" fill="#2E1065" stroke="#A855F7" stroke-width="2"/>
-        <circle cx="466" cy="48" r="14" fill="#A855F7"/>
-        <text x="466" y="53" font-family="sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
-        <text x="490" y="53" font-family="sans-serif" font-size="15" font-weight="bold" fill="#D8B4FE">GENAI LAB</text>
-        <text x="454" y="80" font-family="sans-serif" font-size="12" fill="#E2E8F0">Code &amp; CoT AI Studio</text>
-        <text x="454" y="98" font-family="sans-serif" font-size="11" fill="#94A3B8">Socratic hints, no dumps</text>
-        <rect x="454" y="108" width="136" height="16" rx="4" fill="#6B21A8"/>
-        <text x="522" y="120" font-family="sans-serif" font-size="10" font-weight="bold" fill="#F3E8FF" text-anchor="middle">Guided Scaffolding</text>
-
-        <line x1="620" y1="77" x2="650" y2="77" stroke="#64748B" stroke-width="2.5" marker-end="url(#arrow)"/>
-
-        <!-- Step 4: Audit (Amber) -->
-        <rect x="655" y="22" width="175" height="110" rx="12" fill="#451A03" stroke="#F59E0B" stroke-width="2"/>
-        <circle cx="681" cy="48" r="14" fill="#F59E0B"/>
-        <text x="681" y="53" font-family="sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
-        <text x="705" y="53" font-family="sans-serif" font-size="15" font-weight="bold" fill="#FCD34D">AUDIT</text>
-        <text x="669" y="80" font-family="sans-serif" font-size="12" fill="#E2E8F0">Verify AI reasoning</text>
-        <text x="669" y="98" font-family="sans-serif" font-size="11" fill="#94A3B8">Check b==0 &amp; types</text>
-        <rect x="669" y="108" width="132" height="16" rx="4" fill="#B45309"/>
-        <text x="735" y="120" font-family="sans-serif" font-size="10" font-weight="bold" fill="#FEF3C7" text-anchor="middle">Critical Evaluation</text>
-
-        <line x1="830" y1="77" x2="860" y2="77" stroke="#64748B" stroke-width="2.5" marker-end="url(#arrow)"/>
-
-        <!-- Step 5: Reflect (Emerald) -->
-        <rect x="865" y="22" width="175" height="110" rx="12" fill="#064E3B" stroke="#10B981" stroke-width="2"/>
-        <circle cx="891" cy="48" r="14" fill="#10B981"/>
-        <text x="891" y="53" font-family="sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
-        <text x="915" y="53" font-family="sans-serif" font-size="15" font-weight="bold" fill="#6EE7B7">REFLECT</text>
-        <text x="879" y="80" font-family="sans-serif" font-size="12" fill="#E2E8F0">Human vs. AI boundary</text>
-        <text x="879" y="98" font-family="sans-serif" font-size="11" fill="#94A3B8">Archive anonymous log</text>
-        <rect x="879" y="108" width="132" height="16" rx="4" fill="#047857"/>
-        <text x="945" y="120" font-family="sans-serif" font-size="10" font-weight="bold" fill="#D1FAE5" text-anchor="middle">Metacognition</text>
-      </svg>
-    </div>
-    """
-    st.markdown(svg_html, unsafe_allow_html=True)
+    """Renders a crisp, color-coded horizontal 5-stage workflow diagram using single-line HTML Flexbox."""
+    flow_html = (
+        "<div style='display:flex; align-items:stretch; justify-content:space-between; gap:10px; "
+        "background:#0F1629; padding:16px; border-radius:14px; border:1px solid #2A365C; overflow-x:auto; margin:6px 0 14px 0;'>"
+        # Step 1
+        "<div style='flex:1; min-width:165px; background:#172554; border:2px solid #3B82F6; border-radius:12px; padding:12px;'>"
+        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
+        "<span style='background:#3B82F6; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>1</span>"
+        "<span style='color:#93C5FD; font-weight:800; font-size:15px;'>THINK</span></div>"
+        "<div style='color:#E2E8F0; font-size:12.5px; margin-bottom:4px;'>Articulate math logic</div>"
+        "<div style='color:#94A3B8; font-size:11.5px; margin-bottom:10px;'>Unlocks IDE Blueprint</div>"
+        "<span style='background:#1D4ED8; color:#DBEAFE; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Human First</span>"
+        "</div>"
+        "<div style='display:flex; align-items:center; color:#64748B; font-size:20px; font-weight:bold;'>➔</div>"
+        # Step 2
+        "<div style='flex:1; min-width:165px; background:#083344; border:2px solid #06B6D4; border-radius:12px; padding:12px;'>"
+        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
+        "<span style='background:#06B6D4; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>2</span>"
+        "<span style='color:#67E8F9; font-weight:800; font-size:15px;'>PAIR</span></div>"
+        "<div style='color:#E2E8F0; font-size:12.5px; margin-bottom:4px;'>Draft pseudocode</div>"
+        "<div style='color:#94A3B8; font-size:11.5px; margin-bottom:10px;'>Plan edge-case tests</div>"
+        "<span style='background:#0E7490; color:#CFFAFE; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Peer Alignment</span>"
+        "</div>"
+        "<div style='display:flex; align-items:center; color:#64748B; font-size:20px; font-weight:bold;'>➔</div>"
+        # Step 3
+        "<div style='flex:1; min-width:170px; background:#2E1065; border:2px solid #A855F7; border-radius:12px; padding:12px;'>"
+        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
+        "<span style='background:#A855F7; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>3</span>"
+        "<span style='color:#D8B4FE; font-weight:800; font-size:15px;'>GENAI LAB</span></div>"
+        "<div style='color:#E2E8F0; font-size:12.5px; margin-bottom:4px;'>Code &amp; CoT AI Studio</div>"
+        "<div style='color:#94A3B8; font-size:11.5px; margin-bottom:10px;'>Socratic hints, no dumps</div>"
+        "<span style='background:#6B21A8; color:#F3E8FF; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Guided Scaffolding</span>"
+        "</div>"
+        "<div style='display:flex; align-items:center; color:#64748B; font-size:20px; font-weight:bold;'>➔</div>"
+        # Step 4
+        "<div style='flex:1; min-width:165px; background:#451A03; border:2px solid #F59E0B; border-radius:12px; padding:12px;'>"
+        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
+        "<span style='background:#F59E0B; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>4</span>"
+        "<span style='color:#FCD34D; font-weight:800; font-size:15px;'>AUDIT</span></div>"
+        "<div style='color:#E2E8F0; font-size:12.5px; margin-bottom:4px;'>Verify AI reasoning</div>"
+        "<div style='color:#94A3B8; font-size:11.5px; margin-bottom:10px;'>Check b==0 &amp; types</div>"
+        "<span style='background:#B45309; color:#FEF3C7; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Critical Evaluation</span>"
+        "</div>"
+        "<div style='display:flex; align-items:center; color:#64748B; font-size:20px; font-weight:bold;'>➔</div>"
+        # Step 5
+        "<div style='flex:1; min-width:165px; background:#064E3B; border:2px solid #10B981; border-radius:12px; padding:12px;'>"
+        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
+        "<span style='background:#10B981; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>5</span>"
+        "<span style='color:#6EE7B7; font-weight:800; font-size:15px;'>REFLECT</span></div>"
+        "<div style='color:#E2E8F0; font-size:12.5px; margin-bottom:4px;'>Human vs. AI boundary</div>"
+        "<div style='color:#94A3B8; font-size:11.5px; margin-bottom:10px;'>Archive anonymous log</div>"
+        "<span style='background:#047857; color:#D1FAE5; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Metacognition</span>"
+        "</div>"
+        "</div>"
+    )
+    st.markdown(flow_html, unsafe_allow_html=True)
 
 
 # =========================================================
