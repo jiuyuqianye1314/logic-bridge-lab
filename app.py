@@ -3,11 +3,8 @@ from __future__ import annotations
 import ast
 from contextlib import contextmanager
 from datetime import datetime, timezone
-import json
 import operator
 import os
-from pathlib import Path
-import random
 import re
 import signal
 import threading
@@ -22,381 +19,412 @@ from streamlit_ace import st_ace
 
 
 # =========================================================
-# PAGE CONFIG & COMPLIANCE SETTINGS
+# PAGE CONFIG & ZERO-DATA-RETENTION COMPLIANCE SETTINGS
 # =========================================================
 st.set_page_config(
     page_title="Logic Bridge Lab",
     page_icon="🧠",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
-TEACHER_PASSCODE = "MIT1120"
-
 # =========================================================
-# VISUAL DESIGN SYSTEM (Color-Coded Zones, Monitor Bezel & Desktop Launch Animation)
+# VISUAL DESIGN SYSTEM (Modern App UI, Opening Splash, Windows 11 Boot & 3-Pane IDE)
 # =========================================================
 st.markdown(
     """
     <style>
-    /* Global Typography & Hero Header */
+    /* Global Clean App Canvas */
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    .block-container {
+        padding-top: 1.1rem !important;
+        padding-bottom: 1.8rem !important;
+        max-width: 1480px !important;
+    }
+
+    /* =========================================================
+       1. OPENING SPLASH ANIMATION (Auto-fades cleanly in 2.6s)
+       ========================================================= */
+    .opening-splash-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        background: radial-gradient(circle at 20% 20%, #1E293B 0%, #090D16 60%, #05070C 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        animation: splashFadeOut 0.65s cubic-bezier(0.22, 1, 0.36, 1) 2.2s forwards;
+    }
+    @keyframes splashFadeOut {
+        0% { opacity: 1; visibility: visible; }
+        100% { opacity: 0; visibility: hidden; }
+    }
+    .splash-logo-ring {
+        width: 92px;
+        height: 92px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 50%, #10B981 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.8rem;
+        box-shadow: 0 0 45px rgba(99, 102, 241, 0.65);
+        animation: splashPop 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes splashPop {
+        0% { transform: scale(0.55) rotate(-8deg); opacity: 0; }
+        100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .splash-title {
+        font-size: 2.3rem;
+        font-weight: 800;
+        color: #F8FAFC;
+        margin-top: 18px;
+        letter-spacing: -0.02em;
+        animation: splashSlideUp 0.65s ease-out 0.25s both;
+    }
+    .splash-sub {
+        font-size: 1.02rem;
+        color: #93C5FD;
+        margin-top: 6px;
+        animation: splashSlideUp 0.65s ease-out 0.45s both;
+    }
+    .splash-bar-track {
+        width: 280px;
+        height: 5px;
+        background: #1E293B;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 22px;
+        animation: splashSlideUp 0.65s ease-out 0.55s both;
+    }
+    .splash-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #38BDF8, #818CF8, #34D399);
+        animation: splashLoadBar 1.7s ease-in-out 0.35s forwards;
+    }
+    @keyframes splashLoadBar {
+        0% { width: 0%; }
+        100% { width: 100%; }
+    }
+    @keyframes splashSlideUp {
+        0% { opacity: 0; transform: translateY(14px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       2. TOP APP NAVIGATION BAR (Modern SaaS Header)
+       ========================================================= */
+    .top-app-navbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 0.72rem 1.2rem;
+        border-radius: 14px;
+        background: linear-gradient(90deg, #0F172A 0%, #1E293B 100%);
+        border: 1px solid #334155;
+        box-shadow: 0 6px 20px rgba(2, 6, 23, 0.45);
+        margin-bottom: 0.9rem;
+    }
+    .brand-cluster {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .brand-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #3B82F6, #6366F1);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    .brand-name {
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: #F8FAFC;
+    }
+    .brand-ver {
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: rgba(56, 189, 248, 0.16);
+        color: #38BDF8;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .zero-data-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        color: #6EE7B7;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    /* =========================================================
+       3. HERO & 30-SECOND VALUE PROPOSITION CARDS
+       ========================================================= */
     .hero-container {
-        padding: 1.35rem 1.6rem;
+        padding: 1.45rem 1.7rem;
         border-radius: 16px;
-        background: linear-gradient(125deg, #111936 0%, #1E2D6B 55%, #2D1F5E 100%);
-        border: 1px solid #4C6EF5;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.45);
+        background: linear-gradient(130deg, #0F172A 0%, #1E3A8A 55%, #312E81 100%);
+        border: 1px solid #4F46E5;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.5);
         margin-bottom: 1rem;
     }
     .hero-eyebrow {
         display: inline-block;
-        padding: 0.2rem 0.65rem;
+        padding: 0.22rem 0.72rem;
         border-radius: 999px;
-        background: rgba(92, 124, 250, 0.25);
-        border: 1px solid #748FFC;
-        color: #DBE4FF;
+        background: rgba(56, 189, 248, 0.2);
+        border: 1px solid #38BDF8;
+        color: #E0F2FE;
         font-size: 0.76rem;
         font-weight: 700;
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        margin-bottom: 0.45rem;
+        margin-bottom: 0.5rem;
     }
     .hero-title {
-        font-size: 2.15rem;
+        font-size: 2.05rem;
         font-weight: 800;
         color: #FFFFFF;
-        margin: 0 0 0.35rem 0;
-        line-height: 1.15;
+        margin: 0 0 0.45rem 0;
+        line-height: 1.2;
     }
     .hero-subtitle {
         font-size: 1.02rem;
-        color: #CBD5E1;
+        color: #E2E8F0;
         margin: 0;
-        line-height: 1.45;
+        line-height: 1.5;
     }
 
-    /* Compact Header for Subpages */
-    .compact-header {
-        padding: 0.85rem 1.2rem;
-        border-radius: 12px;
-        background: linear-gradient(90deg, #141C38 0%, #1E2A5E 100%);
-        border-left: 5px solid #5C7CFA;
-        border-top: 1px solid #2C3A73;
-        border-right: 1px solid #2C3A73;
-        border-bottom: 1px solid #2C3A73;
-        margin-bottom: 0.85rem;
+    .problem-compare-box {
+        padding: 1rem 1.15rem;
+        border-radius: 14px;
+        height: 100%;
     }
-
-    /* =========================================================
-       REALISTIC COMPUTER MONITOR BEZEL & STAND FOR CODE LAB IDE
-       ========================================================= */
-    /* Target the specific Streamlit container holding the IDE */
-    div[data-testid="stVerticalBlock"]:has(> div.element-container .monitor-anchor) {
-        background: linear-gradient(180deg, #0D111C 0%, #111827 100%);
-        border: 14px solid #1E2433;
-        outline: 2px solid #475569;
-        border-radius: 22px 22px 14px 14px;
-        padding: 0 18px 20px 18px !important;
-        box-shadow:
-            0 25px 60px rgba(0, 0, 0, 0.75),
-            inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-        position: relative;
-        margin-top: 0.4rem;
-        animation: ideScreenReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    .problem-pain {
+        background: linear-gradient(180deg, rgba(127, 29, 29, 0.28) 0%, rgba(15, 23, 42, 0.85) 100%);
+        border: 1px solid rgba(248, 113, 113, 0.45);
+        border-left: 5px solid #EF4444;
     }
-
-    @keyframes ideScreenReveal {
-        0% {
-            opacity: 0.25;
-            transform: scale(0.96);
-        }
-        100% {
-            opacity: 1;
-            transform: scale(1);
-        }
-    }
-
-    /* OS Window Top Bar inside the Monitor */
-    .monitor-os-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background: linear-gradient(90deg, #161B26 0%, #1F2636 50%, #161B26 100%);
-        margin: 0 -18px 12px -18px;
-        padding: 9px 16px;
-        border-bottom: 1px solid #2E374D;
-        border-radius: 8px 8px 0 0;
-    }
-    .mac-dots {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-    }
-    .mac-dot {
-        width: 11px;
-        height: 11px;
-        border-radius: 50%;
-        display: inline-block;
-    }
-    .mac-red { background: #FF5F56; border: 1px solid #E0443E; }
-    .mac-yellow { background: #FFBD2E; border: 1px solid #DEA123; }
-    .mac-green { background: #27C93F; border: 1px solid #1AAB29; }
-
-    .os-window-title {
-        color: #CBD5E1;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.8rem;
-        font-weight: 600;
-        background: rgba(15, 23, 42, 0.7);
-        padding: 3px 14px;
-        border-radius: 6px;
-        border: 1px solid #334155;
-    }
-    .os-status-pills {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 0.74rem;
-        color: #94A3B8;
-        font-weight: 600;
-    }
-
-    /* Metallic Monitor Chin, Neck & Base Stand */
-    .monitor-hardware-chin {
-        width: calc(100% + 28px);
-        margin-left: -14px;
-        height: 30px;
-        background: linear-gradient(180deg, #CBD5E1 0%, #94A3B8 100%);
-        border-radius: 0 0 18px 18px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #334155;
-        font-size: 0.72rem;
-        font-weight: 800;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-        border-top: 1px solid #E2E8F0;
-    }
-    .monitor-stand-neck {
-        width: 130px;
-        height: 44px;
-        margin: 0 auto;
-        background: linear-gradient(90deg, #64748B 0%, #CBD5E1 50%, #64748B 100%);
-        clip-path: polygon(12% 0%, 88% 0%, 100% 100%, 0% 100%);
-        box-shadow: inset 0 6px 12px rgba(15, 23, 42, 0.35);
-    }
-    .monitor-stand-base {
-        width: 290px;
-        height: 12px;
-        margin: 0 auto 14px auto;
-        background: linear-gradient(180deg, #E2E8F0 0%, #94A3B8 100%);
-        border-radius: 6px 6px 3px 3px;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    .problem-solve {
+        background: linear-gradient(180deg, rgba(6, 78, 59, 0.32) 0%, rgba(15, 23, 42, 0.85) 100%);
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        border-left: 5px solid #10B981;
     }
 
     /* =========================================================
-       DESKTOP TO IDE LAUNCH OVERLAY ANIMATION (NON-BLOCKING)
+       4. REALISTIC WINDOWS 11 DESKTOP & VS CODE LAUNCH TRANSITION
        ========================================================= */
-    .desktop-boot-overlay {
+    .win11-boot-overlay {
         position: fixed;
         inset: 0;
-        z-index: 999999;
-        background: radial-gradient(circle at 25% 25%, #1E3A8A 0%, #0F172A 55%, #090D16 100%);
+        z-index: 999998;
+        background: radial-gradient(circle at 22% 28%, #1D4ED8 0%, #1E3A8A 38%, #090D16 100%);
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         pointer-events: none;
-        animation: overlayFadeOut 0.55s ease-in-out 2.55s forwards;
+        animation: winOverlayFade 0.55s ease-in-out 2.85s forwards;
     }
-    @keyframes overlayFadeOut {
+    @keyframes winOverlayFade {
         0% { opacity: 1; visibility: visible; }
         100% { opacity: 0; visibility: hidden; }
     }
-
-    .desktop-topbar {
-        display: flex;
-        justify-content: space-between;
-        padding: 8px 20px;
-        background: rgba(15, 23, 42, 0.65);
-        backdrop-filter: blur(10px);
-        color: #E2E8F0;
-        font-size: 0.82rem;
-        font-weight: 600;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .desktop-center-stage {
-        position: relative;
+    .win11-desktop-area {
         flex: 1;
+        padding: 26px 28px;
+        display: flex;
+        position: relative;
+    }
+    .win11-icons-col {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+    .win11-icon {
+        width: 86px;
+        padding: 8px 4px;
+        border-radius: 6px;
+        text-align: center;
+        color: #FFFFFF;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+    .win11-icon-vscode {
+        animation: winIconSelect 0.5s ease 1.05s forwards;
+    }
+    @keyframes winIconSelect {
+        0% { background: transparent; }
+        45% { background: rgba(255, 255, 255, 0.28); border: 1px solid rgba(255, 255, 255, 0.6); transform: scale(0.93); }
+        100% { background: rgba(56, 189, 248, 0.25); border: 1px solid #38BDF8; transform: scale(1); }
+    }
+    .win11-vscode-splash {
+        position: absolute;
+        left: 50%;
+        top: 48%;
+        transform: translate(-50%, -50%) scale(0.28);
+        width: 600px;
+        max-width: 90vw;
+        background: #1E1E1E;
+        border: 1px solid #3C3C3C;
+        border-radius: 10px;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+        overflow: hidden;
+        opacity: 0;
+        animation: winWindowPop 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1.45s forwards;
+    }
+    @keyframes winWindowPop {
+        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.28); }
+        100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    .win11-titlebar {
+        background: #252526;
+        padding: 8px 14px;
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #333333;
+        color: #CCCCCC;
+        font-size: 0.8rem;
     }
-
-    /* Expanding IDE Splash Window */
-    .ide-launch-window {
-        width: 540px;
-        max-width: 88vw;
-        background: #161B26;
-        border: 2px solid #5C7CFA;
-        border-radius: 16px;
-        padding: 24px 28px;
-        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
-        text-align: center;
-        opacity: 0;
-        transform: scale(0.25) translateY(160px);
-        animation: windowPopOpen 0.75s cubic-bezier(0.16, 1, 0.3, 1) 1.45s forwards;
-    }
-    @keyframes windowPopOpen {
-        0% { opacity: 0; transform: scale(0.25) translateY(160px); }
-        100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    /* Bottom macOS-style Dock */
-    .desktop-dock-wrap {
+    .win11-win-btns {
         display: flex;
-        justify-content: center;
-        padding-bottom: 26px;
-        position: relative;
+        gap: 14px;
+        font-family: 'Segoe UI Symbol', sans-serif;
+        font-size: 0.82rem;
     }
-    .desktop-dock {
+    .win11-taskbar {
+        height: 46px;
+        background: rgba(15, 23, 42, 0.84);
+        backdrop-filter: blur(16px);
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 18px;
+        color: #F8FAFC;
+        font-size: 0.78rem;
+    }
+    .win11-taskbar-center {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .win11-tb-app {
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        background: rgba(255, 255, 255, 0.06);
+    }
+    .win11-tb-vscode {
+        background: rgba(56, 189, 248, 0.25);
+        border-bottom: 2px solid #38BDF8;
+    }
+    .win11-cursor {
+        position: fixed;
+        z-index: 1000000;
+        left: 62%;
+        top: 56%;
+        animation: winCursorMove 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes winCursorMove {
+        0% { left: 62%; top: 56%; transform: scale(1); }
+        72% { left: 68px; top: 235px; transform: scale(1); }
+        86% { left: 68px; top: 235px; transform: scale(0.78); }
+        100% { left: 68px; top: 235px; transform: scale(1); }
+    }
+
+    /* =========================================================
+       5. WINDOWS 11 VS CODE WORKSPACE FRAME & 3-COLUMN APP LAYOUT
+       ========================================================= */
+    div[data-testid="stVerticalBlock"]:has(> div.element-container .monitor-anchor) {
+        background: #0D1117;
+        border: 2px solid #30363D;
+        border-radius: 12px;
+        padding: 0 16px 18px 16px !important;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+        margin-top: 0.3rem;
+    }
+    .vscode-win-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #161B22;
+        margin: 0 -16px 12px -16px;
+        padding: 8px 16px;
+        border-bottom: 1px solid #30363D;
+        border-radius: 10px 10px 0 0;
+    }
+    .vscode-win-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #E6EDF3;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+    .vscode-win-controls {
         display: flex;
         align-items: center;
         gap: 16px;
-        padding: 12px 22px;
-        background: rgba(30, 41, 59, 0.72);
-        backdrop-filter: blur(14px);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 22px;
-        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6);
-    }
-    .dock-icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 14px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        font-weight: 800;
-        font-size: 0.72rem;
-        color: #FFFFFF;
-        position: relative;
-    }
-    .dock-finder { background: linear-gradient(135deg, #38BDF8, #0284C7); }
-    .dock-term { background: linear-gradient(135deg, #334155, #0F172A); border: 1px solid #64748B; }
-    .dock-vscode {
-        background: linear-gradient(135deg, #2563EB, #1D4ED8);
-        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
-        animation: iconClickBounce 0.55s ease 1.05s forwards;
-    }
-    .dock-pycharm {
-        background: linear-gradient(135deg, #10B981 0%, #EAB308 100%);
-        color: #0F172A;
-    }
-    .dock-ai { background: linear-gradient(135deg, #9333EA, #4F46E5); }
-
-    @keyframes iconClickBounce {
-        0% { transform: scale(1); }
-        35% { transform: scale(0.84); box-shadow: 0 0 0 14px rgba(96, 165, 250, 0); }
-        70% { transform: scale(1.16) translateY(-8px); }
-        100% { transform: scale(1.06) translateY(-4px); }
+        color: #8B949E;
+        font-size: 0.85rem;
     }
 
-    /* Animated Mouse Cursor moving onto VS Code / PyCharm */
-    .virtual-cursor {
-        position: fixed;
-        width: 26px;
-        height: 26px;
-        z-index: 1000000;
-        left: 68%;
-        top: 62%;
-        animation: cursorMoveAndClick 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes cursorMoveAndClick {
-        0% { left: 72%; top: 55%; transform: scale(1); }
-        72% { left: calc(50% - 10px); top: calc(100% - 62px); transform: scale(1); }
-        85% { left: calc(50% - 10px); top: calc(100% - 62px); transform: scale(0.78); }
-        100% { left: calc(50% - 10px); top: calc(100% - 62px); transform: scale(1); }
-    }
-
-    /* Stage Color-Coded Banners */
-    .stage-banner-think {
-        padding: 0.9rem 1.15rem;
-        border-radius: 12px;
-        background: linear-gradient(90deg, rgba(59, 130, 246, 0.18) 0%, rgba(30, 58, 138, 0.28) 100%);
-        border-left: 6px solid #3B82F6;
-        border: 1px solid rgba(59, 130, 246, 0.4);
-        margin-bottom: 0.85rem;
-    }
-    .stage-banner-pair {
-        padding: 0.9rem 1.15rem;
-        border-radius: 12px;
-        background: linear-gradient(90deg, rgba(6, 182, 212, 0.18) 0%, rgba(21, 94, 117, 0.28) 100%);
-        border-left: 6px solid #06B6D4;
-        border: 1px solid rgba(6, 182, 212, 0.4);
-        margin-bottom: 0.85rem;
-    }
-    .stage-banner-genai {
-        padding: 0.9rem 1.15rem;
-        border-radius: 12px;
-        background: linear-gradient(90deg, rgba(168, 85, 247, 0.18) 0%, rgba(88, 28, 135, 0.28) 100%);
-        border-left: 6px solid #A855F7;
-        border: 1px solid rgba(168, 85, 247, 0.4);
-        margin-bottom: 0.85rem;
-    }
-    .stage-banner-audit {
-        padding: 0.9rem 1.15rem;
-        border-radius: 12px;
-        background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, rgba(120, 53, 15, 0.28) 100%);
-        border-left: 6px solid #F59E0B;
-        border: 1px solid rgba(245, 158, 11, 0.4);
-        margin-bottom: 0.85rem;
-    }
-    .stage-banner-reflect {
-        padding: 0.9rem 1.15rem;
-        border-radius: 12px;
-        background: linear-gradient(90deg, rgba(16, 185, 129, 0.18) 0%, rgba(6, 78, 59, 0.28) 100%);
-        border-left: 6px solid #10B981;
-        border: 1px solid rgba(16, 185, 129, 0.4);
-        margin-bottom: 0.85rem;
-    }
-
-    /* IDE Column Zone Headers */
+    /* Left-Center-Right Column Zone Headers */
     .zone-header-blue {
-        padding: 0.45rem 0.75rem;
+        padding: 0.5rem 0.8rem;
         border-radius: 8px;
         background: rgba(59, 130, 246, 0.16);
         border-left: 4px solid #3B82F6;
         color: #93C5FD;
         font-weight: 700;
-        font-size: 0.84rem;
-        margin-bottom: 0.55rem;
+        font-size: 0.85rem;
+        margin-bottom: 0.6rem;
     }
     .zone-header-slate {
-        padding: 0.45rem 0.75rem;
+        padding: 0.5rem 0.8rem;
         border-radius: 8px;
         background: rgba(16, 185, 129, 0.14);
         border-left: 4px solid #10B981;
         color: #6EE7B7;
         font-weight: 700;
-        font-size: 0.84rem;
-        margin-bottom: 0.55rem;
+        font-size: 0.85rem;
+        margin-bottom: 0.6rem;
     }
     .zone-header-purple {
-        padding: 0.45rem 0.75rem;
+        padding: 0.5rem 0.8rem;
         border-radius: 8px;
         background: rgba(168, 85, 247, 0.16);
         border-left: 4px solid #A855F7;
         color: #D8B4FE;
         font-weight: 700;
-        font-size: 0.84rem;
-        margin-bottom: 0.55rem;
+        font-size: 0.85rem;
+        margin-bottom: 0.6rem;
     }
 
-    /* Pillar & Feature Cards */
+    /* Cards & Status Boxes */
     .pillar-card {
         padding: 1rem 1.1rem;
         border-radius: 14px;
@@ -405,7 +433,7 @@ st.markdown(
         height: 100%;
     }
     .pillar-icon {
-        font-size: 1.65rem;
+        font-size: 1.6rem;
         margin-bottom: 0.35rem;
     }
     .pillar-title {
@@ -417,10 +445,8 @@ st.markdown(
     .pillar-desc {
         font-size: 0.86rem;
         color: #94A3B8;
-        line-height: 1.4;
+        line-height: 1.45;
     }
-
-    /* Quick-Start Visual Tiles */
     .step-tile {
         padding: 0.85rem 0.95rem;
         border-radius: 12px;
@@ -437,15 +463,13 @@ st.markdown(
         color: #FFFFFF;
         margin-bottom: 0.4rem;
     }
-
-    /* Existing Status & Studio Cards */
     .mini-tag {
         display: inline-block;
         padding: 0.16rem 0.52rem;
         border-radius: 999px;
         background: #E8EDFF;
         color: #1E2A78;
-        font-size: 0.75rem;
+        font-size: 0.74rem;
         font-weight: 700;
         margin-left: 0.3rem;
     }
@@ -455,7 +479,7 @@ st.markdown(
         background: #151C32;
         color: #F0F2F6;
         border: 1px solid #2C3863;
-        margin-bottom: 0.75rem;
+        margin-bottom: 0.7rem;
     }
     .step-box {
         padding: 0.55rem 0.75rem;
@@ -464,7 +488,7 @@ st.markdown(
         color: #E2E8F0;
         border: 1px solid #29355C;
         margin-bottom: 0.4rem;
-        font-size: 0.86rem;
+        font-size: 0.85rem;
     }
     .status-good {
         padding: 0.75rem 1rem;
@@ -495,16 +519,16 @@ st.markdown(
     }
     .muted {
         color: #94A3B8;
-        font-size: 0.86rem;
+        font-size: 0.85rem;
     }
     .explorer-item {
-        padding: 0.5rem 0.7rem;
+        padding: 0.48rem 0.7rem;
         border-radius: 8px;
         border: 1px solid #29355C;
         background: #111629;
         color: #F0F2F6;
         margin-bottom: 0.4rem;
-        font-size: 0.86rem;
+        font-size: 0.84rem;
     }
     .assistant-card {
         padding: 0.75rem;
@@ -523,13 +547,12 @@ st.markdown(
         margin-bottom: 0.5rem;
     }
     .studio-banner {
-        padding: 0.85rem 1rem;
+        padding: 0.8rem 0.95rem;
         border-radius: 12px;
         background: linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #4C1D95 100%);
         border: 1px solid #8B5CF6;
         color: #F8FAFC;
         margin-bottom: 0.7rem;
-        box-shadow: 0 4px 14px rgba(76, 29, 149, 0.35);
     }
     .model-badge {
         display: inline-block;
@@ -542,11 +565,45 @@ st.markdown(
         font-weight: 700;
         margin-right: 0.3rem;
     }
-    div[data-testid="stFormSubmitButton"] > button {
-        min-height: 2.75rem !important;
-        font-size: 1rem !important;
-        font-weight: 700 !important;
-        border-radius: 10px !important;
+    .stage-banner-think {
+        padding: 0.85rem 1.1rem;
+        border-radius: 12px;
+        background: rgba(30, 58, 138, 0.26);
+        border-left: 6px solid #3B82F6;
+        border: 1px solid rgba(59, 130, 246, 0.4);
+        margin-bottom: 0.8rem;
+    }
+    .stage-banner-pair {
+        padding: 0.85rem 1.1rem;
+        border-radius: 12px;
+        background: rgba(21, 94, 117, 0.26);
+        border-left: 6px solid #06B6D4;
+        border: 1px solid rgba(6, 182, 212, 0.4);
+        margin-bottom: 0.8rem;
+    }
+    .stage-banner-genai {
+        padding: 0.85rem 1.1rem;
+        border-radius: 12px;
+        background: rgba(88, 28, 135, 0.26);
+        border-left: 6px solid #A855F7;
+        border: 1px solid rgba(168, 85, 247, 0.4);
+        margin-bottom: 0.8rem;
+    }
+    .stage-banner-audit {
+        padding: 0.85rem 1.1rem;
+        border-radius: 12px;
+        background: rgba(120, 53, 15, 0.26);
+        border-left: 6px solid #F59E0B;
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        margin-bottom: 0.8rem;
+    }
+    .stage-banner-reflect {
+        padding: 0.85rem 1.1rem;
+        border-radius: 12px;
+        background: rgba(6, 78, 59, 0.26);
+        border-left: 6px solid #10B981;
+        border: 1px solid rgba(16, 185, 129, 0.4);
+        margin-bottom: 0.8rem;
     }
     </style>
     """,
@@ -554,51 +611,41 @@ st.markdown(
 )
 
 # =========================================================
-# STORAGE & FLAGSHIP REASONING MODEL PRESETS
+# FLAGSHIP REASONING MODEL PRESETS (SESSION-ONLY IN RAM)
 # =========================================================
-DATA_DIR = Path("data")
-SUBMISSION_FILE = DATA_DIR / "submissions.jsonl"
-CHAT_THREADS_FILE = DATA_DIR / "ai_chat_threads.json"
-
 AI_PROVIDER_PRESETS = {
     "OpenAI (GPT-4o / o3-mini)": {
         "base_url": "https://api.openai.com/v1",
         "model": "gpt-4o",
-        "badge": "OpenAI GPT-4o Flagship",
     },
     "DeepSeek Reasoning (DeepSeek-R1)": {
         "base_url": "https://api.deepseek.com",
         "model": "deepseek-reasoner",
-        "badge": "DeepSeek-R1 Chain-of-Thought",
     },
     "Alibaba Qwen Max / QwQ (DashScope)": {
         "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
         "model": "qwen-max",
-        "badge": "Qwen-Max Flagship",
     },
     "Anthropic Claude (via OpenAI-Compatible Proxy)": {
         "base_url": "https://api.anthropic.com/v1",
         "model": "claude-3-7-sonnet-latest",
-        "badge": "Claude 3.7 Sonnet",
     },
     "Google Gemini (via OpenAI-Compatible Endpoint)": {
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
         "model": "gemini-2.5-pro",
-        "badge": "Gemini 2.5 Pro",
     },
     "Custom OpenAI-Compatible Endpoint": {
         "base_url": "https://api.openai.com/v1",
         "model": "gpt-4o",
-        "badge": "Custom Enterprise LLM",
     },
 }
 
 # =========================================================
-# PROJECT CONSTANTS
+# PROJECT CONSTANTS & EXPANDED CURRICULUM (5 MISSIONS + 12 CONCEPTS)
 # =========================================================
 PROJECT_TITLE = "Logic Bridge Lab"
 PROJECT_TAGLINE = (
-    "Bridge mathematical reasoning into executable Python code—using Socratic AI without surrendering human thinking."
+    "Stop copying black-box AI code. Translate mathematical invariants into verified Python step-by-step—with zero personal data stored."
 )
 
 SAFE_BUILTINS = {
@@ -613,6 +660,8 @@ SAFE_BUILTINS = {
     "tuple": tuple,
     "list": list,
     "bool": bool,
+    "round": round,
+    "sum": sum,
     "print": print,
     "enumerate": enumerate,
 }
@@ -626,56 +675,94 @@ BLOCKED_NAMES = {
 
 KNOWLEDGE_LIBRARY = {
     "modulo": {
-        "title": "Modulo (%)",
-        "body": "Use `a % b` to get the remainder. Replacing `(a, b)` with `(b, a % b)` reduces GCD step by step.",
+        "title": "Modulo Operator (%)",
+        "category": "Number Theory",
+        "body": "Use `a % b` to compute the remainder. Replacing `(a, b)` with `(b, a % b)` shrinks numbers while keeping GCD invariant.",
         "example": "12 % 8  # returns 4\na, b = b, a % b",
-        "pro_tip": "Math invariant: gcd(a, b) == gcd(b, a % b) always holds until b reaches 0.",
+        "pro_tip": "Math invariant: gcd(a, b) == gcd(b, a % b) always holds until b == 0.",
     },
     "while_loop": {
-        "title": "while loop",
-        "body": "Repeats until a condition becomes False. Ideal when the exact number of iterations is unknown.",
+        "title": "Conditional While Loop",
+        "category": "Control Flow",
+        "body": "Repeats until a termination condition becomes False. Essential when iteration count depends on dynamic remainders.",
         "example": "while b != 0:\n    a, b = b, a % b\nreturn a",
-        "pro_tip": "Ensure loop variables shrink each step to prevent infinite loops.",
+        "pro_tip": "Always verify that the loop state strictly decreases toward the base case.",
     },
     "function_reuse": {
-        "title": "Function Reuse",
-        "body": "Call your helper `gcd(a, b)` inside a new function instead of rewriting the loop.",
+        "title": "Modular Function Reuse",
+        "category": "Software Design",
+        "body": "Call your verified helper `gcd(a, b)` inside higher-level functions instead of duplicating loop logic.",
         "example": "def simplify_fraction(a, b):\n    g = gcd(a, b)",
-        "pro_tip": "Modular code (DRY) isolates bugs and simplifies testing.",
-    },
-    "edge_cases": {
-        "title": "Edge Cases (Guard Clause)",
-        "body": "Check invalid inputs (`b == 0`) at the very top of your function before running division.",
-        "example": "if b == 0:\n    return 'Undefined'",
-        "pro_tip": "Guard clauses prevent ZeroDivisionError before helper functions execute.",
+        "pro_tip": "DRY (Don't Repeat Yourself) isolates bugs and simplifies unit testing.",
     },
     "tuple_return": {
-        "title": "Tuple Return & //",
-        "body": "Return two integers as `(num, den)` using integer division `//`.",
+        "title": "Tuple Return & Floor Division (//)",
+        "category": "Data Types",
+        "body": "Return exact integer pairs `(num, den)` using floor division `//` instead of float division `/`.",
         "example": "return (a // g, b // g)",
-        "pro_tip": "`8 / 4` produces `2.0` (float), whereas `8 // 4` produces `2` (int).",
+        "pro_tip": "`8 / 4` yields `2.0` (float), whereas `8 // 4` yields `2` (int).",
+    },
+    "edge_cases": {
+        "title": "Guard Clauses & Edge Cases",
+        "category": "Defensive Coding",
+        "body": "Validate boundary inputs (`b == 0`) at the very top of your function before executing division.",
+        "example": "if b == 0:\n    return 'Undefined'",
+        "pro_tip": "Early returns prevent ZeroDivisionError before helper functions run.",
+    },
+    "lcm_identity": {
+        "title": "LCM–GCD Product Identity",
+        "category": "Number Theory",
+        "body": "Since $|a \\cdot b| = \\gcd(a, b) \\cdot \\text{lcm}(a, b)$, compute `abs(a * b) // gcd(a, b)` without brute-force search.",
+        "example": "if a == 0 or b == 0:\n    return 0\nreturn abs(a * b) // gcd(a, b)",
+        "pro_tip": "Using `O(log n)` GCD reduces LCM time complexity from `O(a*b)` to `O(log n)`.",
+    },
+    "gradient_descent": {
+        "title": "Gradient Descent Update Rule",
+        "category": "Calculus & AI",
+        "body": "The derivative $f'(x)$ points toward steepest ascent. To minimize loss, subtract `lr * grad` from `x`.",
+        "example": "grad = 2 * x - 4\nx_next = x - lr * grad",
+        "pro_tip": "Using `+` instead of `-` triggers Gradient Ascent, diverging away from the minimum!",
+    },
+    "learning_rate": {
+        "title": "Step Size & Divergence",
+        "category": "Numerical Optimization",
+        "body": "A small positive learning rate $\\eta$ ensures steady convergence toward the stationary point $f'(x) = 0$.",
+        "example": "for _ in range(steps):\n    x = x - lr * (2 * x - 4)",
+        "pro_tip": "If $\\eta$ is too large (e.g., $\\eta > 1$ for $x^2$), updates overshoot and explode.",
+    },
+    "bayes_theorem": {
+        "title": "Bayes' Theorem & Law of Total Probability",
+        "category": "Probability & ML",
+        "body": "Posterior probability $P(D|+)$ depends heavily on base-rate prevalence $P(D)$, not just test sensitivity.",
+        "example": "tp = sensitivity * prior\nfp = (1 - specificity) * (1 - prior)\nreturn round(tp / (tp + fp), 4)",
+        "pro_tip": "Ignoring `(1 - specificity) * (1 - prior)` causes the classic Base-Rate Fallacy.",
     },
     "testing": {
-        "title": "Testing Mindset",
-        "body": "Test normal pairs, coprime pairs, and boundary values like `0`—not just visible examples.",
-        "example": "# Normal: (8, 12) -> (2, 3)\n# Edge: (9, 0) -> 9",
-        "pro_tip": "Hidden tests check `a < b`, `a == b`, and `b == 0`.",
+        "title": "Hidden Edge-Case Testing",
+        "category": "Verification",
+        "body": "Test normal inputs, coprime inputs, zero boundaries, and negative signs—not just happy-path examples.",
+        "example": "# Normal: (8, 12) -> (2, 3)\n# Boundary: (5, 0) -> 'Undefined'",
+        "pro_tip": "AI-generated code often passes simple examples while failing hidden boundary tests.",
     },
     "debugging": {
-        "title": "Debugging Strategy",
-        "body": "Compare Expected vs. Actual: check return type (`tuple` vs `list`), `None` returns, or `//` vs `/`.",
-        "example": "# Did you write `return` instead of `print`?",
-        "pro_tip": "Hand-tracing small inputs like `(8, 12)` catches 90% of logic bugs.",
+        "title": "AST & Trace Debugging",
+        "category": "Verification",
+        "body": "Compare Expected vs. Actual output types (`tuple` vs `list`, `int` vs `float`, `None` when forgetting `return`).",
+        "example": "# Ensure `return result` is used instead of `print(result)`",
+        "pro_tip": "Hand-tracing 2 iterations catches 90% of loop off-by-one and variable-overwrite bugs.",
     },
 }
 
 MISSIONS = [
     {
         "id": "gcd",
-        "title": "Mission 1: Build gcd(a, b)",
-        "goal": "Return the greatest common divisor of two integers using the Euclidean Algorithm.",
+        "domain": "Number Theory",
+        "title": "Mission 1: Euclidean GCD",
+        "problem_pain": "Students often write brute-force `for` loops or overwrite `a = b` sequentially before computing `a % b`.",
+        "goal": "Return the greatest common divisor of two non-negative integers using the Euclidean Algorithm.",
+        "math_formula": r"\gcd(a, b) = \gcd(b, a \bmod b), \quad \text{base case: } \gcd(a, 0) = a",
         "starter_code": """def gcd(a, b):
-    # TODO: use the Euclidean Algorithm
+    # TODO: Use a while loop and simultaneous assignment (a, b = b, a % b)
     pass
 """,
         "function_name": "gcd",
@@ -689,27 +776,37 @@ MISSIONS = [
         ],
         "unlocks": ["modulo", "while_loop", "testing"],
         "hints": [
-            "Use a `while` loop that continues until `b == 0`.",
+            "Use a `while b != 0:` loop that stops once the remainder reaches 0.",
             "Inside the loop, update both variables simultaneously: `a, b = b, a % b`.",
-            "When the loop ends (`b == 0`), `a` holds the greatest common divisor—remember to `return a`.",
+            "After the loop finishes (`b == 0`), `a` holds the GCD—remember to `return a`.",
         ],
         "common_mistakes": [
-            "Updating `a = b` and `b = a % b` sequentially instead of simultaneously.",
-            "Using division `/` instead of remainder `%`.",
-            "Returning `b` (which is 0) instead of `a` at the end.",
+            "Writing `a = b` and `b = a % b` on two separate lines (overwrites `a` too early).",
+            "Using division `/` instead of modulo `%`.",
+            "Returning `b` (which equals 0) instead of `a`.",
         ],
+        "concept_q": "Why must `a, b = b, a % b` be updated simultaneously in Python?",
+        "concept_opts": [
+            "So `a % b` uses the original value of `a` before `a` is overwritten by `b`",
+            "Because Python does not allow `=` inside a `while` loop",
+            "To convert floating-point numbers into integers",
+        ],
+        "concept_ans": "So `a % b` uses the original value of `a` before `a` is overwritten by `b`",
     },
     {
         "id": "simplify_fraction",
-        "title": "Mission 2: Build simplify_fraction(a, b)",
-        "goal": "Return a simplified fraction as an integer tuple `(numerator, denominator)`.",
+        "domain": "Algebra & Types",
+        "title": "Mission 2: Simplify Fraction",
+        "problem_pain": "LLMs frequently return a list `[num, den]` or use float `/` instead of integer floor division `//`.",
+        "goal": "Return a simplified fraction as an exact integer tuple `(numerator, denominator)`.",
+        "math_formula": r"\frac{a}{b} = \frac{a \div \gcd(a, b)}{b \div \gcd(a, b)} \in \mathbb{Z} \times \mathbb{Z}",
         "starter_code": """def gcd(a, b):
     while b != 0:
         a, b = b, a % b
     return a
 
 def simplify_fraction(a, b):
-    # TODO: return a simplified fraction as (num, den)
+    # TODO: Reuse gcd(a, b) and return (num, den) using integer division //
     pass
 """,
         "function_name": "simplify_fraction",
@@ -723,28 +820,37 @@ def simplify_fraction(a, b):
         ],
         "unlocks": ["function_reuse", "tuple_return", "debugging"],
         "hints": [
-            "First compute `g = gcd(a, b)` using the helper function above.",
+            "First compute `g = gcd(a, b)` by calling the helper function above.",
             "Divide both `a` and `b` by `g` using integer division `//`.",
-            "Return the result as a tuple: `return (a // g, b // g)`.",
+            "Return the pair as an immutable tuple: `return (a // g, b // g)`.",
         ],
         "common_mistakes": [
-            "Returning a list `[num, den]` instead of a tuple `(num, den)`.",
-            "Using single slash `/` (producing floats like `2.0`) instead of `//`.",
-            "Forgetting to divide both numerator and denominator by `gcd(a, b)`.",
+            "Returning a list `[a // g, b // g]` instead of a tuple `(a // g, b // g)`.",
+            "Using `/` (which returns floats like `2.0`) instead of `//`.",
+            "Forgetting to divide both numerator and denominator by `g`.",
         ],
+        "concept_q": "What is the difference between `8 / 4` and `8 // 4` in Python 3?",
+        "concept_opts": [
+            "`8 / 4` returns float `2.0`, while `8 // 4` returns integer `2`",
+            "Both return integer `2`",
+            "`8 // 4` computes the remainder",
+        ],
+        "concept_ans": "`8 / 4` returns float `2.0`, while `8 // 4` returns integer `2`",
     },
     {
         "id": "safe_simplify_fraction",
-        "title": "Mission 3: Handle edge cases",
-        "goal": "Return `'Undefined'` if denominator `b == 0`; otherwise return a simplified tuple.",
+        "domain": "Defensive Logic",
+        "title": "Mission 3: Guard Edge Cases",
+        "problem_pain": "Unverified AI snippets often crash with `ZeroDivisionError` when denominator `b == 0`.",
+        "goal": "Return `'Undefined'` if denominator `b == 0`; otherwise return the simplified integer tuple.",
+        "math_formula": r"f(a, b) = \begin{cases} \text{'Undefined'} & \text{if } b = 0 \\ (a // g, b // g) & \text{if } b \neq 0 \end{cases}",
         "starter_code": """def gcd(a, b):
     while b != 0:
         a, b = b, a % b
     return a
 
 def safe_simplify_fraction(a, b):
-    # TODO: if denominator is 0, return "Undefined"
-    # otherwise return a simplified tuple
+    # TODO: Guard against b == 0 first, then return simplified tuple
     pass
 """,
         "function_name": "safe_simplify_fraction",
@@ -753,126 +859,247 @@ def safe_simplify_fraction(a, b):
             {"input": (8, 12), "expected": (2, 3)},
         ],
         "hidden_tests": [
-            {"input": (7, 13), "expected": (7, 13)},
+            {"input": (0, 7), "expected": (0, 1)},
             {"input": (10, 5), "expected": (2, 1)},
         ],
         "unlocks": ["edge_cases", "testing"],
         "hints": [
-            "Check the denominator `b` at the very beginning of the function.",
-            "If `b == 0`, immediately return `'Undefined'`.",
-            "Otherwise, compute `g = gcd(a, b)` and return `(a // g, b // g)`.",
+            "Place a guard clause `if b == 0:` at the very top of `safe_simplify_fraction`.",
+            "Inside the `if` block, immediately `return 'Undefined'`.",
+            "Otherwise compute `g = gcd(a, b)` and `return (a // g, b // g)`.",
         ],
         "common_mistakes": [
-            "Checking `b == 0` too late (causing ZeroDivisionError).",
-            "Printing `'Undefined'` instead of returning the string `'Undefined'`.",
-            "Forgetting to return a tuple for normal cases.",
+            "Checking `b == 0` after dividing by `g`.",
+            "Using `print('Undefined')` instead of `return 'Undefined'`.",
+            "Returning `(0, 0)` when `a == 0` instead of `(0, 1)`.",
         ],
+        "concept_q": "Why should `if b == 0:` be placed at the very top of `safe_simplify_fraction(a, b)`?",
+        "concept_opts": [
+            "To short-circuit invalid division before `gcd` or `//` executes",
+            "Because Python requires `if` statements before variable assignments",
+            "To make the function run faster on negative numbers",
+        ],
+        "concept_ans": "To short-circuit invalid division before `gcd` or `//` executes",
+    },
+    {
+        "id": "lcm_via_gcd",
+        "domain": "Algorithmic Efficiency",
+        "title": "Mission 4: Fast LCM via GCD",
+        "problem_pain": "Students try counting upward in a loop (`O(a*b)`), which times out on large integers instead of using `O(log n)` GCD.",
+        "goal": "Compute the Least Common Multiple of integers `a` and `b` using the GCD identity (return `0` if either input is `0`).",
+        "math_formula": r"\text{lcm}(a, b) = \frac{|a \cdot b|}{\gcd(|a|, |b|)}, \quad \text{lcm}(a, 0) = 0",
+        "starter_code": """def gcd(a, b):
+    a, b = abs(a), abs(b)
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+def lcm(a, b):
+    # TODO: Return 0 if a == 0 or b == 0, else abs(a * b) // gcd(a, b)
+    pass
+""",
+        "function_name": "lcm",
+        "public_tests": [
+            {"input": (4, 6), "expected": 12},
+            {"input": (7, 5), "expected": 35},
+        ],
+        "hidden_tests": [
+            {"input": (0, 9), "expected": 0},
+            {"input": (-6, 8), "expected": 24},
+        ],
+        "unlocks": ["lcm_identity", "function_reuse"],
+        "hints": [
+            "First handle the zero boundary: `if a == 0 or b == 0: return 0`.",
+            "Use `abs(a * b)` so negative inputs still produce a positive LCM.",
+            "Divide by `gcd(a, b)` using integer floor division `//`.",
+        ],
+        "common_mistakes": [
+            "Forgetting `if a == 0 or b == 0: return 0` (causes ZeroDivisionError when both are 0).",
+            "Forgetting `abs(...)` when one input is negative (e.g., `(-6, 8)`).",
+            "Using `/` instead of `//`, returning a float like `12.0`.",
+        ],
+        "concept_q": "What is the time complexity of computing `lcm(a, b)` via `abs(a * b) // gcd(a, b)`?",
+        "concept_opts": [
+            "O(log(min(a, b))) — logarithmic time",
+            "O(a × b) — quadratic product time",
+            "O(a + b) — linear sum time",
+        ],
+        "concept_ans": "O(log(min(a, b))) — logarithmic time",
+    },
+    {
+        "id": "gradient_step",
+        "domain": "Calculus × ML",
+        "title": "Mission 5: Gradient Descent Step",
+        "problem_pain": "Students blindly call `optimizer.step()` without realizing why subtracting the gradient moves downhill toward a minimum.",
+        "goal": "Given $f(x) = x^2 - 4x + 5$ with derivative $f'(x) = 2x - 4$, perform one gradient descent step and round to 4 decimals.",
+        "math_formula": r"x_{\text{next}} = x - \eta \cdot f'(x) = x - \eta (2x - 4)",
+        "starter_code": """def gradient_descent_step(x, lr=0.1):
+    # Objective: minimize f(x) = x^2 - 4x + 5 (minimum is at x = 2)
+    grad = 2 * x - 4
+    # TODO: Fix the update sign so x moves downhill toward x = 2, then return round(x_next, 4)
+    x_next = x + lr * grad  # <-- BUG: Ascending instead of descending!
+    return round(x_next, 4)
+""",
+        "function_name": "gradient_descent_step",
+        "public_tests": [
+            {"input": (0.0, 0.1), "expected": 0.4},
+            {"input": (4.0, 0.1), "expected": 3.6},
+        ],
+        "hidden_tests": [
+            {"input": (2.0, 0.1), "expected": 2.0},
+            {"input": (1.0, 0.25), "expected": 1.5},
+        ],
+        "unlocks": ["gradient_descent", "learning_rate"],
+        "hints": [
+            "At $x = 0$, $f'(0) = -4$. Adding `lr * grad` moves $x$ to `-0.4` (further away from $x = 2$!).",
+            "Because the gradient points in the direction of steepest ascent, subtract `lr * grad` to descend.",
+            "Change `x + lr * grad` to `x - lr * grad` and return `round(x_next, 4)`.",
+        ],
+        "common_mistakes": [
+            "Leaving `+` instead of `-`, performing Gradient Ascent.",
+            "Forgetting to multiply `grad` by the learning rate `lr`.",
+            "Not rounding the returned float with `round(x_next, 4)`.",
+        ],
+        "concept_q": "If $f'(x) > 0$ at your current position $x$, which direction must $x$ move to minimize $f(x)$?",
+        "concept_opts": [
+            "Decrease x (move left, opposite to the positive gradient)",
+            "Increase x (move right, along the positive gradient)",
+            "Keep x unchanged",
+        ],
+        "concept_ans": "Decrease x (move left, opposite to the positive gradient)",
     },
 ]
 
 PAGES = [
-    "1. Home",
-    "2. Learning Workspace",
-    "3. Teacher Dashboard",
+    "1. Overview & 30s Guide",
+    "2. Windows VS Code Workspace",
+    "3. Full Knowledge Encyclopedia",
 ]
 
 
 # =========================================================
-# VISUAL FLOW DIAGRAM & DESKTOP BOOT ANIMATION HELPERS
+# VISUAL FLOW & WINDOWS 11 BOOT ANIMATION HELPERS
 # =========================================================
-def render_learning_loop_svg() -> None:
-    """Renders a crisp, color-coded horizontal 5-stage workflow diagram using single-line HTML Flexbox."""
+def render_opening_splash_once() -> None:
+    """Renders a 2.6-second non-blocking opening splash animation on initial app load."""
+    if not st.session_state.get("opening_splash_shown"):
+        st.session_state.opening_splash_shown = True
+        splash_html = (
+            "<div class='opening-splash-overlay'>"
+            "<div class='splash-logo-ring'>🧠</div>"
+            "<div class='splash-title'>Logic Bridge Lab</div>"
+            "<div class='splash-sub'>Human-Led Math Reasoning → Verified Python Sandbox · Zero Data Stored</div>"
+            "<div class='splash-bar-track'><div class='splash-bar-fill'></div></div>"
+            "</div>"
+        )
+        st.markdown(splash_html, unsafe_allow_html=True)
+
+
+def render_windows11_vscode_transition() -> None:
+    """Renders a realistic Windows 11 Desktop -> double-click VS Code -> launch IDE transition."""
+    win11_html = (
+        "<div class='win11-boot-overlay'>"
+        "<div class='win11-desktop-area'>"
+        "<div class='win11-icons-col'>"
+        "<div class='win11-icon'>🗑️<br>Recycle Bin</div>"
+        "<div class='win11-icon'>📁<br>STEM_Labs</div>"
+        "<div class='win11-icon win11-icon-vscode'>💠<br><b>VS Code</b><br><span style='color:#38BDF8;font-size:10px;'>Launching...</span></div>"
+        "<div class='win11-icon'>🐍<br>Python 3.12</div>"
+        "</div>"
+        "<div class='win11-vscode-splash'>"
+        "<div class='win11-titlebar'>"
+        "<div>💠 &nbsp;<b>Visual Studio Code</b> — LogicBridge_Workspace (Windows 11)</div>"
+        "<div class='win11-win-btns'><span>─</span><span>□</span><span>✕</span></div>"
+        "</div>"
+        "<div style='padding:24px 28px; text-align:center; color:#E2E8F0;'>"
+        "<div style='font-size:2.2rem; margin-bottom:8px;'>💠 + 🐍</div>"
+        "<div style='font-size:1.18rem; font-weight:700; color:#FFFFFF; margin-bottom:4px;'>Mounting Logic Bridge IDE in Local RAM</div>"
+        "<div style='font-size:0.84rem; color:#94A3B8; margin-bottom:14px;'>Loading Python 3.12 AST Sandbox, Math Formulas &amp; Socratic AI Tutor...</div>"
+        "<div style='background:#0D1117; border:1px solid #30363D; border-radius:6px; padding:10px 12px; text-align:left; font-family:Consolas,monospace; font-size:0.78rem; color:#3FB950; line-height:1.5;'>"
+        "&gt; [WIN11] Starting Visual Studio Code Sandbox... OK<br>"
+        "&gt; [PRIVACY] Zero-Data-Retention Mode Active (0 bytes written to disk)<br>"
+        "&gt; [AI] Socratic Chain-of-Thought Engine Attached... READY"
+        "</div>"
+        "</div>"
+        "</div>"
+        "</div>"
+        "<div class='win11-taskbar'>"
+        "<div style='color:#94A3B8;'>🌤️ 21°C Partly Sunny</div>"
+        "<div class='win11-taskbar-center'>"
+        "<div class='win11-tb-app' style='color:#38BDF8;'>⊞</div>"
+        "<div class='win11-tb-app'>🔍</div>"
+        "<div class='win11-tb-app'>📁</div>"
+        "<div class='win11-tb-app'>🌐</div>"
+        "<div class='win11-tb-app win11-tb-vscode'>💠</div>"
+        "</div>"
+        "<div style='text-align:right; font-size:0.74rem; line-height:1.2;'>ENG &nbsp; 🔊 &nbsp; 🔋 100%<br>18:36 · 2026/12/21</div>"
+        "</div>"
+        "<div class='win11-cursor'>"
+        "<svg width='24' height='24' viewBox='0 0 24 24' fill='#FFFFFF' stroke='#0F172A' stroke-width='2'>"
+        "<path d='M4 2L20 11L12 14L9 22L4 2Z'/>"
+        "</svg>"
+        "</div>"
+        "</div>"
+    )
+    st.markdown(win11_html, unsafe_allow_html=True)
+
+
+def render_learning_loop_diagram() -> None:
+    """Renders a crisp horizontal 5-stage workflow diagram."""
     flow_html = (
         "<div style='display:flex; align-items:stretch; justify-content:space-between; gap:10px; "
-        "background:#0F1629; padding:16px; border-radius:14px; border:1px solid #2A365C; overflow-x:auto; margin:6px 0 14px 0;'>"
-        "<div style='flex:1; min-width:165px; background:#172554; border:2px solid #3B82F6; border-radius:12px; padding:12px;'>"
-        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
-        "<span style='background:#3B82F6; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>1</span>"
-        "<span style='color:#93C5FD; font-weight:800; font-size:15px;'>THINK</span></div>"
-        "<div style='color:#E2E8F0; font-size:12.5px; margin-bottom:4px;'>Articulate math logic</div>"
-        "<div style='color:#94A3B8; font-size:11.5px; margin-bottom:10px;'>Unlocks IDE Blueprint</div>"
-        "<span style='background:#1D4ED8; color:#DBEAFE; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Human First</span>"
+        "background:#0F1629; padding:14px; border-radius:14px; border:1px solid #2A365C; overflow-x:auto; margin:6px 0 12px 0;'>"
+        "<div style='flex:1; min-width:155px; background:#172554; border:2px solid #3B82F6; border-radius:12px; padding:11px;'>"
+        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:6px;'>"
+        "<span style='background:#3B82F6; color:#FFF; font-weight:800; font-size:12px; width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>1</span>"
+        "<span style='color:#93C5FD; font-weight:800; font-size:14px;'>THINK</span></div>"
+        "<div style='color:#E2E8F0; font-size:12px; margin-bottom:4px;'>Read formula &amp; pain point</div>"
+        "<div style='color:#94A3B8; font-size:11px; margin-bottom:8px;'>Pass 1-question check</div>"
+        "<span style='background:#1D4ED8; color:#DBEAFE; font-size:10px; font-weight:700; padding:2px 8px; border-radius:5px;'>Human First</span>"
         "</div>"
-        "<div style='display:flex; align-items:center; color:#64748B; font-size:20px; font-weight:bold;'>➔</div>"
-        "<div style='flex:1; min-width:165px; background:#083344; border:2px solid #06B6D4; border-radius:12px; padding:12px;'>"
-        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
-        "<span style='background:#06B6D4; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>2</span>"
-        "<span style='color:#67E8F9; font-weight:800; font-size:15px;'>PAIR</span></div>"
-        "<div style='color:#E2E8F0; font-size:12.5px; margin-bottom:4px;'>Draft pseudocode</div>"
-        "<div style='color:#94A3B8; font-size:11.5px; margin-bottom:10px;'>Plan edge-case tests</div>"
-        "<span style='background:#0E7490; color:#CFFAFE; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Peer Alignment</span>"
+        "<div style='display:flex; align-items:center; color:#64748B; font-size:18px; font-weight:bold;'>➔</div>"
+        "<div style='flex:1; min-width:155px; background:#083344; border:2px solid #06B6D4; border-radius:12px; padding:11px;'>"
+        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:6px;'>"
+        "<span style='background:#06B6D4; color:#FFF; font-weight:800; font-size:12px; width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>2</span>"
+        "<span style='color:#67E8F9; font-weight:800; font-size:14px;'>PAIR / PLAN</span></div>"
+        "<div style='color:#E2E8F0; font-size:12px; margin-bottom:4px;'>Draft pseudocode plan</div>"
+        "<div style='color:#94A3B8; font-size:11px; margin-bottom:8px;'>Syncs live to IDE</div>"
+        "<span style='background:#0E7490; color:#CFFAFE; font-size:10px; font-weight:700; padding:2px 8px; border-radius:5px;'>Structured Logic</span>"
         "</div>"
-        "<div style='display:flex; align-items:center; color:#64748B; font-size:20px; font-weight:bold;'>➔</div>"
-        "<div style='flex:1; min-width:170px; background:#2E1065; border:2px solid #A855F7; border-radius:12px; padding:12px;'>"
-        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
-        "<span style='background:#A855F7; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>3</span>"
-        "<span style='color:#D8B4FE; font-weight:800; font-size:15px;'>GENAI LAB</span></div>"
-        "<div style='color:#E2E8F0; font-size:12.5px; margin-bottom:4px;'>Code &amp; CoT AI Studio</div>"
-        "<div style='color:#94A3B8; font-size:11.5px; margin-bottom:10px;'>Socratic hints, no dumps</div>"
-        "<span style='background:#6B21A8; color:#F3E8FF; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Guided Scaffolding</span>"
+        "<div style='display:flex; align-items:center; color:#64748B; font-size:18px; font-weight:bold;'>➔</div>"
+        "<div style='flex:1; min-width:165px; background:#2E1065; border:2px solid #A855F7; border-radius:12px; padding:11px;'>"
+        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:6px;'>"
+        "<span style='background:#A855F7; color:#FFF; font-weight:800; font-size:12px; width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>3</span>"
+        "<span style='color:#D8B4FE; font-weight:800; font-size:14px;'>VS CODE LAB</span></div>"
+        "<div style='color:#E2E8F0; font-size:12px; margin-bottom:4px;'>Edit &amp; run Python code</div>"
+        "<div style='color:#94A3B8; font-size:11px; margin-bottom:8px;'>Socratic AI CoT hints</div>"
+        "<span style='background:#6B21A8; color:#F3E8FF; font-size:10px; font-weight:700; padding:2px 8px; border-radius:5px;'>No Answer Dumps</span>"
         "</div>"
-        "<div style='display:flex; align-items:center; color:#64748B; font-size:20px; font-weight:bold;'>➔</div>"
-        "<div style='flex:1; min-width:165px; background:#451A03; border:2px solid #F59E0B; border-radius:12px; padding:12px;'>"
-        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
-        "<span style='background:#F59E0B; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>4</span>"
-        "<span style='color:#FCD34D; font-weight:800; font-size:15px;'>AUDIT</span></div>"
-        "<div style='color:#E2E8F0; font-size:12.5px; margin-bottom:4px;'>Verify AI reasoning</div>"
-        "<div style='color:#94A3B8; font-size:11.5px; margin-bottom:10px;'>Check b==0 &amp; types</div>"
-        "<span style='background:#B45309; color:#FEF3C7; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Critical Evaluation</span>"
+        "<div style='display:flex; align-items:center; color:#64748B; font-size:18px; font-weight:bold;'>➔</div>"
+        "<div style='flex:1; min-width:155px; background:#451A03; border:2px solid #F59E0B; border-radius:12px; padding:11px;'>"
+        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:6px;'>"
+        "<span style='background:#F59E0B; color:#FFF; font-weight:800; font-size:12px; width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>4</span>"
+        "<span style='color:#FCD34D; font-weight:800; font-size:14px;'>AUDIT</span></div>"
+        "<div style='color:#E2E8F0; font-size:12px; margin-bottom:4px;'>Verify hidden edge cases</div>"
+        "<div style='color:#94A3B8; font-size:11px; margin-bottom:8px;'>Check b==0 &amp; return types</div>"
+        "<span style='background:#B45309; color:#FEF3C7; font-size:10px; font-weight:700; padding:2px 8px; border-radius:5px;'>Critical Check</span>"
         "</div>"
-        "<div style='display:flex; align-items:center; color:#64748B; font-size:20px; font-weight:bold;'>➔</div>"
-        "<div style='flex:1; min-width:165px; background:#064E3B; border:2px solid #10B981; border-radius:12px; padding:12px;'>"
-        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:8px;'>"
-        "<span style='background:#10B981; color:#FFF; font-weight:800; font-size:12px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>5</span>"
-        "<span style='color:#6EE7B7; font-weight:800; font-size:15px;'>REFLECT</span></div>"
-        "<div style='color:#E2E8F0; font-size:12.5px; margin-bottom:4px;'>Human vs. AI boundary</div>"
-        "<div style='color:#94A3B8; font-size:11.5px; margin-bottom:10px;'>Archive anonymous log</div>"
-        "<span style='background:#047857; color:#D1FAE5; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:5px;'>Metacognition</span>"
+        "<div style='display:flex; align-items:center; color:#64748B; font-size:18px; font-weight:bold;'>➔</div>"
+        "<div style='flex:1; min-width:155px; background:#064E3B; border:2px solid #10B981; border-radius:12px; padding:11px;'>"
+        "<div style='display:flex; align-items:center; gap:8px; margin-bottom:6px;'>"
+        "<span style='background:#10B981; color:#FFF; font-weight:800; font-size:12px; width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;'>5</span>"
+        "<span style='color:#6EE7B7; font-weight:800; font-size:14px;'>MASTER</span></div>"
+        "<div style='color:#E2E8F0; font-size:12px; margin-bottom:4px;'>Unlock Knowledge Badges</div>"
+        "<div style='color:#94A3B8; font-size:11px; margin-bottom:8px;'>0 bytes saved on server</div>"
+        "<span style='background:#047857; color:#D1FAE5; font-size:10px; font-weight:700; padding:2px 8px; border-radius:5px;'>Zero-Data Tryout</span>"
         "</div>"
         "</div>"
     )
     st.markdown(flow_html, unsafe_allow_html=True)
 
 
-def render_desktop_launch_transition() -> None:
-    """Renders a 2.6-second simulated OS desktop animation where a cursor clicks VS Code / PyCharm and expands the IDE."""
-    boot_html = (
-        "<div class='desktop-boot-overlay'>"
-        "<div class='desktop-topbar'>"
-        "<div> &nbsp;<b>LogicBridge OS</b> &nbsp;·&nbsp; Desktop Environment</div>"
-        "<div>Wi-Fi 100% &nbsp;·&nbsp; Python 3.12 Ready &nbsp;·&nbsp; STEM Sandbox</div>"
-        "</div>"
-        "<div class='desktop-center-stage'>"
-        "<div class='ide-launch-window'>"
-        "<div style='font-size:2.2rem; margin-bottom:8px;'>💻 + 🐍</div>"
-        "<div style='font-size:1.25rem; font-weight:800; color:#F8FAFC; margin-bottom:4px;'>Launching Logic Bridge IDE...</div>"
-        "<div style='font-size:0.86rem; color:#93C5FD; margin-bottom:14px;'>Initializing PyCharm / VS Code Python Sandbox &amp; AI Studio</div>"
-        "<div style='height:6px; width:100%; background:#1E293B; border-radius:999px; overflow:hidden;'>"
-        "<div style='height:100%; width:100%; background:linear-gradient(90deg, #3B82F6, #10B981);'></div>"
-        "</div>"
-        "</div>"
-        "</div>"
-        "<div class='desktop-dock-wrap'>"
-        "<div class='desktop-dock'>"
-        "<div class='dock-icon dock-finder'>😊<span style='font-size:9px; margin-top:2px;'>Finder</span></div>"
-        "<div class='dock-icon dock-term'>&gt;_<span style='font-size:9px; margin-top:2px;'>Terminal</span></div>"
-        "<div class='dock-icon dock-vscode'>VS<span style='font-size:9px; margin-top:2px;'>VS Code</span></div>"
-        "<div class='dock-icon dock-pycharm'>PC<span style='font-size:9px; margin-top:2px;'>PyCharm</span></div>"
-        "<div class='dock-icon dock-ai'>✨<span style='font-size:9px; margin-top:2px;'>AI Studio</span></div>"
-        "</div>"
-        "</div>"
-        "<div class='virtual-cursor'>"
-        "<svg width='26' height='26' viewBox='0 0 24 24' fill='#FFFFFF' stroke='#0F172A' stroke-width='2'>"
-        "<path d='M4 2L20 11L12 14L9 22L4 2Z'/>"
-        "</svg>"
-        "</div>"
-        "</div>"
-    )
-    st.markdown(boot_html, unsafe_allow_html=True)
-
-
 # =========================================================
-# SECRETS & API CONFIG LOADER
+# SESSION-ONLY CREDENTIALS & IN-MEMORY THREAD HELPERS (ZERO DISK WRITE)
 # =========================================================
 def get_configured_ai_credentials() -> Tuple[str, str, str]:
     secret_key = ""
@@ -907,38 +1134,11 @@ def get_active_engine_label() -> str:
     api_key, _, model = get_configured_ai_credentials()
     if api_key:
         return f"Verified LLM Engine · {model}"
-    return "Symbolic Math & AST Diagnostic Engine (Local Mode)"
+    return "Symbolic Math & AST Diagnostic Engine (Local RAM)"
 
 
-# =========================================================
-# PERSISTENT MULTI-THREAD CHAT STORAGE
-# =========================================================
-def ensure_storage() -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    if not SUBMISSION_FILE.exists():
-        SUBMISSION_FILE.touch()
-    if not CHAT_THREADS_FILE.exists():
-        CHAT_THREADS_FILE.write_text("{}", encoding="utf-8")
-
-
-def load_saved_threads_from_disk() -> Dict[str, Any]:
-    ensure_storage()
-    try:
-        raw = CHAT_THREADS_FILE.read_text(encoding="utf-8").strip()
-        return json.loads(raw) if raw else {}
-    except Exception:
-        return {}
-
-
-def save_threads_to_disk(threads: Dict[str, Any]) -> None:
-    ensure_storage()
-    try:
-        CHAT_THREADS_FILE.write_text(
-            json.dumps(threads, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
-    except Exception:
-        pass
+def now_utc_str() -> str:
+    return datetime.now(timezone.utc).strftime("%H:%M:%S UTC")
 
 
 def create_new_chat_thread(mission_id: str, title: str | None = None) -> str:
@@ -952,7 +1152,6 @@ def create_new_chat_thread(mission_id: str, title: str | None = None) -> str:
         "messages": [],
     }
     st.session_state.active_thread_by_mission[mission_id] = tid
-    save_threads_to_disk(st.session_state.ai_threads)
     return tid
 
 
@@ -975,77 +1174,10 @@ def get_or_create_active_thread(mission_id: str) -> Dict[str, Any]:
 
 def auto_title_thread_if_default(thread: Dict[str, Any], first_user_msg: str) -> None:
     if thread["title"].startswith("Session ("):
-        short_title = first_user_msg.strip().replace("\n", " ")[:36]
-        if len(first_user_msg.strip()) > 36:
+        short_title = first_user_msg.strip().replace("\n", " ")[:34]
+        if len(first_user_msg.strip()) > 34:
             short_title += "..."
         thread["title"] = short_title or thread["title"]
-
-
-def export_thread_markdown(thread: Dict[str, Any], mission: Dict[str, Any]) -> str:
-    lines = [
-        f"# Logic Bridge AI Studio Transcript — {thread['title']}",
-        f"- **Mission:** {mission['title']}",
-        f"- **Last Updated (UTC):** {thread.get('updated_at', '')}",
-        "",
-        "---",
-        "",
-    ]
-    for msg in thread.get("messages", []):
-        speaker = "Student" if msg.get("role") == "user" else "Logic Bridge AI Agent"
-        lines.append(f"### {speaker}")
-        if msg.get("thinking"):
-            lines.append("> **Thinking Process:**")
-            for step in msg["thinking"]:
-                lines.append(f"> - {step}")
-            lines.append("")
-        lines.append(msg.get("content", ""))
-        lines.append("")
-    return "\n".join(lines)
-
-
-# =========================================================
-# PRIVACY & COMPLIANCE HELPERS
-# =========================================================
-def is_valid_anonymous_id(raw_id: str) -> Tuple[bool, str]:
-    cleaned = raw_id.strip()
-    if not cleaned:
-        return True, ""
-    if "@" in cleaned:
-        return False, "Privacy Guard: Do not enter an email address. Use a random code (e.g., MIT_01)."
-    if re.search(r"(^|[^0-9])\d{7,8}([^0-9]|$)", cleaned):
-        return False, "Privacy Guard: Do not enter a Student ID. Use a random code (e.g., MIT_01)."
-    if len(cleaned) > 25:
-        return False, "Keep your anonymous code under 25 characters (e.g., MIT_01)."
-    return True, ""
-
-
-def now_utc_str() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-
-
-def load_submissions() -> List[Dict[str, Any]]:
-    ensure_storage()
-    rows: List[Dict[str, Any]] = []
-    with SUBMISSION_FILE.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                try:
-                    rows.append(json.loads(line))
-                except Exception:
-                    pass
-    return rows
-
-
-def append_submission(record: Dict[str, Any]) -> None:
-    ensure_storage()
-    with SUBMISSION_FILE.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
-
-
-def clear_all_submissions() -> None:
-    ensure_storage()
-    SUBMISSION_FILE.write_text("", encoding="utf-8")
 
 
 def get_mission_by_id(mission_id: str) -> Dict[str, Any]:
@@ -1075,7 +1207,7 @@ def check_result_match(result: Any, expected: Any) -> Tuple[bool, str]:
 
 
 # =========================================================
-# EXECUTION TIME LIMIT
+# EXECUTION TIME LIMIT & SAFE SANDBOX
 # =========================================================
 class TimeoutException(BaseException):
     pass
@@ -1102,733 +1234,6 @@ def time_limit(seconds: int = 2):
         yield
 
 
-# =========================================================
-# DOMAIN-LOCKED AI AGENT ENGINE WITH CHAIN-OF-THOUGHT TRACE
-# =========================================================
-OFF_TOPIC_PATTERNS = re.compile(
-    r"(calligraphy|cat avatar|sales manual|marketing copy|poem|essay|recipe|cook|horoscope|zodiac|tarot|fortune|feng shui|bazi|"
-    r"travel guide|gossip|celebrity|dating|weight loss|movie|song lyrics|weather|who is|"
-    r"生辰八字|八字|算命|算卦|占卜|风水|塔罗|运势|星座|毛笔字|画一只|猫猫头像|销售手册|汽车销售|写一首诗|写作文|周报|日报|"
-    r"旅游攻略|菜谱|做饭|八卦|明星|小说|情感|恋爱|减肥|天气|是谁)",
-    re.IGNORECASE,
-)
-
-MATH_CODE_ANCHORS = re.compile(
-    r"(math|code|coding|program|python|c\+\+|java|javascript|typescript|rust|go|sql|html|css|algorithm|function|loop|while|for|if|else|elif|"
-    r"print|return|def|pass|class|import|lambda|yield|break|continue|input|len|range|type|int|str|float|bool|variable|string|integer|boolean|"
-    r"parameter|argument|scope|operator|array|list|tuple|dict|set|tree|graph|heap|stack|queue|hash|sort|search|dp|dynamic programming|greedy|recursion|induction|"
-    r"gcd|lcm|fraction|modulo|remainder|quotient|divisor|prime|factor|matrix|vector|calculus|integral|derivative|limit|probability|statistics|proof|theorem|"
-    r"equation|inequality|polynomial|logarithm|complexity|big o|syntax|debug|error|bug|exception|compile|runtime|editor|mission|elaborate|explain|"
-    r"[a-zA-Z_]\w*\s*\(\s*\)|"
-    r"数学|编程|代码|程序|函数|循环|算法|复杂度|欧几里得|公约数|公倍数|分数|化简|余数|整除|素数|质数|方程|微积分|导数|积分|概率|矩阵|向量|证明|定理|归纳|递归|报错|调试|编辑器|\d+\s*[\+\-\*/%\^=]\s*\d+)",
-    re.IGNORECASE,
-)
-
-
-def is_obviously_off_topic(user_msg: str, has_live_llm: bool = False) -> bool:
-    cleaned = user_msg.strip()
-    if not cleaned:
-        return False
-    if OFF_TOPIC_PATTERNS.search(cleaned):
-        return True
-    if not has_live_llm and not MATH_CODE_ANCHORS.search(cleaned):
-        return True
-    return False
-
-
-def try_eval_simple_arithmetic(user_msg: str) -> str | None:
-    cleaned = user_msg.strip()
-    cleaned = re.sub(r"[=\?？\s]+$", "", cleaned)
-    if not re.fullmatch(r"[0-9\+\-\*/%\(\)\.\s\^]+", cleaned):
-        return None
-    expr = cleaned.replace("^", "**")
-    if not any(op in expr for op in ["+", "-", "*", "/", "%"]):
-        return None
-
-    allowed_ops = {
-        ast.Add: operator.add,
-        ast.Sub: operator.sub,
-        ast.Mult: operator.mul,
-        ast.Div: operator.truediv,
-        ast.FloorDiv: operator.floordiv,
-        ast.Mod: operator.mod,
-        ast.Pow: operator.pow,
-        ast.USub: operator.neg,
-        ast.UAdd: operator.pos,
-    }
-
-    def _eval(node: ast.AST) -> float | int:
-        if isinstance(node, ast.Expression):
-            return _eval(node.body)
-        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
-            return node.value
-        if isinstance(node, ast.BinOp) and type(node.op) in allowed_ops:
-            left_val = _eval(node.left)
-            right_val = _eval(node.right)
-            if isinstance(node.op, ast.Pow) and abs(right_val) > 1000:
-                raise ValueError("Exponent too large")
-            return allowed_ops[type(node.op)](left_val, right_val)
-        if isinstance(node, ast.UnaryOp) and type(node.op) in allowed_ops:
-            return allowed_ops[type(node.op)](_eval(node.operand))
-        raise ValueError("Unsupported expression")
-
-    try:
-        tree = ast.parse(expr, mode="eval")
-        result = _eval(tree)
-        if isinstance(result, float) and result.is_integer():
-            result = int(result)
-        return f"🧮 **Exact Symbolic Evaluation:** `{cleaned} = {result}`"
-    except Exception:
-        return None
-
-
-def inspect_student_code(code: str, mission: Dict[str, Any]) -> Dict[str, Any]:
-    info: Dict[str, Any] = {
-        "is_unstarted": code.strip() == mission["starter_code"].strip(),
-        "syntax_error": None,
-        "has_import": False,
-        "uses_print_no_return": False,
-        "sequential_overwrite": False,
-        "returns_b": False,
-        "has_modulo": False,
-        "uses_true_div": False,
-        "returns_list": False,
-        "checks_b_zero": False,
-        "line_count": len(code.strip().splitlines()),
-    }
-    try:
-        tree = ast.parse(code)
-    except SyntaxError as e:
-        info["syntax_error"] = f"line {e.lineno}: {e.msg}"
-        return info
-
-    target_fn = None
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
-            info["has_import"] = True
-        if isinstance(node, ast.FunctionDef) and node.name == mission["function_name"]:
-            target_fn = node
-
-    if target_fn is None:
-        return info
-    if len(target_fn.body) == 1 and isinstance(target_fn.body[0], ast.Pass):
-        info["is_unstarted"] = True
-        return info
-
-    has_return = False
-    has_print = False
-    for node in ast.walk(target_fn):
-        if isinstance(node, ast.Return) and node.value is not None:
-            has_return = True
-            if isinstance(node.value, ast.Name) and node.value.id == "b":
-                info["returns_b"] = True
-            if isinstance(node.value, ast.List):
-                info["returns_list"] = True
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print":
-            has_print = True
-        if isinstance(node, ast.While):
-            for i in range(len(node.body) - 1):
-                s1, s2 = node.body[i], node.body[i + 1]
-                if (
-                    isinstance(s1, ast.Assign)
-                    and isinstance(s2, ast.Assign)
-                    and len(s1.targets) == 1
-                    and isinstance(s1.targets[0], ast.Name)
-                    and s1.targets[0].id == "a"
-                    and isinstance(s1.value, ast.Name)
-                    and s1.value.id == "b"
-                    and len(s2.targets) == 1
-                    and isinstance(s2.targets[0], ast.Name)
-                    and s2.targets[0].id == "b"
-                ):
-                    info["sequential_overwrite"] = True
-        if isinstance(node, ast.BinOp):
-            if isinstance(node.op, ast.Mod):
-                info["has_modulo"] = True
-            if isinstance(node.op, ast.Div):
-                info["uses_true_div"] = True
-        if isinstance(node, ast.Compare):
-            for comp in node.comparators:
-                if isinstance(comp, ast.Constant) and comp.value == 0:
-                    info["checks_b_zero"] = True
-
-    if has_print and not has_return:
-        info["uses_print_no_return"] = True
-    return info
-
-
-def build_agent_reasoning_steps(
-    user_msg: str,
-    mission: Dict[str, Any],
-    code: str,
-    feedback: Dict[str, Any] | None,
-    has_live_llm: bool,
-    model_name: str,
-) -> List[str]:
-    diag = inspect_student_code(code, mission)
-    socratic = st.session_state.get("socratic_guard_mode", True)
-
-    step1 = (
-        f"**1. Domain & Intent Verification:** Confirmed query belongs to Mathematics / Computer Science "
-        f"(`{len(user_msg.strip())} chars`). Routing to `{model_name if has_live_llm else 'Symbolic Math + AST Engine'}`."
-    )
-
-    if diag["syntax_error"]:
-        code_obs = f"Detected Python SyntaxError at `{diag['syntax_error']}` across {diag['line_count']} lines."
-    elif diag["is_unstarted"]:
-        code_obs = f"Function `{mission['function_name']}()` currently contains starter `pass` stub."
-    else:
-        flags = []
-        if diag["uses_print_no_return"]:
-            flags.append("uses `print()` without `return`")
-        if diag["sequential_overwrite"]:
-            flags.append("sequential `a = b; b = a % b` overwrite")
-        if diag["uses_true_div"]:
-            flags.append("uses float division `/` instead of `//`")
-        if diag["returns_list"]:
-            flags.append("returns `list` instead of `tuple`")
-        if diag["has_modulo"]:
-            flags.append("uses modulo `%`")
-        if diag["checks_b_zero"]:
-            flags.append("checks `b == 0` guard")
-        obs_detail = ", ".join(flags) if flags else "valid AST structure parsed"
-        code_obs = f"Inspected `{mission['function_name']}()` ({diag['line_count']} lines): {obs_detail}."
-
-    step2 = f"**2. Live Workspace & AST Context Scan:** {code_obs}"
-
-    if feedback:
-        test_obs = f"Latest sandbox score: `{feedback.get('passed')}/{feedback.get('total')}` tests passed."
-    else:
-        test_obs = "Sandbox tests not executed yet for current edit."
-
-    pedagogy_obs = (
-        "Socratic Guardrail ON (guiding step-by-step without dumping full mission answers)."
-        if socratic
-        else "Deep Explanation Mode ON (full mathematical & algorithmic breakdown)."
-    )
-    step3 = f"**3. Pedagogical Synthesis:** {test_obs} Applying {pedagogy_obs}"
-
-    return [step1, step2, step3]
-
-
-def build_domain_locked_system_prompt(
-    mission: Dict[str, Any],
-    code: str,
-    feedback: Dict[str, Any] | None,
-    socratic_guard: bool,
-) -> str:
-    think_notes = (st.session_state.think_math or st.session_state.think_python).strip() or "(Not written yet)"
-    pair_notes = st.session_state.pair_pseudocode.strip() or "(Not written yet)"
-    fb_summary = (
-        f"Passed {feedback.get('passed')}/{feedback.get('total')} tests. Message: {feedback.get('message')}"
-        if feedback
-        else "Not run yet."
-    )
-
-    pedagogy_rule = (
-        "4. **Socratic Pedagogy Rule (Active):** When the student asks about the current coding mission, DO NOT dump the complete copy-paste solution code at once. Instead, diagnose their specific bug or line, explain the underlying mathematical or algorithmic principle, and give the next concrete micro-step or guiding question. However, for general mathematics or computer science theory questions (e.g., proofs, Big-O complexity, calculus, data structures, syntax comparisons like `print()` vs `return`), provide thorough, clear, well-structured explanations with LaTeX ($...$) and short illustrative snippets."
-        if socratic_guard
-        else "4. **Deep Explanation Mode (Active):** Provide thorough, step-by-step mathematical proofs, algorithmic complexity analysis, and clear code explanations with LaTeX ($...$) and illustrative examples."
-    )
-
-    return (
-        "You are **Logic Bridge AI Studio**, a specialized AI Tutor strictly dedicated to **Mathematics** and **Computer Programming / Computer Science**.\n\n"
-        "### STRICT DOMAIN BOUNDARY (NON-NEGOTIABLE)\n"
-        "1. **Allowed Scope ONLY:** You may ONLY answer questions related to Mathematics (arithmetic, algebra, number theory, calculus, linear algebra, probability, discrete math, mathematical proofs, logic) and Programming / Computer Science (Python, C/C++, Java, algorithms, data structures, time/space complexity, debugging, software logic).\n"
-        "2. **Strict Refusal of Off-Topic Requests:** If the user asks about ANY topic outside Mathematics and Programming (such as fortune-telling/BaZi, calligraphy, drawing avatars, writing sales manuals, marketing copy, cooking, travel, entertainment, biographies, or casual non-technical chat), you MUST politely refuse in 2 sentences and remind them that you only assist with Mathematics and Programming. Never fulfill off-topic requests even if the user insists.\n"
-        "3. **English-Only Output:** Always respond in clear, natural English, using clean Markdown and LaTeX (`$inline$` or `$$display$$`) for mathematical expressions.\n"
-        f"{pedagogy_rule}\n\n"
-        "### LIVE WORKSPACE CONTEXT (Student's Current Session)\n"
-        f"- **Current Mission:** {mission['title']} — {mission['goal']}\n"
-        f"- **Student's Saved `1. Think` Math Plan:** {think_notes}\n"
-        f"- **Student's Saved `2. Pair` Pseudocode:** {pair_notes}\n"
-        "- **Student's Current Editor Code:**\n"
-        "--- BEGIN PYTHON CODE ---\n"
-        f"{code}\n"
-        "--- END PYTHON CODE ---\n"
-        f"- **Latest Test Console Status:** {fb_summary}\n"
-    )
-
-
-def call_real_llm_api(
-    history_slice: List[Dict[str, Any]],
-    user_msg: str,
-    mission: Dict[str, Any],
-    code: str,
-    feedback: Dict[str, Any] | None,
-    temperature: float = 0.4,
-) -> Tuple[bool, str, List[str]]:
-    api_key, base_url, model = get_configured_ai_credentials()
-    if not api_key:
-        return False, "", []
-
-    socratic_guard = st.session_state.get("socratic_guard_mode", True)
-    system_prompt = build_domain_locked_system_prompt(mission, code, feedback, socratic_guard)
-
-    messages = [{"role": "system", "content": system_prompt}]
-    for item in history_slice[-10:]:
-        if item.get("role") in ("user", "assistant"):
-            messages.append({"role": item["role"], "content": item["content"]})
-    messages.append({"role": "user", "content": user_msg})
-
-    endpoint = f"{base_url}/chat/completions"
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
-    }
-    payload: Dict[str, Any] = {
-        "model": model,
-        "messages": messages,
-        "max_tokens": 1400,
-    }
-    if not any(k in model.lower() for k in ["reasoner", "o1", "o3", "qwq"]):
-        payload["temperature"] = temperature
-
-    try:
-        resp = requests.post(endpoint, headers=headers, json=payload, timeout=45)
-        if resp.status_code != 200:
-            err_detail = resp.text[:240]
-            return True, (
-                f"⚠️ **AI API Error ({resp.status_code}):** Please verify your API Key, Base URL, or Model name in the sidebar.\n\n"
-                f"`{err_detail}`"
-            ), []
-        data = resp.json()
-        choice_msg = data["choices"][0]["message"]
-        content = choice_msg.get("content", "").strip()
-        raw_reasoning = choice_msg.get("reasoning_content", "")
-        extra_steps = []
-        if raw_reasoning:
-            summary_thought = raw_reasoning.strip().replace("\n", " ")[:280]
-            extra_steps.append(f"**4. Model Internal Chain-of-Thought:** {summary_thought}...")
-        return True, content, extra_steps
-    except requests.Timeout:
-        return True, "⏳ **Request Timed Out:** The reasoning model took longer than 45s. Please retry.", []
-    except Exception as e:
-        return True, f"⚠️ **Network Connection Error:** `{e}`", []
-
-
-def offline_rule_fallback(
-    user_msg: str,
-    mission: Dict[str, Any],
-    code: str,
-    feedback: Dict[str, Any] | None,
-    alt_variant: bool = False,
-) -> str:
-    simple_math = try_eval_simple_arithmetic(user_msg)
-    if simple_math:
-        return (
-            f"{simple_math}\n\n"
-            "💡 *Tip: Connect an OpenAI (`GPT-4o`), `DeepSeek-R1`, `Qwen-Max`, or `Claude 3.7` API key in the sidebar (`AI Engine Settings`) for unrestricted multi-turn reasoning.*"
-        )
-
-    q = user_msg.strip().lower()
-    diag = inspect_student_code(code, mission)
-    mid = mission["id"]
-
-    if re.search(r"(write|give|show|solve|do).*(whole|entire|full|complete|all|code|solution|answer|it for me)", q):
-        return (
-            "🛡️ **Socratic Guardrail:** I cannot write the complete solution for you, because building the logic yourself is the core objective of this lab.\n\n"
-            f"- **Next Micro-Step:** Focus on `{mission['function_name']}`, write the first guard condition or `while` loop, and click **▶ Run Code** so I can diagnose your progress!"
-        )
-
-    if "print" in q:
-        if alt_variant:
-            return (
-                "📘 **Alternative Explanation — `print()` vs. `return`:**\n"
-                "- **`print(x)`** writes `x` to standard output (console display) and evaluates to `None`.\n"
-                "- **`return x`** passes `x` back as the function's output value so automated tests can verify it.\n"
-                "- **Example:** `def f(): print(4)` displays `4` on screen, but `f() == 4` evaluates to `False` because `f()` returns `None`."
-            )
-        return (
-            "📘 **What `print()` Means in Python:**\n"
-            "- **`print(value)`** displays text or values on the screen (console) for humans to read, and always returns `None`.\n"
-            "- **Important Lab Tip (`print` vs. `return`):** Automated test cases in this lab check the value **returned** by your function (`return result`), not what is printed on screen. If you only use `print()`, your function returns `None` and fails the tests!"
-        )
-
-    if "return" in q:
-        return (
-            "📘 **What `return` Means in Python:**\n"
-            "- **`return value`** exits the current function immediately and sends `value` back to whoever called the function (including our automated test grader).\n"
-            "- Without a `return` statement, a Python function automatically returns `None`."
-        )
-
-    if re.search(r"\bdef\b", q):
-        return (
-            "📘 **What `def` Means in Python:**\n"
-            "- **`def function_name(params):`** defines a reusable function. Everything indented underneath belongs to that function's body."
-        )
-
-    if any(k in q for k in ["modulo", "%", "remainder"]):
-        return (
-            "📘 **Modulo Operator (`%`) in Python:**\n"
-            "- **`a % b`** returns the remainder when `a` is divided by `b` (for example, `12 % 8 == 4`).\n"
-            "- In the Euclidean Algorithm, `a, b = b, a % b` shrinks the pair while preserving $\\gcd(a, b)$."
-        )
-
-    if "//" in q or "integer division" in q or "floor division" in q:
-        return (
-            "📘 **Integer Division (`//`) vs. True Division (`/`):**\n"
-            "- **`8 // 4`** returns the integer `2` (`int`), whereas **`8 / 4`** returns `2.0` (`float`).\n"
-            "- Use `//` when simplifying fractions so `(a // g, b // g)` returns a tuple of integers."
-        )
-
-    if any(k in q for k in ["complexity", "big o", "log", "euclid", "algorithm", "proof"]):
-        return (
-            "📐 **Euclidean Algorithm Principle & Complexity Analysis:**\n"
-            "1. **Mathematical Invariance:** $\\gcd(a, b) = \\gcd(b, a \\bmod b)$ holds for all integers $b \\neq 0$.\n"
-            "2. **Time Complexity $O(\\log(\\min(a, b)))$:** Every two modulo iterations reduce the larger argument by at least half (with consecutive Fibonacci numbers representing the worst-case input), so even 10-digit integers finish in under 50 steps.\n\n"
-            "💡 *Tip: Configure `GPT-4o`, `DeepSeek-R1`, `Qwen-Max`, or `Claude 3.7` in the sidebar (`AI Engine Settings`) to ask unrestricted multi-turn math & programming questions!*"
-        )
-
-    if any(k in q for k in ["induction", "recursion", "while", "loop", "convert", "iteration"]):
-        return (
-            "🔁 **Translating Mathematical Induction / Recursion into a Loop:**\n"
-            "- **Recurrence Relation:** $f(a, b) = f(b, a \\bmod b)$ with base case $f(a, 0) = a$.\n"
-            "- **Tail-Recursion Elimination:** Because the recursive step occurs at the very end, it translates directly into `while b != 0:` with simultaneous assignment `a, b = b, a % b`, reducing auxiliary space from $O(\\log n)$ to $O(1)$."
-        )
-
-    if diag["syntax_error"]:
-        return f"🔎 **Syntax Diagnosis:** Python detected a syntax error at **{diag['syntax_error']}**. Check for a missing colon `:`, unmatched parentheses `()`, or inconsistent 4-space indentation."
-
-    if diag["uses_print_no_return"]:
-        return "💡 **Classic Bug Spotted:** You used `print(...)` inside your function, which displays text on screen but returns `None` to the test runner. Replace `print(...)` with `return ...`."
-
-    if mid == "gcd" and not diag["is_unstarted"]:
-        if diag["sequential_overwrite"]:
-            return "⚠️ **Variable Overwrite Warning:** Executing `a = b` first overwrites `a` before `b = a % b` runs, turning `b` into `b % b == 0`. Use simultaneous assignment: `a, b = b, a % b`."
-        if diag["returns_b"]:
-            return "🤔 When `while b != 0:` terminates, `b` is always `0`. Which variable holds the last non-zero remainder?"
-
-    if feedback and not feedback.get("ok"):
-        return f"🔍 **Test Console Diagnosis:** {feedback.get('message')}\n\nTrace your variables step by step on the failing input `(a, b)` right before the `return` statement."
-
-    return (
-        f"🤖 **Symbolic Math & AST Diagnostic Mode Active** (No API key configured yet).\n\n"
-        f"- **Current Mission (`{mission['function_name']}`):** Edit the starter code in the editor and click **▶ Run Code** for live AST and test diagnostics.\n"
-        "- **Connect Flagship Reasoning Models:** Enter an **OpenAI (`GPT-4o`)**, **DeepSeek (`DeepSeek-R1`)**, **Qwen (`Qwen-Max`)**, or **Claude 3.7** API key in the left sidebar under **`🤖 AI Engine Settings`**!"
-    )
-
-
-def generate_assistant_reply_with_trace(
-    history_slice: List[Dict[str, Any]],
-    user_msg: str,
-    mission: Dict[str, Any],
-    code: str,
-    feedback: Dict[str, Any] | None,
-    regenerate: bool = False,
-) -> Tuple[str, List[str], str]:
-    api_key, _, model_name = get_configured_ai_credentials()
-    has_live_llm = bool(api_key)
-    engine_badge = model_name if has_live_llm else "Symbolic Math & AST Engine"
-
-    if is_obviously_off_topic(user_msg, has_live_llm=has_live_llm):
-        steps = [
-            "**1. Domain Guardrail Triggered:** Detected non-technical / off-topic keywords outside Mathematics & Computer Science.",
-            "**2. Policy Action:** Declined request per strict STEM academic scope boundary.",
-        ]
-        refusal = (
-            "🚫 **Domain Scope Notice:** I am a specialized AI Agent exclusively for **Mathematics and Programming**. "
-            "I cannot answer questions about fortune-telling, personal profiles, lifestyle topics, or non-technical subjects.\n\n"
-            "Feel free to ask me any **mathematical proof, arithmetic/calculus problem, algorithm design, or Python/C++/Java debugging** question!"
-        )
-        return refusal, steps, engine_badge
-
-    steps = build_agent_reasoning_steps(user_msg, mission, code, feedback, has_live_llm, model_name)
-
-    if has_live_llm:
-        temp = 0.75 if regenerate else 0.4
-        _, llm_reply, extra_steps = call_real_llm_api(
-            history_slice, user_msg, mission, code, feedback, temperature=temp
-        )
-        return llm_reply, steps + extra_steps, engine_badge
-
-    reply = offline_rule_fallback(user_msg, mission, code, feedback, alt_variant=regenerate)
-    return reply, steps, engine_badge
-
-
-def stream_text_tokens(text: str) -> Generator[str, None, None]:
-    tokens = re.findall(r"\S+\s*", text)
-    for tok in tokens:
-        yield tok
-        time.sleep(0.015)
-
-
-# =========================================================
-# SESSION
-# =========================================================
-def init_session() -> None:
-    saved_threads = load_saved_threads_from_disk()
-    defaults = {
-        "page": PAGES[0],
-        "group_id": "",
-        "class_id": "",
-        "student_count": 1,
-        "consent_agreed": False,
-        "teacher_authenticated": False,
-        "confirm_purge": False,
-        "ai_provider_choice": "OpenAI (GPT-4o / o3-mini)",
-        "user_ai_api_key": "",
-        "user_ai_base_url": "https://api.openai.com/v1",
-        "user_ai_model": "gpt-4o",
-        "socratic_guard_mode": True,
-        "ai_studio_open": False,
-        "ai_studio_mission_id": MISSIONS[0]["id"],
-        "play_desktop_boot": False,
-        "desktop_boot_seen": False,
-        "think_math": "",
-        "think_python": "",
-        "pair_pseudocode": "",
-        "pair_roles": "",
-        "pair_tests": "",
-        "genai_reason": "",
-        "genai_prompt": "",
-        "genai_output": "",
-        "genai_use": "",
-        "audit_accuracy": False,
-        "audit_clarity": False,
-        "audit_edge_cases": False,
-        "audit_overreliance": False,
-        "audit_judgement": "",
-        "reflect_helpful": "",
-        "reflect_human": "",
-        "reflect_next": "",
-        "think_done": False,
-        "pair_done": False,
-        "genai_done": False,
-        "audit_done": False,
-        "reflect_done": False,
-        "selected_mission": MISSIONS[0]["id"],
-        "completed_missions": [],
-        "unlocked_knowledge": [],
-        "mission_feedback": {},
-        "hint_levels": {m["id"]: 0 for m in MISSIONS},
-        "run_counts": {m["id"]: 0 for m in MISSIONS},
-        "code_buffers": {m["id"]: m["starter_code"] for m in MISSIONS},
-        "ai_threads": saved_threads,
-        "active_thread_by_mission": {},
-        "editing_msg_index": None,
-        "pending_stream_msg": None,
-        "last_submission_message": "",
-        "teacher_live_code": "",
-        "teacher_checker_mission": MISSIONS[0]["id"],
-        "teacher_live_feedback": None,
-        "last_checked_mission": None,
-    }
-    for k, v in defaults.items():
-        if k not in st.session_state:
-            st.session_state[k] = v
-
-
-def reset_all_draft_and_lab() -> None:
-    st.session_state.group_id = ""
-    st.session_state.class_id = ""
-    st.session_state.consent_agreed = False
-    st.session_state.ai_studio_open = False
-    st.session_state.play_desktop_boot = False
-    st.session_state.desktop_boot_seen = False
-    st.session_state.think_math = ""
-    st.session_state.think_python = ""
-    st.session_state.pair_pseudocode = ""
-    st.session_state.pair_roles = ""
-    st.session_state.pair_tests = ""
-    st.session_state.genai_reason = ""
-    st.session_state.genai_prompt = ""
-    st.session_state.genai_output = ""
-    st.session_state.genai_use = ""
-    st.session_state.audit_accuracy = False
-    st.session_state.audit_clarity = False
-    st.session_state.audit_edge_cases = False
-    st.session_state.audit_overreliance = False
-    st.session_state.audit_judgement = ""
-    st.session_state.reflect_helpful = ""
-    st.session_state.reflect_human = ""
-    st.session_state.reflect_next = ""
-    st.session_state.think_done = False
-    st.session_state.pair_done = False
-    st.session_state.genai_done = False
-    st.session_state.audit_done = False
-    st.session_state.reflect_done = False
-    st.session_state.selected_mission = MISSIONS[0]["id"]
-    st.session_state.completed_missions = []
-    st.session_state.unlocked_knowledge = []
-    st.session_state.mission_feedback = {}
-    st.session_state.hint_levels = {m["id"]: 0 for m in MISSIONS}
-    st.session_state.run_counts = {m["id"]: 0 for m in MISSIONS}
-    st.session_state.code_buffers = {m["id"]: m["starter_code"] for m in MISSIONS}
-    st.session_state.ai_threads = {}
-    st.session_state.active_thread_by_mission = {}
-    st.session_state.editing_msg_index = None
-    st.session_state.pending_stream_msg = None
-    save_threads_to_disk({})
-    st.session_state.last_submission_message = ""
-    st.session_state.last_checked_mission = None
-
-
-def current_stage_flags() -> Dict[str, bool]:
-    return {
-        "think_done": st.session_state.think_done,
-        "pair_done": st.session_state.pair_done,
-        "genai_done": st.session_state.genai_done,
-        "audit_done": st.session_state.audit_done,
-        "reflect_done": st.session_state.reflect_done,
-    }
-
-
-def completeness_score() -> str:
-    flags = current_stage_flags()
-    return f"{sum(flags.values())}/5"
-
-
-def current_draft_summary() -> Dict[str, Any]:
-    flags = current_stage_flags()
-    return {
-        "group_id": st.session_state.group_id or "Not set",
-        "class_id": st.session_state.class_id or "Not set",
-        "student_count": st.session_state.student_count,
-        "completed_stages": sum(flags.values()),
-        "completeness_score": completeness_score(),
-        "missions_completed": len(st.session_state.completed_missions),
-        "knowledge_unlocked": len(st.session_state.unlocked_knowledge),
-    }
-
-
-def total_ai_dialogue_turns() -> int:
-    total = 0
-    for thread in st.session_state.ai_threads.values():
-        total += sum(1 for m in thread.get("messages", []) if m.get("role") == "user")
-    return total
-
-
-def build_evidence_archive() -> Dict[str, Any]:
-    return {
-        "compliance": {
-            "voluntary_consent_confirmed": st.session_state.consent_agreed,
-            "data_purpose": "Anonymous Product Usability & Instructional Design Feedback Only",
-        },
-        "draft": {
-            "group_id": st.session_state.group_id,
-            "class_id": st.session_state.class_id,
-            "student_count": st.session_state.student_count,
-            "think": {
-                "math_reasoning": st.session_state.think_math,
-                "python_bridge": st.session_state.think_python,
-                "done": st.session_state.think_done,
-            },
-            "pair": {
-                "pseudocode": st.session_state.pair_pseudocode,
-                "group_roles": st.session_state.pair_roles,
-                "test_cases": st.session_state.pair_tests,
-                "done": st.session_state.pair_done,
-            },
-            "genai_support": {
-                "reason_for_ai": st.session_state.genai_reason,
-                "prompt": st.session_state.genai_prompt,
-                "ai_suggestion_summary": st.session_state.genai_output,
-                "use_decision": st.session_state.genai_use,
-                "done": st.session_state.genai_done,
-            },
-            "audit": {
-                "accuracy_checked": st.session_state.audit_accuracy,
-                "clarity_checked": st.session_state.audit_clarity,
-                "edge_cases_checked": st.session_state.audit_edge_cases,
-                "overreliance_checked": st.session_state.audit_overreliance,
-                "final_judgement": st.session_state.audit_judgement,
-                "done": st.session_state.audit_done,
-            },
-            "reflect": {
-                "what_ai_helped_with": st.session_state.reflect_helpful,
-                "what_required_human_judgement": st.session_state.reflect_human,
-                "what_to_improve_next_time": st.session_state.reflect_next,
-                "done": st.session_state.reflect_done,
-            },
-        },
-        "code_lab": {
-            "completed_missions": st.session_state.completed_missions,
-            "unlocked_knowledge": st.session_state.unlocked_knowledge,
-            "hints_used": dict(st.session_state.hint_levels),
-            "ai_dialogue_turns": total_ai_dialogue_turns(),
-            "saved_chat_threads": len(st.session_state.ai_threads),
-            "run_counts": dict(st.session_state.run_counts),
-            "latest_feedback": st.session_state.mission_feedback,
-        },
-    }
-
-
-def build_submission_record() -> Dict[str, Any]:
-    flags = current_stage_flags()
-    return {
-        "timestamp": now_utc_str(),
-        "consent_confirmed": st.session_state.consent_agreed,
-        "group_id": st.session_state.group_id or "Anonymous",
-        "class_id": st.session_state.class_id or "General",
-        "student_count": st.session_state.student_count,
-        "think_done": flags["think_done"],
-        "pair_done": flags["pair_done"],
-        "genai_done": flags["genai_done"],
-        "audit_done": flags["audit_done"],
-        "reflect_done": flags["reflect_done"],
-        "completeness_score": completeness_score(),
-        "final_judgement": st.session_state.audit_judgement or "Not set",
-        "missions_completed": list(st.session_state.completed_missions),
-        "unlocked_knowledge": list(st.session_state.unlocked_knowledge),
-        "total_hints_used": sum(st.session_state.hint_levels.values()),
-        "ai_dialogue_turns": total_ai_dialogue_turns(),
-        "total_code_runs": sum(st.session_state.run_counts.values()),
-        "evidence_archive": build_evidence_archive(),
-    }
-
-
-def summary_dataframe(records: List[Dict[str, Any]]) -> pd.DataFrame:
-    if not records:
-        return pd.DataFrame(
-            columns=[
-                "Time",
-                "Consent",
-                "Group ID",
-                "Class",
-                "Students",
-                "Think",
-                "Pair",
-                "GenAI",
-                "Audit",
-                "Reflect",
-                "Progress",
-                "Missions",
-                "Hints",
-                "AI Chats",
-                "Runs",
-                "Unlocked",
-            ]
-        )
-
-    rows = []
-    for r in records:
-        rows.append(
-            {
-                "Time": r.get("timestamp", ""),
-                "Consent": "✅" if r.get("consent_confirmed") else "⚠️",
-                "Group ID": r.get("group_id", ""),
-                "Class": r.get("class_id", ""),
-                "Students": r.get("student_count", ""),
-                "Think": "✅" if r.get("think_done") else "",
-                "Pair": "✅" if r.get("pair_done") else "",
-                "GenAI": "✅" if r.get("genai_done") else "",
-                "Audit": "✅" if r.get("audit_done") else "",
-                "Reflect": "✅" if r.get("reflect_done") else "",
-                "Progress": r.get("completeness_score", ""),
-                "Missions": len(r.get("missions_completed", [])),
-                "Hints": r.get("total_hints_used", 0),
-                "AI Chats": r.get("ai_dialogue_turns", 0),
-                "Runs": r.get("total_code_runs", 0),
-                "Unlocked": len(r.get("unlocked_knowledge", [])),
-            }
-        )
-    return pd.DataFrame(rows)
-
-
-# =========================================================
-# HARDENED CODE SANDBOX CHECKER
-# =========================================================
 def validate_ast(tree: ast.AST) -> List[str]:
     errors = []
     for node in ast.walk(tree):
@@ -2032,7 +1437,491 @@ def unlock_for_mission(mission: Dict[str, Any]) -> None:
 
 
 # =========================================================
-# PERSISTENT POP-UP AI STUDIO DIALOG (NO FLASH-CLOSE ON RERUN)
+# DOMAIN-LOCKED AI AGENT ENGINE WITH CHAIN-OF-THOUGHT TRACE
+# =========================================================
+OFF_TOPIC_PATTERNS = re.compile(
+    r"(calligraphy|cat avatar|sales manual|marketing copy|poem|essay|recipe|cook|horoscope|zodiac|tarot|fortune|feng shui|bazi|"
+    r"travel guide|gossip|celebrity|dating|weight loss|movie|song lyrics|weather|who is|"
+    r"生辰八字|八字|算命|算卦|占卜|风水|塔罗|运势|星座|毛笔字|画一只|猫猫头像|销售手册|汽车销售|写一首诗|写作文|周报|日报|"
+    r"旅游攻略|菜谱|做饭|八卦|明星|小说|情感|恋爱|减肥|天气|是谁)",
+    re.IGNORECASE,
+)
+
+MATH_CODE_ANCHORS = re.compile(
+    r"(math|code|coding|program|python|c\+\+|java|javascript|typescript|rust|go|sql|html|css|algorithm|function|loop|while|for|if|else|elif|"
+    r"print|return|def|pass|class|import|lambda|yield|break|continue|input|len|range|type|int|str|float|bool|variable|string|integer|boolean|"
+    r"parameter|argument|scope|operator|array|list|tuple|dict|set|tree|graph|heap|stack|queue|hash|sort|search|dp|dynamic programming|greedy|recursion|induction|"
+    r"gcd|lcm|fraction|modulo|remainder|quotient|divisor|prime|factor|matrix|vector|calculus|integral|derivative|limit|probability|statistics|proof|theorem|"
+    r"equation|inequality|polynomial|logarithm|complexity|big o|syntax|debug|error|bug|exception|compile|runtime|editor|mission|elaborate|explain|gradient|descent|lr|"
+    r"[a-zA-Z_]\w*\s*\(\s*\)|"
+    r"数学|编程|代码|程序|函数|循环|算法|复杂度|欧几里得|公约数|公倍数|分数|化简|余数|整除|素数|质数|方程|微积分|导数|积分|概率|矩阵|向量|证明|定理|归纳|递归|报错|调试|编辑器|梯度|\d+\s*[\+\-\*/%\^=]\s*\d+)",
+    re.IGNORECASE,
+)
+
+
+def is_obviously_off_topic(user_msg: str, has_live_llm: bool = False) -> bool:
+    cleaned = user_msg.strip()
+    if not cleaned:
+        return False
+    if OFF_TOPIC_PATTERNS.search(cleaned):
+        return True
+    if not has_live_llm and not MATH_CODE_ANCHORS.search(cleaned):
+        return True
+    return False
+
+
+def try_eval_simple_arithmetic(user_msg: str) -> str | None:
+    cleaned = user_msg.strip()
+    cleaned = re.sub(r"[=\?？\s]+$", "", cleaned)
+    if not re.fullmatch(r"[0-9\+\-\*/%\(\)\.\s\^]+", cleaned):
+        return None
+    expr = cleaned.replace("^", "**")
+    if not any(op in expr for op in ["+", "-", "*", "/", "%"]):
+        return None
+
+    allowed_ops = {
+        ast.Add: operator.add,
+        ast.Sub: operator.sub,
+        ast.Mult: operator.mul,
+        ast.Div: operator.truediv,
+        ast.FloorDiv: operator.floordiv,
+        ast.Mod: operator.mod,
+        ast.Pow: operator.pow,
+        ast.USub: operator.neg,
+        ast.UAdd: operator.pos,
+    }
+
+    def _eval(node: ast.AST) -> float | int:
+        if isinstance(node, ast.Expression):
+            return _eval(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return node.value
+        if isinstance(node, ast.BinOp) and type(node.op) in allowed_ops:
+            left_val = _eval(node.left)
+            right_val = _eval(node.right)
+            if isinstance(node.op, ast.Pow) and abs(right_val) > 1000:
+                raise ValueError("Exponent too large")
+            return allowed_ops[type(node.op)](left_val, right_val)
+        if isinstance(node, ast.UnaryOp) and type(node.op) in allowed_ops:
+            return allowed_ops[type(node.op)](_eval(node.operand))
+        raise ValueError("Unsupported expression")
+
+    try:
+        tree = ast.parse(expr, mode="eval")
+        result = _eval(tree)
+        if isinstance(result, float) and result.is_integer():
+            result = int(result)
+        return f"🧮 **Exact Symbolic Evaluation:** `{cleaned} = {result}`"
+    except Exception:
+        return None
+
+
+def inspect_student_code(code: str, mission: Dict[str, Any]) -> Dict[str, Any]:
+    info: Dict[str, Any] = {
+        "is_unstarted": code.strip() == mission["starter_code"].strip(),
+        "syntax_error": None,
+        "uses_print_no_return": False,
+        "sequential_overwrite": False,
+        "returns_b": False,
+        "has_modulo": False,
+        "uses_true_div": False,
+        "returns_list": False,
+        "checks_b_zero": False,
+        "has_plus_grad": "x + lr * grad" in code,
+        "line_count": len(code.strip().splitlines()),
+    }
+    try:
+        tree = ast.parse(code)
+    except SyntaxError as e:
+        info["syntax_error"] = f"line {e.lineno}: {e.msg}"
+        return info
+
+    target_fn = None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == mission["function_name"]:
+            target_fn = node
+
+    if target_fn is None:
+        return info
+    if len(target_fn.body) == 1 and isinstance(target_fn.body[0], ast.Pass):
+        info["is_unstarted"] = True
+        return info
+
+    has_return = False
+    has_print = False
+    for node in ast.walk(target_fn):
+        if isinstance(node, ast.Return) and node.value is not None:
+            has_return = True
+            if isinstance(node.value, ast.Name) and node.value.id == "b":
+                info["returns_b"] = True
+            if isinstance(node.value, ast.List):
+                info["returns_list"] = True
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print":
+            has_print = True
+        if isinstance(node, ast.While):
+            for i in range(len(node.body) - 1):
+                s1, s2 = node.body[i], node.body[i + 1]
+                if (
+                    isinstance(s1, ast.Assign)
+                    and isinstance(s2, ast.Assign)
+                    and len(s1.targets) == 1
+                    and isinstance(s1.targets[0], ast.Name)
+                    and s1.targets[0].id == "a"
+                    and isinstance(s1.value, ast.Name)
+                    and s1.value.id == "b"
+                    and len(s2.targets) == 1
+                    and isinstance(s2.targets[0], ast.Name)
+                    and s2.targets[0].id == "b"
+                ):
+                    info["sequential_overwrite"] = True
+        if isinstance(node, ast.BinOp):
+            if isinstance(node.op, ast.Mod):
+                info["has_modulo"] = True
+            if isinstance(node.op, ast.Div):
+                info["uses_true_div"] = True
+        if isinstance(node, ast.Compare):
+            for comp in node.comparators:
+                if isinstance(comp, ast.Constant) and comp.value == 0:
+                    info["checks_b_zero"] = True
+
+    if has_print and not has_return:
+        info["uses_print_no_return"] = True
+    return info
+
+
+def build_agent_reasoning_steps(
+    user_msg: str,
+    mission: Dict[str, Any],
+    code: str,
+    feedback: Dict[str, Any] | None,
+    has_live_llm: bool,
+    model_name: str,
+) -> List[str]:
+    diag = inspect_student_code(code, mission)
+    socratic = st.session_state.get("socratic_guard_mode", True)
+
+    step1 = (
+        f"**1. Domain & Intent Verification:** Confirmed STEM Mathematics / CS query "
+        f"(`{len(user_msg.strip())} chars`). Routing to `{model_name if has_live_llm else 'Symbolic Math + AST Engine'}`."
+    )
+
+    if diag["syntax_error"]:
+        code_obs = f"Detected Python SyntaxError at `{diag['syntax_error']}` across {diag['line_count']} lines."
+    elif diag["is_unstarted"]:
+        code_obs = f"Function `{mission['function_name']}()` currently contains starter stub."
+    else:
+        flags = []
+        if diag["uses_print_no_return"]:
+            flags.append("uses `print()` without `return`")
+        if diag["sequential_overwrite"]:
+            flags.append("sequential `a = b; b = a % b` overwrite")
+        if diag["uses_true_div"]:
+            flags.append("uses float division `/` instead of `//`")
+        if diag["returns_list"]:
+            flags.append("returns `list` instead of `tuple`")
+        if diag["has_plus_grad"]:
+            flags.append("uses `+ lr * grad` (gradient ascent bug)")
+        if diag["has_modulo"]:
+            flags.append("uses modulo `%`")
+        if diag["checks_b_zero"]:
+            flags.append("checks `b == 0` guard")
+        obs_detail = ", ".join(flags) if flags else "valid AST structure parsed"
+        code_obs = f"Inspected `{mission['function_name']}()` ({diag['line_count']} lines): {obs_detail}."
+
+    step2 = f"**2. Live Workspace & AST Context Scan:** {code_obs}"
+
+    if feedback:
+        test_obs = f"Latest sandbox score: `{feedback.get('passed')}/{feedback.get('total')}` tests passed."
+    else:
+        test_obs = "Sandbox tests not executed yet for current edit."
+
+    pedagogy_obs = (
+        "Socratic Guardrail ON (guiding step-by-step without dumping full mission answers)."
+        if socratic
+        else "Deep Explanation Mode ON (full mathematical & algorithmic breakdown)."
+    )
+    step3 = f"**3. Pedagogical Synthesis:** {test_obs} Applying {pedagogy_obs}"
+
+    return [step1, step2, step3]
+
+
+def build_domain_locked_system_prompt(
+    mission: Dict[str, Any],
+    code: str,
+    feedback: Dict[str, Any] | None,
+    socratic_guard: bool,
+) -> str:
+    think_notes = (st.session_state.think_math or st.session_state.think_python).strip() or "(Not written yet)"
+    pair_notes = st.session_state.pair_pseudocode.strip() or "(Not written yet)"
+    fb_summary = (
+        f"Passed {feedback.get('passed')}/{feedback.get('total')} tests. Message: {feedback.get('message')}"
+        if feedback
+        else "Not run yet."
+    )
+
+    pedagogy_rule = (
+        "4. **Socratic Pedagogy Rule (Active):** When the student asks about the current coding mission, DO NOT dump the complete copy-paste solution code at once. Instead, diagnose their specific bug or line, explain the underlying mathematical or algorithmic principle, and give the next concrete micro-step or guiding question."
+        if socratic_guard
+        else "4. **Deep Explanation Mode (Active):** Provide thorough, step-by-step mathematical proofs, algorithmic complexity analysis, and clear code explanations."
+    )
+
+    return (
+        "You are **Logic Bridge AI Studio**, a specialized AI Tutor strictly dedicated to **Mathematics** and **Computer Programming / Computer Science**.\n\n"
+        "### STRICT DOMAIN BOUNDARY\n"
+        "1. **Allowed Scope ONLY:** Mathematics and Computer Science / Programming.\n"
+        "2. **Strict Refusal of Off-Topic Requests:** Politely decline non-STEM requests.\n"
+        "3. **Clean Formatting:** Use clear Markdown and LaTeX (`$inline$` or `$$display$$`).\n"
+        f"{pedagogy_rule}\n\n"
+        "### LIVE WORKSPACE CONTEXT\n"
+        f"- **Current Mission:** {mission['title']} — {mission['goal']}\n"
+        f"- **Student's Saved Math Plan:** {think_notes}\n"
+        f"- **Student's Saved Pseudocode:** {pair_notes}\n"
+        "- **Student's Current Editor Code:**\n"
+        "--- BEGIN PYTHON CODE ---\n"
+        f"{code}\n"
+        "--- END PYTHON CODE ---\n"
+        f"- **Latest Test Console Status:** {fb_summary}\n"
+    )
+
+
+def call_real_llm_api(
+    history_slice: List[Dict[str, Any]],
+    user_msg: str,
+    mission: Dict[str, Any],
+    code: str,
+    feedback: Dict[str, Any] | None,
+    temperature: float = 0.4,
+) -> Tuple[bool, str, List[str]]:
+    api_key, base_url, model = get_configured_ai_credentials()
+    if not api_key:
+        return False, "", []
+
+    socratic_guard = st.session_state.get("socratic_guard_mode", True)
+    system_prompt = build_domain_locked_system_prompt(mission, code, feedback, socratic_guard)
+
+    messages = [{"role": "system", "content": system_prompt}]
+    for item in history_slice[-10:]:
+        if item.get("role") in ("user", "assistant"):
+            messages.append({"role": item["role"], "content": item["content"]})
+    messages.append({"role": "user", "content": user_msg})
+
+    endpoint = f"{base_url}/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    payload: Dict[str, Any] = {
+        "model": model,
+        "messages": messages,
+        "max_tokens": 1200,
+    }
+    if not any(k in model.lower() for k in ["reasoner", "o1", "o3", "qwq"]):
+        payload["temperature"] = temperature
+
+    try:
+        resp = requests.post(endpoint, headers=headers, json=payload, timeout=45)
+        if resp.status_code != 200:
+            err_detail = resp.text[:220]
+            return True, (
+                f"⚠️ **AI API Error ({resp.status_code}):** Verify your session API Key, Base URL, or Model.\n\n"
+                f"`{err_detail}`"
+            ), []
+        data = resp.json()
+        choice_msg = data["choices"][0]["message"]
+        content = choice_msg.get("content", "").strip()
+        raw_reasoning = choice_msg.get("reasoning_content", "")
+        extra_steps = []
+        if raw_reasoning:
+            summary_thought = raw_reasoning.strip().replace("\n", " ")[:260]
+            extra_steps.append(f"**4. Model Internal Chain-of-Thought:** {summary_thought}...")
+        return True, content, extra_steps
+    except requests.Timeout:
+        return True, "⏳ **Request Timed Out:** Please retry.", []
+    except Exception as e:
+        return True, f"⚠️ **Network Connection Error:** `{e}`", []
+
+
+def offline_rule_fallback(
+    user_msg: str,
+    mission: Dict[str, Any],
+    code: str,
+    feedback: Dict[str, Any] | None,
+    alt_variant: bool = False,
+) -> str:
+    simple_math = try_eval_simple_arithmetic(user_msg)
+    if simple_math:
+        return simple_math
+
+    q = user_msg.strip().lower()
+    diag = inspect_student_code(code, mission)
+    mid = mission["id"]
+
+    if re.search(r"(write|give|show|solve|do).*(whole|entire|full|complete|all|code|solution|answer|it for me)", q):
+        return (
+            "🛡️ **Socratic Guardrail:** I cannot write the complete solution for you, because building the logic yourself is the core objective of this lab.\n\n"
+            f"- **Next Micro-Step:** Focus on `{mission['function_name']}`, check your mathematical invariant in Pane 1, and click **▶ Run Code**."
+        )
+
+    if "print" in q:
+        return (
+            "📘 **`print()` vs. `return` in Python:**\n"
+            "- **`print(value)`** displays text on the console and always evaluates to `None`.\n"
+            "- **`return value`** sends the computed value back to the automated test runner. Always `return` your result!"
+        )
+
+    if "gradient" in q or "descent" in q or "lr" in q:
+        return (
+            "📐 **Why Subtract the Gradient (`x - lr * grad`)?**\n"
+            "- The derivative $f'(x)$ points in the direction of **steepest increase**.\n"
+            "- To reach the local minimum of $f(x) = x^2 - 4x + 5$ (at $x = 2$), we step in the **opposite** direction (`- lr * grad`)."
+        )
+
+    if any(k in q for k in ["modulo", "%", "remainder"]):
+        return (
+            "📘 **Modulo Operator (`%`) in Euclidean GCD:**\n"
+            "- **`a % b`** gives the remainder of `a / b` (e.g., `12 % 8 == 4`).\n"
+            "- Replacing `(a, b)` with `(b, a % b)` reduces the numbers rapidly while preserving $\\gcd(a, b)$."
+        )
+
+    if "//" in q or "integer division" in q or "floor division" in q:
+        return (
+            "📘 **Integer Division (`//`) vs. Float Division (`/`):**\n"
+            "- **`8 // 4`** returns `2` (`int`), whereas **`8 / 4`** returns `2.0` (`float`).\n"
+            "- Use `//` so simplified fractions return exact integers `(a // g, b // g)`."
+        )
+
+    if any(k in q for k in ["complexity", "big o", "log", "euclid", "algorithm", "proof"]):
+        return (
+            "📐 **Euclidean Algorithm Complexity $O(\\log(\\min(a, b)))$:**\n"
+            "- Every two modulo iterations cut the larger argument by at least half (consecutive Fibonacci numbers are the worst case), so 10-digit integers finish in fewer than 50 steps."
+        )
+
+    if diag["syntax_error"]:
+        return f"🔎 **Syntax Diagnosis:** Python detected a syntax error at **{diag['syntax_error']}**. Check colons `:`, parentheses `()`, and 4-space indentation."
+
+    if diag["uses_print_no_return"]:
+        return "💡 **Bug Spotted:** You used `print(...)` instead of `return ...`, so your function returned `None`."
+
+    if mid == "gcd" and not diag["is_unstarted"]:
+        if diag["sequential_overwrite"]:
+            return "⚠️ **Variable Overwrite Warning:** Executing `a = b` first overwrites `a` before `b = a % b` runs. Use simultaneous assignment: `a, b = b, a % b`."
+        if diag["returns_b"]:
+            return "🤔 When `while b != 0:` terminates, `b` is always `0`. Return `a` instead!"
+
+    if mid == "gradient_step" and diag["has_plus_grad"]:
+        return "⚠️ **Sign Bug Spotted:** `x + lr * grad` performs **Gradient Ascent** (moving away from $x=2$). Change `+` to `-` so `x` descends downhill!"
+
+    if feedback and not feedback.get("ok"):
+        return f"🔍 **Test Console Diagnosis:** {feedback.get('message')}\n\nTrace your variables on the failing input right before `return`."
+
+    return (
+        f"🤖 **Symbolic Math & AST Diagnostic Mode Active (`{mission['function_name']}`):**\n"
+        "- Edit your code in the center VS Code editor and click **▶ Run Code** for live AST and hidden edge-case checks.\n"
+        "- Optionally enter a session-only LLM API Key in the top expander (`⚙️ Optional Live LLM Key`) for open-ended math proofs."
+    )
+
+
+def generate_assistant_reply_with_trace(
+    history_slice: List[Dict[str, Any]],
+    user_msg: str,
+    mission: Dict[str, Any],
+    code: str,
+    feedback: Dict[str, Any] | None,
+    regenerate: bool = False,
+) -> Tuple[str, List[str], str]:
+    api_key, _, model_name = get_configured_ai_credentials()
+    has_live_llm = bool(api_key)
+    engine_badge = model_name if has_live_llm else "Symbolic Math & AST Engine"
+
+    if is_obviously_off_topic(user_msg, has_live_llm=has_live_llm):
+        steps = [
+            "**1. Domain Guardrail Triggered:** Detected non-STEM keywords outside Mathematics & Computer Science.",
+            "**2. Policy Action:** Declined request per academic scope boundary.",
+        ]
+        refusal = (
+            "🚫 **Domain Scope Notice:** Logic Bridge AI Studio is dedicated exclusively to **Mathematics and Computer Programming**. "
+            "Ask me any math proof, complexity analysis, or Python debugging question!"
+        )
+        return refusal, steps, engine_badge
+
+    steps = build_agent_reasoning_steps(user_msg, mission, code, feedback, has_live_llm, model_name)
+
+    if has_live_llm:
+        temp = 0.75 if regenerate else 0.4
+        _, llm_reply, extra_steps = call_real_llm_api(
+            history_slice, user_msg, mission, code, feedback, temperature=temp
+        )
+        return llm_reply, steps + extra_steps, engine_badge
+
+    reply = offline_rule_fallback(user_msg, mission, code, feedback, alt_variant=regenerate)
+    return reply, steps, engine_badge
+
+
+def stream_text_tokens(text: str) -> Generator[str, None, None]:
+    tokens = re.findall(r"\S+\s*", text)
+    for tok in tokens:
+        yield tok
+        time.sleep(0.012)
+
+
+# =========================================================
+# SESSION INITIALIZATION (100% VOLATILE RAM — ZERO DISK STORAGE)
+# =========================================================
+def init_session() -> None:
+    defaults = {
+        "page": PAGES[0],
+        "opening_splash_shown": False,
+        "play_win11_boot": False,
+        "win11_boot_seen": False,
+        "ai_provider_choice": "OpenAI (GPT-4o / o3-mini)",
+        "user_ai_api_key": "",
+        "user_ai_base_url": "https://api.openai.com/v1",
+        "user_ai_model": "gpt-4o",
+        "socratic_guard_mode": True,
+        "ai_studio_open": False,
+        "ai_studio_mission_id": MISSIONS[0]["id"],
+        "think_math": "",
+        "think_python": "",
+        "pair_pseudocode": "",
+        "concept_passed_missions": [],
+        "selected_mission": MISSIONS[0]["id"],
+        "completed_missions": [],
+        "unlocked_knowledge": [],
+        "mission_feedback": {},
+        "hint_levels": {m["id"]: 0 for m in MISSIONS},
+        "run_counts": {m["id"]: 0 for m in MISSIONS},
+        "code_buffers": {m["id"]: m["starter_code"] for m in MISSIONS},
+        "ai_threads": {},
+        "active_thread_by_mission": {},
+        "editing_msg_index": None,
+        "pending_stream_msg": None,
+    }
+    for k, v in defaults.items():
+        if k not in st.session_state:
+            st.session_state[k] = v
+
+
+def reset_volatile_session() -> None:
+    st.session_state.ai_studio_open = False
+    st.session_state.think_math = ""
+    st.session_state.think_python = ""
+    st.session_state.pair_pseudocode = ""
+    st.session_state.concept_passed_missions = []
+    st.session_state.selected_mission = MISSIONS[0]["id"]
+    st.session_state.completed_missions = []
+    st.session_state.unlocked_knowledge = []
+    st.session_state.mission_feedback = {}
+    st.session_state.hint_levels = {m["id"]: 0 for m in MISSIONS}
+    st.session_state.run_counts = {m["id"]: 0 for m in MISSIONS}
+    st.session_state.code_buffers = {m["id"]: m["starter_code"] for m in MISSIONS}
+    st.session_state.ai_threads = {}
+    st.session_state.active_thread_by_mission = {}
+    st.session_state.editing_msg_index = None
+    st.session_state.pending_stream_msg = None
+
+
+# =========================================================
+# PERSISTENT POP-UP AI STUDIO DIALOG (IN-MEMORY ONLY)
 # =========================================================
 def close_ai_studio_callback() -> None:
     st.session_state.ai_studio_open = False
@@ -2049,12 +1938,12 @@ def execute_agent_turn_with_visual_thinking(
     regenerate: bool = False,
     replace_from_index: int | None = None,
 ) -> None:
-    with st.status("🧠 AI Agent is analyzing your question & code...", expanded=True) as status:
+    with st.status("🧠 AI Agent is analyzing your question & AST code...", expanded=True) as status:
         st.write("🔍 Step 1: Verifying Mathematics & Computer Science domain scope...")
-        time.sleep(0.22)
+        time.sleep(0.18)
         st.write(f"🧩 Step 2: Inspecting `{mission['function_name']}()` AST structure & sandbox state...")
-        time.sleep(0.22)
-        st.write("📐 Step 3: Synthesizing step-by-step pedagogical reasoning...")
+        time.sleep(0.18)
+        st.write("📐 Step 3: Synthesizing Socratic Chain-of-Thought reasoning...")
         reply, thinking_steps, engine_badge = generate_assistant_reply_with_trace(
             history_slice, user_msg, mission, code, feedback, regenerate=regenerate
         )
@@ -2081,13 +1970,12 @@ def execute_agent_turn_with_visual_thinking(
         active_thread["messages"].append(assistant_msg)
 
     active_thread["updated_at"] = now_utc_str()
-    save_threads_to_disk(st.session_state.ai_threads)
     st.session_state.pending_stream_msg = (active_thread["id"], len(active_thread["messages"]) - 1)
     st.session_state.ai_studio_open = True
 
 
 @st.dialog(
-    "✨ Logic Bridge AI Studio — Dedicated Math & Code Reasoning Window",
+    "✨ Logic Bridge AI Studio — Socratic Math & Code Reasoning Window",
     width="large",
     on_dismiss=close_ai_studio_callback,
 )
@@ -2104,9 +1992,9 @@ def open_ai_studio_dialog(mission_id: str) -> None:
 
     api_key_active, _, model_active = get_configured_ai_credentials()
     engine_status = (
-        f"🟢 Connected to Flagship Engine: <b>{model_active}</b>"
+        f"🟢 Live Engine: <b>{model_active}</b> (RAM Only)"
         if api_key_active
-        else "🟡 Symbolic Math & AST Diagnostic Mode (Connect GPT-4o / DeepSeek-R1 / Qwen-Max / Claude 3.7 in Sidebar)"
+        else "🟡 Local Symbolic Math & AST Engine (Zero Data Stored)"
     )
 
     st.markdown(
@@ -2114,25 +2002,25 @@ def open_ai_studio_dialog(mission_id: str) -> None:
         <div class='studio-banner'>
             <div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;'>
                 <div>
-                    <span class='model-badge'>🧠 Chain-of-Thought Enabled</span>
-                    <span class='model-badge'>🔒 STEM Domain-Locked</span>
-                    <span class='model-badge'>💾 Auto-Saved Threads</span>
+                    <span class='model-badge'>🧠 Chain-of-Thought</span>
+                    <span class='model-badge'>🛡️ Anti-Cheat Guardrail</span>
+                    <span class='model-badge'>🔒 Volatile RAM Only</span>
                 </div>
-                <div style='font-size:0.82rem; color:#DBE4FF;'>{engine_status}</div>
+                <div style='font-size:0.8rem; color:#DBE4FF;'>{engine_status}</div>
             </div>
-            <div style='margin-top:6px; font-size:0.88rem; color:#E2E8F0;'>
-                <b>Active Context:</b> {mission['title']} · Live Editor Synced ({len(code.splitlines())} lines)
+            <div style='margin-top:6px; font-size:0.86rem; color:#E2E8F0;'>
+                <b>Active Mission:</b> {mission['title']} · Live Editor Synced ({len(code.splitlines())} lines)
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    tcol1, tcol2, tcol3, tcol4, tcol5 = st.columns([2.4, 1.0, 1.0, 0.85, 0.85])
+    tcol1, tcol2, tcol3, tcol4 = st.columns([2.8, 1.0, 0.85, 0.95])
     with tcol1:
         thread_ids = [t["id"] for t in mission_threads]
         selected_tid = st.selectbox(
-            "Saved Conversations",
+            "Session Threads",
             options=thread_ids,
             index=thread_ids.index(active_thread["id"]),
             format_func=lambda tid: f"💬 {st.session_state.ai_threads[tid]['title']} ({len(st.session_state.ai_threads[tid]['messages'])} msgs)",
@@ -2153,46 +2041,32 @@ def open_ai_studio_dialog(mission_id: str) -> None:
             st.rerun()
 
     with tcol3:
-        md_export = export_thread_markdown(active_thread, mission)
-        st.download_button(
-            "⬇️ .md",
-            data=md_export.encode("utf-8"),
-            file_name=f"{active_thread['id']}.md",
-            mime="text/markdown",
-            use_container_width=True,
-            key=f"dlg_dl_{active_thread['id']}",
-        )
-
-    with tcol4:
-        if st.button("🗑️", help="Delete current chat", use_container_width=True, key=f"dlg_del_{active_thread['id']}"):
+        if st.button("🗑️", help="Clear current thread", use_container_width=True, key=f"dlg_del_{active_thread['id']}"):
             del st.session_state.ai_threads[active_thread["id"]]
             st.session_state.active_thread_by_mission.pop(mission["id"], None)
-            save_threads_to_disk(st.session_state.ai_threads)
             st.session_state.ai_studio_open = True
             st.rerun()
 
-    with tcol5:
-        if st.button("✖ Close", help="Return to Code Lab", use_container_width=True, key=f"dlg_close_{active_thread['id']}"):
+    with tcol4:
+        if st.button("✖ Close", use_container_width=True, key=f"dlg_close_{active_thread['id']}"):
             st.session_state.ai_studio_open = False
             st.session_state.editing_msg_index = None
             st.rerun()
 
     history = active_thread["messages"]
-    chat_box = st.container(height=420)
+    chat_box = st.container(height=390)
 
     with chat_box:
         if not history:
             st.info(
-                "👋 **Welcome to Logic Bridge AI Studio!**\n\n"
-                "Ask any question about **Mathematics** (proofs, number theory, Big-O complexity, calculus) or **Programming** "
-                "(Python debugging, recursion, data structures). Every response displays its **Thinking Process** and streams live."
+                "👋 **Welcome to Logic Bridge AI Studio (Zero-Data Try-Run)!**\n\n"
+                "Ask any question about **Mathematics** or **Python Debugging**. Every reply reveals its **Chain-of-Thought** without dumping copy-paste answers."
             )
-            st.markdown("**✨ Quick-Start Prompts:**")
             qcols = st.columns(3)
             starter_prompts = [
                 "Diagnose the Python logic in my current editor",
-                "Why is Euclid's GCD complexity O(log min(a, b))?",
-                "Explain print() vs return in automated testing",
+                "Explain the math formula behind this mission",
+                "Why is print() different from return in tests?",
             ]
             for idx, sp in enumerate(starter_prompts):
                 with qcols[idx]:
@@ -2209,7 +2083,7 @@ def open_ai_studio_dialog(mission_id: str) -> None:
                         edited_val = st.text_area(
                             "Edit your question",
                             value=msg["content"],
-                            height=85,
+                            height=80,
                             key=f"dlg_edit_box_{active_thread['id']}_{idx}",
                         )
                         ec1, ec2, _ = st.columns([1.2, 1.2, 2.6])
@@ -2236,14 +2110,14 @@ def open_ai_studio_dialog(mission_id: str) -> None:
                                 st.rerun()
                     else:
                         st.markdown(msg["content"])
-                        if st.button("✏️ Edit Prompt", key=f"dlg_ed_btn_{active_thread['id']}_{idx}"):
+                        if st.button("✏️ Edit", key=f"dlg_ed_btn_{active_thread['id']}_{idx}"):
                             st.session_state.editing_msg_index = (active_thread["id"], idx)
                             st.session_state.ai_studio_open = True
                             st.rerun()
             else:
                 with st.chat_message("assistant", avatar="🧠"):
                     eng = msg.get("engine", get_active_engine_label())
-                    st.caption(f"⚙️ Powered by **{eng}** · {msg.get('timestamp', '')}")
+                    st.caption(f"⚙️ **{eng}** · {msg.get('timestamp', '')}")
 
                     if msg.get("thinking"):
                         with st.expander("💭 View Thinking Process (Chain-of-Thought)", expanded=False):
@@ -2258,7 +2132,7 @@ def open_ai_studio_dialog(mission_id: str) -> None:
                         st.markdown(msg["content"])
 
                     is_last = idx == len(history) - 1
-                    bcol1, bcol2, bcol3, _ = st.columns([1.3, 1.3, 1.5, 1.9])
+                    bcol1, bcol2, _ = st.columns([1.4, 1.4, 2.8])
                     with bcol1:
                         if is_last and idx > 0 and history[idx - 1]["role"] == "user":
                             if st.button("🔄 Regenerate", use_container_width=True, key=f"dlg_regen_{active_thread['id']}_{idx}"):
@@ -2275,26 +2149,19 @@ def open_ai_studio_dialog(mission_id: str) -> None:
                                 st.rerun()
                     with bcol2:
                         if is_last:
-                            if st.button("➡️ Continue", use_container_width=True, key=f"dlg_cont_{active_thread['id']}_{idx}"):
-                                cont_q = "Continue your previous explanation with deeper mathematical rigor or the next coding step."
+                            if st.button("➡️ Deeper Step", use_container_width=True, key=f"dlg_cont_{active_thread['id']}_{idx}"):
+                                cont_q = "Give me the next micro-step or deeper mathematical explanation."
                                 execute_agent_turn_with_visual_thinking(
                                     active_thread, history, cont_q, mission, code, feedback
                                 )
                                 st.rerun()
-                    with bcol3:
-                        if st.button("📝 Log to 3. GenAI", use_container_width=True, key=f"dlg_log_{active_thread['id']}_{idx}"):
-                            prev_q = history[idx - 1]["content"] if idx > 0 and history[idx - 1]["role"] == "user" else ""
-                            st.session_state.genai_prompt = prev_q
-                            st.session_state.genai_output = msg["content"]
-                            st.session_state.genai_done = True
-                            st.toast("✅ Saved this exchange to '3. GenAI' tab!")
 
     with st.form(key=f"dlg_composer_{active_thread['id']}", clear_on_submit=True):
         inp_col, btn_col = st.columns([4.3, 1.2])
         with inp_col:
             user_prompt = st.text_input(
                 "Ask a Mathematics or Programming question",
-                placeholder="Ask a Math proof, algorithm complexity, or Python debugging question...",
+                placeholder="Ask why the formula works or how to fix a bug...",
                 label_visibility="collapsed",
             )
         with btn_col:
@@ -2308,23 +2175,68 @@ def open_ai_studio_dialog(mission_id: str) -> None:
 
 
 # =========================================================
-# RENDER HELPERS
+# UI RENDER HELPERS
 # =========================================================
-def render_compact_subpage_header(title: str, subtitle: str, badge_text: str) -> None:
+def render_top_app_navbar() -> None:
+    passed_cnt = len(st.session_state.completed_missions)
+    unlocked_cnt = len(st.session_state.unlocked_knowledge)
     st.markdown(
         f"""
-        <div class='compact-header'>
-            <div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;'>
+        <div class='top-app-navbar'>
+            <div class='brand-cluster'>
+                <div class='brand-icon'>🧠</div>
                 <div>
-                    <div style='font-size:1.35rem; font-weight:800; color:#FFFFFF;'>{title}</div>
-                    <div style='font-size:0.88rem; color:#94A3B8;'>{subtitle}</div>
+                    <span class='brand-name'>{PROJECT_TITLE}</span>
+                    <span class='brand-ver'>Try-Run v3.0 · Windows 11 Edition</span>
                 </div>
-                <span class='model-badge'>{badge_text}</span>
+            </div>
+            <div style='display:flex; align-items:center; gap:10px; flex-wrap:wrap;'>
+                <span style='color:#CBD5E1; font-size:0.82rem; font-weight:600;'>
+                    🏆 Missions: <b>{passed_cnt}/{len(MISSIONS)}</b> &nbsp;·&nbsp; 📚 Badges: <b>{unlocked_cnt}/{len(KNOWLEDGE_LIBRARY)}</b>
+                </span>
+                <span class='zero-data-pill'>🔒 Zero-Data-Retention Mode · No Info Collected</span>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    nav_c1, nav_c2, nav_c3, nav_c4 = st.columns([1.4, 1.6, 1.5, 0.9])
+    with nav_c1:
+        if st.button(
+            "🏠 1. Overview & 30s Guide",
+            type="primary" if st.session_state.page == PAGES[0] else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page = PAGES[0]
+            st.session_state.ai_studio_open = False
+            st.rerun()
+    with nav_c2:
+        if st.button(
+            "💻 2. Windows VS Code Workspace",
+            type="primary" if st.session_state.page == PAGES[1] else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page = PAGES[1]
+            st.session_state.ai_studio_open = False
+            if not st.session_state.win11_boot_seen:
+                st.session_state.play_win11_boot = True
+                st.session_state.win11_boot_seen = True
+            st.rerun()
+    with nav_c3:
+        if st.button(
+            "📚 3. Knowledge Encyclopedia",
+            type="primary" if st.session_state.page == PAGES[2] else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page = PAGES[2]
+            st.session_state.ai_studio_open = False
+            st.rerun()
+    with nav_c4:
+        if st.button("↺ Reset RAM", help="Clear all session progress in local memory", use_container_width=True):
+            reset_volatile_session()
+            st.toast("🔄 Local RAM session cleared! Zero data retained.")
+            st.rerun()
 
 
 def ace_editor(label: str, value: str, key: str, height: int = 310) -> str:
@@ -2347,33 +2259,33 @@ def ace_editor(label: str, value: str, key: str, height: int = 310) -> str:
 def render_feedback_panel(feedback: Dict[str, Any] | None, mission: Dict[str, Any]) -> None:
     shown = st.session_state.hint_levels.get(mission["id"], 0)
     if shown > 0:
-        st.markdown("**💡 Guided Hints**")
+        st.markdown("**💡 Unlocked Step-by-Step Hints**")
         for i in range(min(shown, len(mission["hints"]))):
             st.info(f"**Hint {i + 1}:** {mission['hints'][i]}")
 
     if not feedback:
         if shown == 0:
-            st.info("Run your code to see test results and diagnostic feedback.")
+            st.info("Click **▶ Run Code** above to execute public & hidden edge-case tests in local memory.")
         return
 
     level = feedback.get("level", "partial")
     if level == "correct":
         st.markdown(
-            f"<div class='status-good'><b>Status:</b> Correct ✅<br>{feedback['message']}</div>",
+            f"<div class='status-good'><b>Status:</b> All Tests Passed ✅<br>{feedback['message']}</div>",
             unsafe_allow_html=True,
         )
     elif level == "error":
         st.markdown(
-            f"<div class='status-bad'><b>Status:</b> Error ❌<br>{feedback['message']}</div>",
+            f"<div class='status-bad'><b>Status:</b> Runtime / Syntax Error ❌<br>{feedback['message']}</div>",
             unsafe_allow_html=True,
         )
     else:
         st.markdown(
-            f"<div class='status-warn'><b>Status:</b> Almost there ⚠️<br>{feedback['message']}</div>",
+            f"<div class='status-warn'><b>Status:</b> Partial Pass ⚠️<br>{feedback['message']}</div>",
             unsafe_allow_html=True,
         )
 
-    st.markdown(f"**Score:** {feedback['passed']} / {feedback['total']} tests")
+    st.markdown(f"**Test Score:** `{feedback['passed']} / {feedback['total']}` passed (Public + Hidden)")
 
     public_rows = []
     for d in feedback.get("details", []):
@@ -2382,8 +2294,8 @@ def render_feedback_panel(feedback: Dict[str, Any] | None, mission: Dict[str, An
                 {
                     "Input": str(d["input"]),
                     "Expected": str(d["expected"]),
-                    "Your Result": str(d["result"]),
-                    "Pass": "✅" if d["ok"] else "❌",
+                    "Your Output": str(d["result"]),
+                    "Result": "✅ Pass" if d["ok"] else "❌ Fail",
                 }
             )
 
@@ -2391,223 +2303,84 @@ def render_feedback_panel(feedback: Dict[str, Any] | None, mission: Dict[str, An
         st.dataframe(pd.DataFrame(public_rows), use_container_width=True, hide_index=True)
 
 
-def render_sidebar() -> None:
-    with st.sidebar:
-        st.markdown(f"## 🧠 {PROJECT_TITLE}")
-        st.caption("Human-led math reasoning → verified Python code")
-
-        page = st.radio(
-            "Navigation",
-            PAGES,
-            index=PAGES.index(st.session_state.page),
-            key="nav_radio_widget",
-        )
-        if page != st.session_state.page:
-            st.session_state.page = page
-            st.session_state.ai_studio_open = False
-            if page == "2. Learning Workspace" and not st.session_state.desktop_boot_seen:
-                st.session_state.play_desktop_boot = True
-                st.session_state.desktop_boot_seen = True
-
-        st.markdown("---")
-        with st.expander("1️⃣ Step 1: Anonymous Setup", expanded=True):
-            if st.button("🎲 Generate Random ID", use_container_width=True):
-                st.session_state.group_id = f"MIT_{random.randint(100, 999)}"
-                st.rerun()
-
-            raw_group_id = st.text_input(
-                "Anonymous Tester / Group ID",
-                value=st.session_state.group_id,
-                placeholder="e.g., MIT_01",
-            )
-            id_valid, id_err = is_valid_anonymous_id(raw_group_id)
-            if not id_valid:
-                st.error(id_err)
-            else:
-                st.session_state.group_id = raw_group_id.strip()
-
-            st.session_state.class_id = st.text_input(
-                "Session / Class Tag",
-                value=st.session_state.class_id,
-                placeholder="e.g., Tryout_1120",
-            )
-            st.session_state.student_count = st.number_input(
-                "Number of Students",
-                min_value=1,
-                max_value=10,
-                value=int(st.session_state.student_count),
-                step=1,
-            )
-
-        with st.expander("🤖 AI Engine Settings (Flagship Models)", expanded=False):
-            api_key_now, _, model_now = get_configured_ai_credentials()
-            if api_key_now:
-                st.success(f"🟢 Live Engine: `{model_now}`")
-            else:
-                st.warning("🟡 Local Symbolic + AST Engine (Add API Key below for GPT-4o / R1 / Qwen-Max)")
-
-            provider = st.selectbox(
-                "Flagship Model Provider",
-                options=list(AI_PROVIDER_PRESETS.keys()),
-                index=list(AI_PROVIDER_PRESETS.keys()).index(st.session_state.ai_provider_choice),
-            )
-            if provider != st.session_state.ai_provider_choice:
-                st.session_state.ai_provider_choice = provider
-                st.session_state.user_ai_base_url = AI_PROVIDER_PRESETS[provider]["base_url"]
-                st.session_state.user_ai_model = AI_PROVIDER_PRESETS[provider]["model"]
-                st.rerun()
-
-            st.session_state.user_ai_api_key = st.text_input(
-                "API Key (session-only)",
-                value=st.session_state.user_ai_api_key,
-                type="password",
-                placeholder="sk-...",
-            )
-            st.session_state.user_ai_base_url = st.text_input(
-                "Base URL",
-                value=st.session_state.user_ai_base_url,
-            )
-            st.session_state.user_ai_model = st.text_input(
-                "Model ID",
-                value=st.session_state.user_ai_model,
-            )
-            st.session_state.socratic_guard_mode = st.checkbox(
-                "Socratic Guardrail (guide without dumping full code)",
-                value=st.session_state.socratic_guard_mode,
-            )
-
-        st.markdown("---")
-        st.markdown("### 📊 Progress & Unlocks")
-        flags = current_stage_flags()
-        done = sum(flags.values())
-        st.progress(done / 5)
-        st.write(f"**{done}/5** stages · **{len(st.session_state.completed_missions)}/{len(MISSIONS)}** missions")
-
-        st.write(f"{'✅' if st.session_state.think_done else '🔵'} Think *(Blueprint)*")
-        st.write(f"{'✅' if st.session_state.pair_done else '🔵'} Pair *(Pseudocode)*")
-        st.write(f"{'✅' if st.session_state.genai_done else '🟣'} GenAI Support")
-        st.write(f"{'✅' if st.session_state.audit_done else '🟠'} Audit")
-        st.write(f"{'✅' if st.session_state.reflect_done else '🟢'} Reflect")
-
-        st.markdown("---")
-        st.markdown("### 💾 Final Save & Submit")
-        st.session_state.consent_agreed = st.checkbox(
-            "Voluntarily share anonymous session for usability improvement (ungraded).",
-            value=st.session_state.consent_agreed,
-            key="sidebar_consent_chk",
-        )
-
-        can_submit = st.session_state.consent_agreed and id_valid
-        if st.button(
-            "💾 Submit Progress",
-            type="primary",
-            use_container_width=True,
-            disabled=not can_submit,
-        ):
-            record = build_submission_record()
-            append_submission(record)
-            st.session_state.last_submission_message = f"Saved at {record['timestamp']}."
-            st.toast(f"✅ {st.session_state.last_submission_message}")
-
-        if st.button("🔄 Reset Current Session", use_container_width=True):
-            reset_all_draft_and_lab()
-            st.toast("🔄 Session, chat threads, and code workspace reset!")
-            st.rerun()
-
-
 # =========================================================
-# PAGES (Visual, Scannable, Color-Coded)
+# PAGE 1: 30-SECOND VALUE PROPOSITION & CLEAR PROBLEM DEFINITION
 # =========================================================
 def render_home() -> None:
-    hero_left, hero_right = st.columns([2.4, 1.1], gap="large")
+    hero_left, hero_right = st.columns([2.35, 1.15], gap="large")
     with hero_left:
         st.markdown(
             f"""
             <div class='hero-container'>
-                <div class='hero-eyebrow'>Pedagogy-First AI Coding Sandbox</div>
-                <div class='hero-title'>🧠 {PROJECT_TITLE}</div>
+                <div class='hero-eyebrow'>30-Second Overview · Pedagogy-First STEM Coding App</div>
+                <div class='hero-title'>Stop Copy-Pasting AI Code. Master the <span style='color:#38BDF8;'>Math Logic</span> Behind Every Line.</div>
                 <p class='hero-subtitle'>{PROJECT_TAGLINE}</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
     with hero_right:
-        summary = current_draft_summary()
         st.markdown(
-            f"""
-            <div class='panel-box' style='border-top: 4px solid #10B981; margin-bottom: 0.55rem;'>
-                <div style='font-size:0.78rem; color:#6EE7B7; font-weight:700; text-transform:uppercase;'>Live Session Snapshot</div>
-                <div style='font-size:1.05rem; font-weight:800; margin: 4px 0;'>ID: {summary['group_id']} · {summary['completed_stages']}/5 Stages</div>
-                <div class='muted'>Missions: {summary['missions_completed']}/{len(MISSIONS)} · Badges: {summary['knowledge_unlocked']}/{len(KNOWLEDGE_LIBRARY)}</div>
+            """
+            <div class='panel-box' style='border-top: 4px solid #10B981; margin-bottom: 0.6rem;'>
+                <div style='font-size:0.78rem; color:#6EE7B7; font-weight:800; text-transform:uppercase;'>🛡️ Ethical Try-Run Guarantee</div>
+                <div style='font-size:0.96rem; font-weight:700; color:#F8FAFC; margin: 5px 0;'>100% Anonymous · 0 Bytes Collected</div>
+                <div class='muted'>No login, no student IDs, no logs written to disk or server. Everything stays strictly in your browser's volatile RAM.</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-        if st.button("🚀 Launch Learning Workspace", type="primary", use_container_width=True):
-            st.session_state.page = "2. Learning Workspace"
-            st.session_state.play_desktop_boot = True
-            st.session_state.desktop_boot_seen = True
+        if st.button("🚀 Launch Windows 11 VS Code Lab →", type="primary", use_container_width=True):
+            st.session_state.page = PAGES[1]
+            st.session_state.play_win11_boot = True
+            st.session_state.win11_boot_seen = True
             st.rerun()
 
-    st.info(
-        "🔒 **100% Anonymous & Ungraded:** Use a random code (e.g., `MIT_01`) in the left sidebar—never enter your real name or Student ID. "
-        "💻 Best experienced on a **Laptop / Desktop**."
-    )
-
-    st.markdown("### 🗺️ How Logic Bridge Lab Works (5-Stage Learning Loop)")
-    render_learning_loop_svg()
-
-    st.markdown("### 🎯 Why This Platform Exists")
-    p1, p2, p3 = st.columns(3, gap="medium")
-    with p1:
+    # Clear Problem Statement (Addressing Evaluator Feedback Directly)
+    st.markdown("### 🎯 What Specific Problem Does Logic Bridge Lab Solve?")
+    prob_c1, prob_c2 = st.columns(2, gap="medium")
+    with prob_c1:
         st.markdown(
             """
-            <div class='pillar-card' style='border-top: 4px solid #3B82F6;'>
-                <div class='pillar-icon'>🧩</div>
-                <div class='pillar-title'>1. Logic Before Syntax</div>
-                <div class='pillar-desc'>
-                    Students articulate mathematical invariants in <b>Think</b> &amp; <b>Pair</b> first—unlocking a synced <i>Logic Blueprint</i> directly inside the IDE.
+            <div class='problem-compare-box problem-pain'>
+                <div style='font-weight:800; font-size:1.02rem; color:#FCA5A5; margin-bottom:6px;'>
+                    ❌ The Problem: "Cognitive Offloading" with Raw ChatGPT
+                </div>
+                <div style='color:#E2E8F0; font-size:0.88rem; line-height:1.5;'>
+                    When students ask standard AI chatbots for math/Python homework help, they get instant copy-paste code. As a result:<br>
+                    • <b>Illusion of Competence:</b> Code runs, but students cannot explain <i>why</i> <code>a, b = b, a % b</code> or <code>x - lr * grad</code> works.<br>
+                    • <b>Silent Edge-Case Bugs:</b> Students blindly trust AI code that crashes on <code>b == 0</code> or returns floats instead of integer tuples.
                 </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-    with p2:
+    with prob_c2:
         st.markdown(
             """
-            <div class='pillar-card' style='border-top: 4px solid #A855F7;'>
-                <div class='pillar-icon'>✨</div>
-                <div class='pillar-title'>2. Transparent AI Studio</div>
-                <div class='pillar-desc'>
-                    Pop-up reasoning studio with visible <b>Chain-of-Thought</b>, AST code diagnostics, and Socratic guardrails that coach without dumping answers.
+            <div class='problem-compare-box problem-solve'>
+                <div style='font-weight:800; font-size:1.02rem; color:#6EE7B7; margin-bottom:6px;'>
+                    ✅ Our Solution: Scaffolded Math-to-Code Reasoning IDE
                 </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with p3:
-        st.markdown(
-            """
-            <div class='pillar-card' style='border-top: 4px solid #10B981;'>
-                <div class='pillar-icon'>🏆</div>
-                <div class='pillar-title'>3. Test-Driven Mastery</div>
-                <div class='pillar-desc'>
-                    Hidden edge-case sandboxes (e.g., <code>b == 0</code>, tuple vs. list) train students to audit AI output and unlock Knowledge Map badges.
+                <div style='color:#E2E8F0; font-size:0.88rem; line-height:1.5;'>
+                    Logic Bridge Lab embeds a <b>Socratic AI Tutor</b> inside a Windows VS Code sandbox across <b>5 STEM missions</b>:<br>
+                    • <b>Logic Before Code:</b> Students verify the math formula &amp; pass a 1-question concept check before coding.<br>
+                    • <b>Anti-Cheat Socratic Hints:</b> Blocks direct answer-dumping; reveals step-by-step Chain-of-Thought diagnosis and unlocks <b>11 Knowledge Badges</b>.
                 </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    st.markdown("### ⚡ 60-Second Quick-Start")
+    st.markdown("### ⚡ What You Will Do in the Next 3 Minutes (30-Second Quick-Start)")
     s1, s2, s3, s4 = st.columns(4, gap="small")
     with s1:
         st.markdown(
             """
             <div class='step-tile'>
-                <span class='step-pill' style='background:#3B82F6;'>STEP 1</span><br>
-                <b>Anonymous ID</b><br>
-                <span class='muted'>Click <b>Generate Random ID</b> in the left sidebar.</span>
+                <span class='step-pill' style='background:#3B82F6;'>STEP 1 · LEFT PANE</span><br>
+                <b>Read Math &amp; Check Concept</b><br>
+                <span class='muted'>Pick 1 of 5 STEM missions, inspect the math formula, and answer a quick 1-question concept check.</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -2616,9 +2389,9 @@ def render_home() -> None:
         st.markdown(
             """
             <div class='step-tile'>
-                <span class='step-pill' style='background:#06B6D4;'>STEP 2</span><br>
-                <b>Save Think &amp; Pair</b><br>
-                <span class='muted'>Save math plan &amp; pseudocode to unlock your IDE Blueprint.</span>
+                <span class='step-pill' style='background:#06B6D4;'>STEP 2 · CENTER PANE</span><br>
+                <b>Debug in VS Code Sandbox</b><br>
+                <span class='muted'>Edit the Python starter code in the Windows 11 VS Code editor and run public + hidden edge-case tests.</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -2627,9 +2400,9 @@ def render_home() -> None:
         st.markdown(
             """
             <div class='step-tile'>
-                <span class='step-pill' style='background:#A855F7;'>STEP 3</span><br>
-                <b>Code + AI Studio</b><br>
-                <span class='muted'>Run tests &amp; open <b>✨ AI Studio Window</b> for CoT hints.</span>
+                <span class='step-pill' style='background:#A855F7;'>STEP 3 · RIGHT PANE</span><br>
+                <b>Unlock Socratic AI Hints</b><br>
+                <span class='muted'>Reveal progressive hints or open <b>✨ AI Studio</b> to inspect Chain-of-Thought reasoning without cheating.</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -2638,328 +2411,174 @@ def render_home() -> None:
         st.markdown(
             """
             <div class='step-tile'>
-                <span class='step-pill' style='background:#10B981;'>STEP 4</span><br>
-                <b>Audit &amp; Submit</b><br>
-                <span class='muted'>Complete <b>Audit</b> &amp; <b>Reflect</b>, tick consent, and submit.</span>
+                <span class='step-pill' style='background:#10B981;'>STEP 4 · REWARD</span><br>
+                <b>Earn Knowledge Badges</b><br>
+                <span class='muted'>Pass all hidden tests to unlock pro-tips in the <b>Knowledge Encyclopedia</b>—with zero data saved.</span>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
+    st.markdown("### 🗺️ 5-Stage Pedagogical Workflow")
+    render_learning_loop_diagram()
 
+
+# =========================================================
+# PAGE 2: WINDOWS 11 VS CODE WORKSPACE (STRICT LEFT-CENTER-RIGHT 3-PANE APP)
+# =========================================================
 def render_workspace() -> None:
-    # Trigger desktop-to-IDE click transition animation when entering Workspace
-    if st.session_state.get("play_desktop_boot"):
-        render_desktop_launch_transition()
-        st.session_state.play_desktop_boot = False
+    if st.session_state.get("play_win11_boot"):
+        render_windows11_vscode_transition()
+        st.session_state.play_win11_boot = False
 
-    summary = current_draft_summary()
-    hcol1, hcol2 = st.columns([4.6, 1.1])
-    with hcol1:
-        render_compact_subpage_header(
-            "🛠️ Learning Workspace",
-            "Follow the color-coded stages: Code Lab IDE · Think (Blue) · Pair (Cyan) · GenAI (Purple) · Audit (Amber) · Reflect (Green)",
-            f"Progress: {summary['completeness_score']} Stages · {summary['missions_completed']}/{len(MISSIONS)} Missions",
+    # Compact Control Strip above the Windows 11 VS Code Frame
+    c_mod, c_replay, c_llm = st.columns([2.5, 1.0, 1.5])
+    with c_mod:
+        mission_ids = [m["id"] for m in MISSIONS]
+        chosen_mid = st.selectbox(
+            "Select STEM Mission",
+            options=mission_ids,
+            index=mission_ids.index(st.session_state.selected_mission),
+            format_func=lambda mid: (
+                f"{'✅' if mid in st.session_state.completed_missions else '📘'} "
+                f"{get_mission_by_id(mid)['title']}  [{get_mission_by_id(mid)['domain']}]"
+            ),
+            label_visibility="collapsed",
         )
-    with hcol2:
-        st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
-        if st.button("🖥️ Replay Boot", help="Replay Desktop → IDE Launch Animation", use_container_width=True):
-            st.session_state.play_desktop_boot = True
+        if chosen_mid != st.session_state.selected_mission:
+            st.session_state.selected_mission = chosen_mid
+            st.session_state.editing_msg_index = None
             st.rerun()
 
-    tab_ide, tab_think, tab_pair, tab_genai, tab_audit, tab_reflect = st.tabs([
-        "💻 Code Lab IDE",
-        "🔵 1. Think",
-        "🩵 2. Pair",
-        "🟣 3. GenAI",
-        "🟠 4. Audit",
-        "🟢 5. Reflect",
-    ])
+    with c_replay:
+        if st.button("🖥️ Replay Win11 Boot", use_container_width=True):
+            st.session_state.play_win11_boot = True
+            st.rerun()
 
-    with tab_ide:
-        render_code_lab_ide()
-
-    with tab_think:
-        st.markdown(
-            """
-            <div class='stage-banner-think'>
-                <div style='font-weight:800; font-size:1.1rem; color:#93C5FD;'>🔵 Stage 1: Think — Mathematical Reasoning First</div>
-                <div class='muted'>Articulate the math invariant in plain English before touching Python syntax. Saving unlocks your <b>Logic Blueprint</b> inside the IDE.</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.session_state.think_done:
-            st.success("✅ Saved & synced to 'Code Lab IDE → Blueprint' and AI Studio.")
-
-        with st.form("think_form"):
-            think_math = st.text_area(
-                "1) Explain the mathematical logic for simplifying a fraction",
-                value=st.session_state.think_math,
-                height=120,
-                placeholder="Example: To simplify a/b, find gcd(a, b) using repeated remainders...",
+    with c_llm:
+        with st.popover("⚙️ Optional Live LLM Key (RAM Only)", use_container_width=True):
+            st.caption("Leave blank to use the built-in Symbolic Math & AST Engine. Keys stay in browser RAM only.")
+            provider = st.selectbox(
+                "Provider",
+                options=list(AI_PROVIDER_PRESETS.keys()),
+                index=list(AI_PROVIDER_PRESETS.keys()).index(st.session_state.ai_provider_choice),
             )
-            think_python = st.text_area(
-                "2) Bridge the idea to Python constructs",
-                value=st.session_state.think_python,
-                height=110,
-                placeholder="Example: Use a while loop with modulo (%) until b == 0...",
+            if provider != st.session_state.ai_provider_choice:
+                st.session_state.ai_provider_choice = provider
+                st.session_state.user_ai_base_url = AI_PROVIDER_PRESETS[provider]["base_url"]
+                st.session_state.user_ai_model = AI_PROVIDER_PRESETS[provider]["model"]
+                st.rerun()
+            st.session_state.user_ai_api_key = st.text_input(
+                "Session API Key", value=st.session_state.user_ai_api_key, type="password", placeholder="sk-..."
             )
-            submitted = st.form_submit_button("💾 Save Think Stage & Unlock Blueprint", type="primary", use_container_width=True)
-
-        if submitted:
-            st.session_state.think_math = think_math
-            st.session_state.think_python = think_python
-            st.session_state.think_done = bool(think_math.strip() or think_python.strip())
-            st.toast("✅ Think stage saved & synced to IDE!")
-            st.rerun()
-
-    with tab_pair:
-        st.markdown(
-            """
-            <div class='stage-banner-pair'>
-                <div style='font-weight:800; font-size:1.1rem; color:#67E8F9;'>🩵 Stage 2: Pair — Collaborative Pseudocode & Test Design</div>
-                <div class='muted'>Compare logic with your partner and design edge-case tests before coding.</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.session_state.pair_done:
-            st.success("✅ Saved & synced to 'Code Lab IDE → Blueprint'.")
-
-        with st.form("pair_form"):
-            pseudocode = st.text_area(
-                "Group pseudocode / algorithm sketch",
-                value=st.session_state.pair_pseudocode,
-                height=135,
-                placeholder="1. If b == 0 -> return 'Undefined'\n2. Compute g = gcd(a, b)\n3. Return (a // g, b // g)",
+            st.session_state.user_ai_base_url = st.text_input("Base URL", value=st.session_state.user_ai_base_url)
+            st.session_state.user_ai_model = st.text_input("Model", value=st.session_state.user_ai_model)
+            st.session_state.socratic_guard_mode = st.checkbox(
+                "Socratic Anti-Cheat Guardrail", value=st.session_state.socratic_guard_mode
             )
-            c1, c2 = st.columns(2)
-            with c1:
-                roles = st.text_area(
-                    "Collaboration roles (e.g., Driver & Navigator — no real names)",
-                    value=st.session_state.pair_roles,
-                    height=95,
-                )
-            with c2:
-                tests = st.text_area(
-                    "Planned edge-case test inputs",
-                    value=st.session_state.pair_tests,
-                    height=95,
-                )
-            submitted = st.form_submit_button("💾 Save Pair Stage & Sync Pseudocode", type="primary", use_container_width=True)
 
-        if submitted:
-            st.session_state.pair_pseudocode = pseudocode
-            st.session_state.pair_roles = roles
-            st.session_state.pair_tests = tests
-            st.session_state.pair_done = bool(pseudocode.strip() or roles.strip() or tests.strip())
-            st.toast("✅ Pair stage saved & synced to IDE!")
-            st.rerun()
-
-    with tab_genai:
-        st.markdown(
-            """
-            <div class='stage-banner-genai'>
-                <div style='font-weight:800; font-size:1.1rem; color:#D8B4FE;'>🟣 Stage 3: GenAI Support — Strategic AI Consultation Log</div>
-                <div class='muted'>Document why you consulted AI Studio, what prompt you used, and whether you accepted its hint. (Or click <b>📝 Log to 3. GenAI</b> inside AI Studio!)</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.session_state.genai_done:
-            st.success("✅ GenAI stage saved.")
-
-        with st.form("genai_form"):
-            reason = st.text_area("Why did you consult AI at this point?", value=st.session_state.genai_reason, height=75)
-            prompt = st.text_area("Prompt / question asked in AI Studio", value=st.session_state.genai_prompt, height=105)
-            output = st.text_area("AI reasoning / suggestion summary", value=st.session_state.genai_output, height=105)
-            use_decision = st.text_area("Decision: Did you accept or adapt the suggestion? Why?", value=st.session_state.genai_use, height=95)
-            submitted = st.form_submit_button("💾 Save GenAI Stage", type="primary", use_container_width=True)
-
-        if submitted:
-            st.session_state.genai_reason = reason
-            st.session_state.genai_prompt = prompt
-            st.session_state.genai_output = output
-            st.session_state.genai_use = use_decision
-            st.session_state.genai_done = bool(reason.strip() or prompt.strip() or output.strip() or use_decision.strip())
-            st.toast("✅ GenAI stage saved!")
-            st.rerun()
-
-    with tab_audit:
-        st.markdown(
-            """
-            <div class='stage-banner-audit'>
-                <div style='font-weight:800; font-size:1.1rem; color:#FCD34D;'>🟠 Stage 4: Audit — Critical Verification Checklist</div>
-                <div class='muted'>Never trust AI blindly. Audit correctness, return types, boundary cases, and cognitive ownership.</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.session_state.audit_done:
-            st.success("✅ Audit stage saved.")
-
-        with st.form("audit_form"):
-            c1, c2 = st.columns(2)
-            with c1:
-                accuracy = st.checkbox("Verified mathematical & code correctness", value=st.session_state.audit_accuracy)
-                clarity = st.checkbox("Verified explanation clarity", value=st.session_state.audit_clarity)
-            with c2:
-                edge_cases = st.checkbox("Tested hidden & boundary cases (e.g., b == 0)", value=st.session_state.audit_edge_cases)
-                overreliance = st.checkbox("Checked that AI did not replace our own reasoning", value=st.session_state.audit_overreliance)
-
-            judgement = st.text_area("Final critical judgement on AI support", value=st.session_state.audit_judgement, height=110)
-            submitted = st.form_submit_button("💾 Save Audit Stage", type="primary", use_container_width=True)
-
-        if submitted:
-            st.session_state.audit_accuracy = accuracy
-            st.session_state.audit_clarity = clarity
-            st.session_state.audit_edge_cases = edge_cases
-            st.session_state.audit_overreliance = overreliance
-            st.session_state.audit_judgement = judgement
-            st.session_state.audit_done = bool(accuracy or clarity or edge_cases or overreliance or judgement.strip())
-            st.toast("✅ Audit stage saved!")
-            st.rerun()
-
-    with tab_reflect:
-        st.markdown(
-            """
-            <div class='stage-banner-reflect'>
-                <div style='font-weight:800; font-size:1.1rem; color:#6EE7B7;'>🟢 Stage 5: Reflect — Metacognition & Final Archive</div>
-                <div class='muted'>Distinguish where AI accelerated debugging vs. where human mathematical judgement was indispensable.</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.session_state.reflect_done:
-            st.success("✅ Reflect stage saved.")
-
-        with st.form("reflect_form"):
-            helpful = st.text_area("What did AI help with?", value=st.session_state.reflect_helpful, height=95)
-            human = st.text_area("What still required human judgement?", value=st.session_state.reflect_human, height=95)
-            next_time = st.text_area("What would you improve next time?", value=st.session_state.reflect_next, height=95)
-            submitted = st.form_submit_button("💾 Save Reflect Stage", type="primary", use_container_width=True)
-
-        if submitted:
-            st.session_state.reflect_helpful = helpful
-            st.session_state.reflect_human = human
-            st.session_state.reflect_next = next_time
-            st.session_state.reflect_done = bool(helpful.strip() or human.strip() or next_time.strip())
-            st.toast("✅ Reflect stage saved!")
-            st.rerun()
-
-        st.markdown("---")
-        id_valid, _ = is_valid_anonymous_id(st.session_state.group_id)
-        if not st.session_state.consent_agreed:
-            st.warning("Tick the voluntary consent checkbox in the left sidebar before submitting.")
-
-        if st.button(
-            "💾 Submit Final Session Archive",
-            type="primary",
-            use_container_width=True,
-            disabled=not (st.session_state.consent_agreed and id_valid),
-        ):
-            record = build_submission_record()
-            append_submission(record)
-            st.session_state.last_submission_message = f"Submission saved at {record['timestamp']}."
-            st.toast(f"✅ {st.session_state.last_submission_message}")
-
-
-def render_code_lab_ide() -> None:
     mission = get_mission_by_id(st.session_state.selected_mission)
     feedback = st.session_state.mission_feedback.get(mission["id"])
     current_code = st.session_state.code_buffers[mission["id"]]
 
-    # Realistic Computer Monitor Screen Container wrapping the entire 3-Zone IDE
-    monitor_screen = st.container()
-    with monitor_screen:
+    # Realistic Windows 11 VS Code Window Frame wrapping the 3-Pane Workspace
+    vscode_frame = st.container()
+    with vscode_frame:
         st.markdown(
             f"<div class='monitor-anchor'></div>"
-            f"<div class='monitor-os-bar'>"
-            f"<div class='mac-dots'>"
-            f"<span class='mac-dot mac-red'></span>"
-            f"<span class='mac-dot mac-yellow'></span>"
-            f"<span class='mac-dot mac-green'></span>"
+            f"<div class='vscode-win-header'>"
+            f"<div class='vscode-win-left'>"
+            f"<span style='color:#38BDF8; font-size:1.05rem;'>💠</span>"
+            f"<span>Visual Studio Code — <code>{mission['function_name']}.py</code> — LogicBridge_Workspace</span>"
+            f"<span style='background:#1F6FEB; color:#FFF; font-size:0.7rem; padding:1px 7px; border-radius:4px;'>Python 3.12</span>"
             f"</div>"
-            f"<div class='os-window-title'>🐍 LogicBridge IDE — ~/workspace/missions/{mission['id']}.py</div>"
-            f"<div class='os-status-pills'><span>PyCharm / VS Code Mode</span><span>·</span><span>Python 3.12</span></div>"
+            f"<div class='vscode-win-controls'>"
+            f"<span style='color:#3FB950; font-size:0.75rem;'>● RAM-Only Sandbox</span>"
+            f"<span>─</span><span>□</span><span>✕</span>"
+            f"</div>"
             f"</div>",
             unsafe_allow_html=True,
         )
 
-        left, middle, right = st.columns([1.05, 1.75, 1.2], gap="medium")
+        # STRICT LEFT - CENTER - RIGHT THREE-PANE APP ARCHITECTURE
+        left_pane, center_pane, right_pane = st.columns([1.08, 1.72, 1.2], gap="medium")
 
-        # ZONE 1 (LEFT): MISSION EXPLORER & BLUEPRINT (BLUE ACCENT)
-        with left:
-            st.markdown("<div class='zone-header-blue'>📁 ZONE 1 · MISSIONS &amp; BLUEPRINT</div>", unsafe_allow_html=True)
-            with st.container(height=610):
-                l_tab1, l_tab2 = st.tabs(["📁 Missions", "🧭 Blueprint"])
+        # =====================================================================
+        # LEFT PANE: PROBLEM DEFINITION, MATH FORMULA & CONCEPT CHECKPOINT
+        # =====================================================================
+        with left_pane:
+            st.markdown("<div class='zone-header-blue'>📘 LEFT · PROBLEM &amp; MATH LOGIC</div>", unsafe_allow_html=True)
+            with st.container(height=630):
+                l_tab1, l_tab2 = st.tabs(["🎯 Mission & Quiz", "📝 Logic Scratchpad"])
 
                 with l_tab1:
-                    for m in MISSIONS:
-                        done = "✅" if m["id"] in st.session_state.completed_missions else "⬜"
-                        is_current = m["id"] == mission["id"]
-                        if st.button(
-                            f"{done} {m['title']}",
-                            use_container_width=True,
-                            key=f"explorer_{m['id']}",
-                            type="primary" if is_current else "secondary",
-                        ):
-                            st.session_state.selected_mission = m["id"]
-                            st.session_state.editing_msg_index = None
-                            st.rerun()
-
                     st.markdown(
                         f"""
-                        <div class='panel-box' style='margin-top: 12px; border-left: 4px solid #3B82F6;'>
-                            <b>🎯 Current Goal</b><br>
-                            <span class='muted'>{mission["goal"]}</span>
+                        <div class='panel-box' style='border-left: 4px solid #EF4444;'>
+                            <div style='font-size:0.75rem; font-weight:800; color:#FCA5A5; text-transform:uppercase;'>Why This Matters (Pain Point)</div>
+                            <div style='font-size:0.84rem; color:#E2E8F0; margin-top:4px;'>{mission['problem_pain']}</div>
                         </div>
                         """,
                         unsafe_allow_html=True,
                     )
+
+                    st.markdown(f"**🎯 Goal:** {mission['goal']}")
+                    st.latex(mission["math_formula"])
 
                     st.markdown("**👀 Public Test Cases**")
                     for t in mission["public_tests"]:
                         st.markdown(
                             f"""
                             <div class='explorer-item'>
-                                <b>In:</b> <code>{t["input"]}</code> &nbsp;→&nbsp;
+                                <b>Input:</b> <code>{t["input"]}</code> &nbsp;→&nbsp;
                                 <b>Expected:</b> <code>{t["expected"]}</code>
                             </div>
                             """,
                             unsafe_allow_html=True,
                         )
 
+                    st.markdown("---")
+                    st.markdown("**🧠 Interactive Concept Check**")
+                    concept_ok = mission["id"] in st.session_state.concept_passed_missions
+                    user_ans = st.radio(
+                        mission["concept_q"],
+                        options=mission["concept_opts"],
+                        key=f"cq_{mission['id']}",
+                    )
+                    if st.button("✅ Verify Concept Answer", use_container_width=True, key=f"cq_btn_{mission['id']}"):
+                        if user_ans == mission["concept_ans"]:
+                            if mission["id"] not in st.session_state.concept_passed_missions:
+                                st.session_state.concept_passed_missions.append(mission["id"])
+                            st.toast("✅ Concept verified!")
+                            st.rerun()
+                        else:
+                            st.error("❌ Not quite—re-read the formula above and try again!")
+
+                    if concept_ok:
+                        st.success("✅ Concept Verified! Ready to code in the Center Pane.")
+
                 with l_tab2:
-                    if (
-                        st.session_state.think_math.strip()
-                        or st.session_state.think_python.strip()
-                        or st.session_state.pair_pseudocode.strip()
-                    ):
-                        st.markdown("**🧭 Unlocked Logic Blueprint**")
-                        if st.session_state.think_math.strip():
-                            st.caption("**Math Logic:**")
-                            st.write(st.session_state.think_math)
-                        if st.session_state.think_python.strip():
-                            st.caption("**Python Bridge:**")
-                            st.write(st.session_state.think_python)
-                        if st.session_state.pair_pseudocode.strip():
-                            st.caption("**Pseudocode:**")
-                            st.code(st.session_state.pair_pseudocode, language="text")
-                    else:
-                        st.info("🔒 Save notes in **🔵 1. Think** or **🩵 2. Pair** to unlock your synced Blueprint here.")
+                    st.caption("Draft your math plan or pseudocode in local RAM (auto-syncs to AI Studio).")
+                    st.session_state.think_math = st.text_area(
+                        "1. Math Invariant / Plan",
+                        value=st.session_state.think_math,
+                        height=120,
+                        placeholder="Write how the math equation maps to variables...",
+                    )
+                    st.session_state.pair_pseudocode = st.text_area(
+                        "2. Step-by-Step Pseudocode",
+                        value=st.session_state.pair_pseudocode,
+                        height=130,
+                        placeholder="1. Check edge case...\n2. Loop or compute...\n3. Return exact type...",
+                    )
 
                     code_edited = current_code.strip() != mission["starter_code"].strip()
                     mission_passed = mission["id"] in st.session_state.completed_missions
-
-                    st.markdown("**🪜 Stage Checklist**")
+                    st.markdown("**🪜 Mission Checklist**")
                     steps = [
-                        ("Save math idea (Think)", st.session_state.think_done),
-                        ("Save pseudocode (Pair)", st.session_state.pair_done),
-                        ("Write & run code", code_edited or mission_passed),
-                        ("Pass all tests", mission_passed),
-                        ("Save Audit & Reflect", st.session_state.audit_done or st.session_state.reflect_done),
+                        ("Pass Concept Check", concept_ok),
+                        ("Edit Python Code", code_edited or mission_passed),
+                        ("Pass All Hidden Tests", mission_passed),
                     ]
                     for label, done in steps:
                         st.markdown(
@@ -2967,9 +2586,11 @@ def render_code_lab_ide() -> None:
                             unsafe_allow_html=True,
                         )
 
-        # ZONE 2 (MIDDLE): PYTHON SANDBOX & TEST CONSOLE (EMERALD ACCENT)
-        with middle:
-            st.markdown("<div class='zone-header-slate'>💻 ZONE 2 · PYTHON SANDBOX &amp; TEST CONSOLE</div>", unsafe_allow_html=True)
+        # =====================================================================
+        # CENTER PANE: VS CODE PYTHON SANDBOX & EXECUTION TERMINAL
+        # =====================================================================
+        with center_pane:
+            st.markdown("<div class='zone-header-slate'>💻 CENTER · VS CODE SANDBOX &amp; TERMINAL</div>", unsafe_allow_html=True)
             code = ace_editor(
                 "Python Workspace",
                 current_code,
@@ -2984,26 +2605,24 @@ def render_code_lab_ide() -> None:
                     st.session_state.run_counts[mission["id"]] = st.session_state.run_counts.get(mission["id"], 0) + 1
                     result = grade_code(code, mission)
                     st.session_state.mission_feedback[mission["id"]] = result
-                    st.session_state.last_checked_mission = mission["id"]
                     if result["ok"]:
                         unlock_for_mission(mission)
-                        st.toast("🏆 Mission passed! New Knowledge Map tutorials unlocked!")
+                        st.toast("🏆 Mission Passed! New Knowledge Badges unlocked!")
                     st.rerun()
 
             with b2:
-                if st.button("💡 Hint", use_container_width=True, key=f"hint_{mission['id']}"):
+                if st.button("💡 Next Hint", use_container_width=True, key=f"hint_{mission['id']}"):
                     current = st.session_state.hint_levels.get(mission["id"], 0)
                     max_hints = len(mission["hints"])
                     if current < max_hints:
                         st.session_state.hint_levels[mission["id"]] = current + 1
-                        st.toast(f"💡 Unlocked Hint {current + 1}/{max_hints} below!")
+                        st.toast(f"💡 Unlocked Hint {current + 1}/{max_hints}!")
                     else:
-                        st.toast(f"💡 All {max_hints} hints are already shown below.")
+                        st.toast(f"💡 All {max_hints} hints unlocked.")
                     st.rerun()
 
             with b3:
-                if st.button("📋 Tests", use_container_width=True, key=f"tests_{mission['id']}"):
-                    st.session_state.last_checked_mission = mission["id"]
+                if st.button("📋 Show Tests", use_container_width=True, key=f"tests_{mission['id']}"):
                     st.session_state.mission_feedback.setdefault(
                         mission["id"],
                         {
@@ -3011,7 +2630,7 @@ def render_code_lab_ide() -> None:
                             "type": "info",
                             "diag_tag": "",
                             "level": "partial",
-                            "message": "Visible tests shown below. Write or refine your code, then click Run.",
+                            "message": "Public test cases listed below. Click ▶ Run Code to grade.",
                             "passed": 0,
                             "total": len(mission["public_tests"]) + len(mission["hidden_tests"]),
                             "details": [
@@ -3029,31 +2648,33 @@ def render_code_lab_ide() -> None:
                     st.rerun()
 
             with b4:
-                if st.button("↺ Reset", use_container_width=True, key=f"reset_{mission['id']}"):
+                if st.button("↺ Reset Code", use_container_width=True, key=f"reset_{mission['id']}"):
                     st.session_state.code_buffers[mission["id"]] = mission["starter_code"]
                     st.session_state.hint_levels[mission["id"]] = 0
                     st.session_state.mission_feedback.pop(mission["id"], None)
                     st.rerun()
 
-            st.markdown("#### ✅ Output Console")
+            st.markdown("#### 🖥️ Integrated Output Console")
             render_feedback_panel(feedback, mission)
 
-        # ZONE 3 (RIGHT): AI REASONING STUDIO & KNOWLEDGE BADGES (PURPLE ACCENT)
-        with right:
-            st.markdown("<div class='zone-header-purple'>✨ ZONE 3 · AI STUDIO &amp; KNOWLEDGE BADGES</div>", unsafe_allow_html=True)
-            with st.container(height=610):
+        # =====================================================================
+        # RIGHT PANE: SOCRATIC AI TUTOR & KNOWLEDGE SCAFFOLDS
+        # =====================================================================
+        with right_pane:
+            st.markdown("<div class='zone-header-purple'>✨ RIGHT · SOCRATIC AI &amp; KNOWLEDGE</div>", unsafe_allow_html=True)
+            with st.container(height=630):
                 active_thread = get_or_create_active_thread(mission["id"])
                 engine_label = get_active_engine_label()
 
                 st.markdown(
                     f"""
                     <div class='studio-banner'>
-                        <div style='font-weight:800; font-size:1.02rem; margin-bottom:4px;'>✨ Logic Bridge AI Studio</div>
-                        <div style='font-size:0.78rem; color:#EDE9FE; margin-bottom:6px;'>⚙️ {engine_label}</div>
-                        <div style='font-size:0.79rem; color:#DDD6FE;'>
-                            • Dedicated wide-screen pop-up reasoning window<br>
-                            • Visible Chain-of-Thought &amp; live streaming<br>
-                            • Saved threads, edit prompts &amp; regenerate
+                        <div style='font-weight:800; font-size:1.02rem; margin-bottom:4px;'>✨ Socratic AI Reasoning Studio</div>
+                        <div style='font-size:0.76rem; color:#EDE9FE; margin-bottom:6px;'>⚙️ {engine_label}</div>
+                        <div style='font-size:0.79rem; color:#DDD6FE; line-height:1.4;'>
+                            • Inspects your live AST code in real time<br>
+                            • Explains math logic without dumping answers<br>
+                            • 100% volatile RAM (no chat logs saved)
                         </div>
                     </div>
                     """,
@@ -3061,7 +2682,7 @@ def render_code_lab_ide() -> None:
                 )
 
                 if st.button(
-                    "✨ Open AI Studio Window",
+                    "✨ Open Full AI Studio Window",
                     type="primary",
                     use_container_width=True,
                     key=f"launch_studio_btn_{mission['id']}",
@@ -3070,22 +2691,30 @@ def render_code_lab_ide() -> None:
                     st.session_state.ai_studio_mission_id = mission["id"]
                     st.rerun()
 
-                msg_count = len(active_thread["messages"])
-                with st.container(border=True):
-                    st.markdown(f"**💬 Active Thread:** `{active_thread['title']}`")
-                    st.caption(f"{msg_count} messages · Updated: {active_thread.get('updated_at', '')}")
-                    if msg_count > 0:
-                        last_m = active_thread["messages"][-1]
-                        preview = last_m["content"].replace("\n", " ")[:135]
-                        if len(last_m["content"]) > 135:
-                            preview += "..."
-                        st.markdown(f"<span class='muted'><b>Latest:</b> {preview}</span>", unsafe_allow_html=True)
-                        if st.button("↗ Continue in AI Studio", use_container_width=True, key=f"resume_btn_{mission['id']}"):
-                            st.session_state.ai_studio_open = True
-                            st.session_state.ai_studio_mission_id = mission["id"]
+                # Quick Inline Socratic Ask Box right in the Right Pane
+                with st.form(key=f"inline_ask_{mission['id']}", clear_on_submit=True):
+                    quick_q = st.text_input(
+                        "Quick Question to AI Tutor:",
+                        placeholder="e.g., Why do we use // instead of /?",
+                    )
+                    if st.form_submit_button("💬 Ask Tutor (Inline)", use_container_width=True):
+                        if quick_q.strip():
+                            reply, thinking, eng = generate_assistant_reply_with_trace(
+                                active_thread["messages"], quick_q.strip(), mission, code, feedback
+                            )
+                            auto_title_thread_if_default(active_thread, quick_q.strip())
+                            active_thread["messages"].append({"role": "user", "content": quick_q.strip(), "timestamp": now_utc_str()})
+                            active_thread["messages"].append({"role": "assistant", "content": reply, "thinking": thinking, "engine": eng, "timestamp": now_utc_str()})
                             st.rerun()
 
-                with st.expander("📚 Concept Scaffolds (Unlocks)", expanded=True):
+                if active_thread["messages"]:
+                    last_reply = active_thread["messages"][-1]["content"]
+                    st.markdown(
+                        f"<div class='assistant-card'><div style='font-size:0.75rem; color:#A78BFA; font-weight:700; margin-bottom:4px;'>🧠 Latest AI Tutor Guidance</div>{last_reply}</div>",
+                        unsafe_allow_html=True,
+                    )
+
+                with st.expander("📚 Mission Concept Scaffolds", expanded=True):
                     for key in mission["unlocks"]:
                         unlocked = key in st.session_state.unlocked_knowledge
                         item = KNOWLEDGE_LIBRARY[key]
@@ -3103,194 +2732,70 @@ def render_code_lab_ide() -> None:
                         )
                         st.code(item["example"], language="python")
 
-                with st.expander("🧩 Common Mistakes", expanded=False):
+                with st.expander("⚠️ Common Pitfalls to Avoid", expanded=False):
                     for m in mission["common_mistakes"]:
                         st.write(f"- {m}")
 
-                with st.expander("🌐 Full Knowledge Map", expanded=False):
-                    unlocked_set = set(st.session_state.unlocked_knowledge)
-                    for key, item in KNOWLEDGE_LIBRARY.items():
-                        if key in unlocked_set:
-                            st.markdown(f"**{item['title']}** 🏆 *(Unlocked)*")
-                            st.caption(f"💡 {item['pro_tip']}")
-                        else:
-                            req_mission = get_unlock_source_label(key)
-                            st.markdown(f"**{item['title']}** 🔒 *(Pass {req_mission})*")
 
-    # Metallic Monitor Stand & Base directly below the Monitor Bezel
+# =========================================================
+# PAGE 3: INTERACTIVE KNOWLEDGE ENCYCLOPEDIA (11 STEM CONCEPTS)
+# =========================================================
+def render_knowledge_encyclopedia() -> None:
     st.markdown(
-        "<div class='monitor-hardware-chin'>LOGIC BRIDGE DISPLAY · 27-INCH STUDIO SANDBOX</div>"
-        "<div class='monitor-stand-neck'></div>"
-        "<div class='monitor-stand-base'></div>",
+        """
+        <div class='hero-container' style='padding:1.1rem 1.4rem;'>
+            <div class='hero-eyebrow'>Interactive STEM Reference · Unlocked via Coding Mastery</div>
+            <div class='hero-title' style='font-size:1.6rem;'>📚 Math-to-Code Knowledge Encyclopedia</div>
+            <p class='hero-subtitle'>Pass missions in the Windows VS Code Workspace to unlock hidden Pro-Tips across Number Theory, Algebra, Calculus, and Probability.</p>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 
-
-def render_teacher_live_checker() -> None:
-    st.subheader("Teacher Live Checker")
-    st.caption("Paste student code during class to demonstrate edge-case grading.")
-
-    mission_id = st.selectbox(
-        "Choose a checking target",
-        options=[m["id"] for m in MISSIONS],
-        format_func=lambda x: get_mission_by_id(x)["title"],
-        index=[m["id"] for m in MISSIONS].index(st.session_state.teacher_checker_mission),
-        key="teacher_checker_select",
-    )
-    st.session_state.teacher_checker_mission = mission_id
-    mission = get_mission_by_id(mission_id)
-
-    default_demo = st.session_state.teacher_live_code or mission["starter_code"]
-    teacher_code = ace_editor(
-        "Paste demonstration code here",
-        default_demo,
-        key="teacher_live_editor",
-        height=280,
-    )
-    st.session_state.teacher_live_code = teacher_code
-
-    c1, c2 = st.columns(2)
-    with c1:
-        if st.button("▶ Check Demo Code", type="primary", use_container_width=True, key="teacher_check_btn"):
-            st.session_state.teacher_live_feedback = grade_code(teacher_code, mission)
-    with c2:
-        if st.button("↺ Load Starter Code", use_container_width=True, key="teacher_load_starter"):
-            st.session_state.teacher_live_code = mission["starter_code"]
-            st.rerun()
-
-    if st.session_state.teacher_live_feedback:
-        render_feedback_panel(st.session_state.teacher_live_feedback, mission)
-
-
-def render_teacher_dashboard() -> None:
-    render_compact_subpage_header(
-        "📊 Instructor Analytics & Evaluation Dashboard",
-        "Visual learning telemetry, stage completion distribution, live code demo checker, and anonymized exports.",
-        "Instructor Access",
-    )
-
-    if not st.session_state.teacher_authenticated:
-        st.info("🔒 Enter the instructor passcode to view aggregated submissions.")
-        with st.form("teacher_login_form"):
-            pwd = st.text_input("Instructor Passcode", type="password", placeholder="Enter passcode")
-            login_btn = st.form_submit_button("Unlock Dashboard", type="primary")
-        if login_btn:
-            if pwd == TEACHER_PASSCODE:
-                st.session_state.teacher_authenticated = True
-                st.rerun()
-            else:
-                st.error("Incorrect passcode.")
-        return
-
-    top_col1, top_col2 = st.columns([4, 1])
-    with top_col2:
-        if st.button("🔒 Lock Dashboard", use_container_width=True):
-            st.session_state.teacher_authenticated = False
-            st.rerun()
-
-    records = load_submissions()
-    summary_df = summary_dataframe(records)
-
-    total_subs = len(records)
-    avg_missions = round(summary_df["Missions"].mean(), 1) if total_subs > 0 else 0.0
-    avg_ai_chats = round(summary_df["AI Chats"].mean(), 1) if total_subs > 0 else 0.0
-    avg_runs = round(summary_df["Runs"].mean(), 1) if total_subs > 0 else 0.0
-
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Total Anonymous Submissions", total_subs)
-    m2.metric("Avg Missions Passed", f"{avg_missions} / {len(MISSIONS)}")
-    m3.metric("Avg AI Studio Turns", avg_ai_chats)
-    m4.metric("Avg Sandbox Runs", avg_runs)
-
-    st.markdown("---")
-    tab1, tab2, tab3 = st.tabs(["📈 Visual Analytics & Logs", "💻 Live Checker", "⬇️ Exports & Retention"])
-
-    with tab1:
-        if not summary_df.empty:
-            ch1, ch2 = st.columns(2, gap="large")
-            with ch1:
-                st.markdown("**Stage Completion Breakdown (Number of Submissions)**")
-                stage_counts = pd.DataFrame(
-                    {
-                        "Stage": ["1. Think", "2. Pair", "3. GenAI", "4. Audit", "5. Reflect"],
-                        "Completed": [
-                            sum(1 for r in records if r.get("think_done")),
-                            sum(1 for r in records if r.get("pair_done")),
-                            sum(1 for r in records if r.get("genai_done")),
-                            sum(1 for r in records if r.get("audit_done")),
-                            sum(1 for r in records if r.get("reflect_done")),
-                        ],
-                    }
-                ).set_index("Stage")
-                st.bar_chart(stage_counts, color="#5C7CFA")
-
-            with ch2:
-                st.markdown("**Overall Progress Score Distribution**")
-                chart_data = summary_df["Progress"].value_counts().sort_index()
-                st.bar_chart(chart_data, color="#10B981")
-
-            st.markdown("**Submitted Session Records**")
-            st.dataframe(summary_df, use_container_width=True, hide_index=True)
-        else:
-            st.info("No anonymous submissions recorded yet.")
-
-    with tab2:
-        render_teacher_live_checker()
-
-    with tab3:
-        st.subheader("Download Anonymized Evidence")
-        csv_data = summary_df.to_csv(index=False).encode("utf-8")
-        json_data = json.dumps(records, ensure_ascii=False, indent=2, default=str).encode("utf-8")
-
-        c1, c2 = st.columns(2)
-        with c1:
-            st.download_button(
-                "⬇️ Download Submission Summary (CSV)",
-                data=csv_data,
-                file_name="submission_summary.csv",
-                mime="text/csv",
-                use_container_width=True,
+    unlocked_set = set(st.session_state.unlocked_knowledge)
+    cols = st.columns(3, gap="medium")
+    for idx, (key, item) in enumerate(KNOWLEDGE_LIBRARY.items()):
+        unlocked = key in unlocked_set
+        with cols[idx % 3]:
+            border_color = "#10B981" if unlocked else "#334155"
+            status_badge = "🏆 UNLOCKED" if unlocked else f"🔒 Pass {get_unlock_source_label(key)}"
+            pro_tip_block = (
+                f"<div style='margin-top:8px; padding:8px; border-radius:8px; background:rgba(16,185,129,0.14); color:#6EE7B7; font-size:0.82rem;'><b>💡 Pro Tip:</b> {item['pro_tip']}</div>"
+                if unlocked
+                else f"<div style='margin-top:8px; padding:8px; border-radius:8px; background:rgba(148,163,184,0.1); color:#94A3B8; font-size:0.8rem;'>🔒 Complete <b>{get_unlock_source_label(key)}</b> in the Workspace to reveal the Pro Tip.</div>"
             )
-        with c2:
-            st.download_button(
-                "⬇️ Download Full Evidence Archive (JSON)",
-                data=json_data,
-                file_name="evidence_archive.json",
-                mime="application/json",
-                use_container_width=True,
+            st.markdown(
+                f"""
+                <div class='pillar-card' style='border-top: 4px solid {border_color}; margin-bottom: 14px;'>
+                    <div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;'>
+                        <span style='font-size:0.72rem; font-weight:700; color:#38BDF8; text-transform:uppercase;'>{item['category']}</span>
+                        <span class='mini-tag'>{status_badge}</span>
+                    </div>
+                    <div class='pillar-title'>{item['title']}</div>
+                    <div class='pillar-desc'>{item['body']}</div>
+                    {pro_tip_block}
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
-
-        st.markdown("---")
-        st.subheader("Data Retention & Compliance Controls")
-        st.session_state.confirm_purge = st.checkbox(
-            "I have backed up the data and want to permanently delete all stored records.",
-            value=st.session_state.confirm_purge,
-        )
-        if st.button(
-            "🗑️ Delete All Stored Records",
-            disabled=not st.session_state.confirm_purge,
-        ):
-            clear_all_submissions()
-            st.session_state.confirm_purge = False
-            st.success("All stored submission records have been permanently deleted.")
-            st.rerun()
+            st.code(item["example"], language="python")
 
 
 # =========================================================
-# MAIN
+# MAIN ENTRYPOINT
 # =========================================================
 def main() -> None:
     init_session()
-    render_sidebar()
+    render_opening_splash_once()
+    render_top_app_navbar()
 
     page = st.session_state.page
-
-    if page == "1. Home":
+    if page == PAGES[0]:
         render_home()
-    elif page == "2. Learning Workspace":
+    elif page == PAGES[1]:
         render_workspace()
-    elif page == "3. Teacher Dashboard":
-        render_teacher_dashboard()
+    elif page == PAGES[2]:
+        render_knowledge_encyclopedia()
     else:
         render_home()
 
