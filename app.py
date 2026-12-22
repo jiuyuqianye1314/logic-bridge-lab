@@ -120,7 +120,7 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
         ],
         "simple_rule": "For w in 0 .. weeks - 1: add (start + w * step) to total",
         "formal_latex": r"d_k = a_0 + (k - 1)\Delta, \quad S_n = \sum_{k=1}^{n} d_k = \frac{n}{2}\left(2a_0 + (n - 1)\Delta\right)",
-        "watch_out": "Week 1 adds `start + 0 * step` (not `1 * step`), and `weeks == 0` must return `0`.",
+        "watch_out": "Week 1 adds start + 0 * step (not 1 * step), and weeks == 0 must return 0.",
         "function_name": "total_deposits",
         "starter_code": """def total_deposits(start, step, weeks):
     # Stage: Mathematical Logic -> Algorithmic Decomposition -> Python Implementation
@@ -144,9 +144,9 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
             "tags": ["Boundary differs (w=1..weeks vs 0..weeks-1)", "Variable role differs"],
         },
         "hints": [
-            "In Python `range(weeks)` starts at `w = 0`, which corresponds to Week 1 (`start + 0 * step`).",
-            "Update `total = total + (start + w * step)` inside the `for` loop.",
-            "Check `weeks == 0`: the loop runs zero times and `total` stays `0`.",
+            "In Python range(weeks) starts at w = 0, which corresponds to Week 1 (start + 0 * step).",
+            "Update total = total + (start + w * step) inside the for loop.",
+            "Check weeks == 0: the loop runs zero times and total stays 0.",
         ],
     },
     {
@@ -166,7 +166,7 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
         ],
         "simple_rule": "If km <= 0 -> 0 | Elif km <= 2 -> 30 | Else -> 30 + 8 * (km - 2)",
         "formal_latex": r"F(d) = \begin{cases} 0 & d \le 0 \\ 30 & 0 < d \le 2 \\ 30 + 8(d - 2) & d > 2 \end{cases}",
-        "watch_out": "Only extra kilometers above 2 km are multiplied by `$8`, not the entire distance `km`.",
+        "watch_out": "Only extra kilometers above 2 km are multiplied by $8, not the entire distance km.",
         "function_name": "tiered_fare",
         "starter_code": """def tiered_fare(km):
     # Example: km=5 -> 30 + 8 * (5 - 2) = 54
@@ -188,9 +188,9 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
             "tags": ["Boundary differs (km == 2)", "Marginal subtraction missing"],
         },
         "hints": [
-            "Guard `if km <= 0: return 0` first.",
-            "Use `elif km <= 2: return 30` so `km == 2` stays in the flat bracket.",
-            "For `km > 2`, subtract the base 2 km: `30 + 8 * (km - 2)`.",
+            "Guard if km <= 0: return 0 first.",
+            "Use elif km <= 2: return 30 so km == 2 stays in the flat bracket.",
+            "For km > 2, subtract the base 2 km: 30 + 8 * (km - 2).",
         ],
     },
     {
@@ -210,7 +210,7 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
         ],
         "simple_rule": "While b != 0: update (a, b) = (b, a % b)  |  Return a",
         "formal_latex": r"\gcd(a, b) = \gcd(b, a \bmod b), \quad \text{base case: } \gcd(a, 0) = a",
-        "watch_out": "Update `a` and `b` together (`a, b = b, a % b`) so `a` is not overwritten before `a % b`.",
+        "watch_out": "Update a and b together (a, b = b, a % b) so a is not overwritten before a % b.",
         "function_name": "share_candies",
         "starter_code": """def share_candies(a, b):
     # Example: share_candies(12, 8) -> 4
@@ -232,9 +232,9 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
             "tags": ["Variable overwrite order differs", "Return variable differs"],
         },
         "hints": [
-            "Loop while `b != 0` so zero inputs like `(9, 0)` exit immediately.",
-            "Use Python simultaneous tuple assignment: `a, b = b, a % b`.",
-            "Once `b == 0`, the greatest common divisor is stored in `a`.",
+            "Loop while b != 0 so zero inputs like (9, 0) exit immediately.",
+            "Use Python simultaneous tuple assignment: a, b = b, a % b.",
+            "Once b == 0, the greatest common divisor is stored in a.",
         ],
     },
     {
@@ -253,7 +253,7 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
         ],
         "simple_rule": "If len(tokens) < 2 -> 0.0  |  Else count pairs with (tokens[i] + tokens[j]) % 2 == 0",
         "formal_latex": r"P(\text{even sum}) = \frac{|\{(i, j) : 0 \le i < j < n,\ (t_i + t_j) \bmod 2 = 0\}|}{\binom{n}{2}}",
-        "watch_out": "Check `len(tokens) < 2` first so empty or 1-token lists never divide by zero.",
+        "watch_out": "Check len(tokens) < 2 first so empty or 1-token lists never divide by zero.",
         "function_name": "even_pair_probability",
         "starter_code": """def even_pair_probability(tokens):
     # Example: [1, 2, 3] -> 1 even-sum pair out of 3 -> 0.33
@@ -277,9 +277,9 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
             "tags": ["Boundary differs (j starts at 0 vs i + 1)", "Zero-length guard missing"],
         },
         "hints": [
-            "Start the inner loop at `j = i + 1` so each pair `(i, j)` is counted once with `i < j`.",
-            "Track both `total_pairs += 1` and `even_pairs += 1` when `(tokens[i] + tokens[j]) % 2 == 0`.",
-            "Use `round(even_pairs / total_pairs, 2)` for the return value.",
+            "Start the inner loop at j = i + 1 so each pair (i, j) is counted once with i < j.",
+            "Track both total_pairs += 1 and even_pairs += 1 when (tokens[i] + tokens[j]) % 2 == 0.",
+            "Use round(even_pairs / total_pairs, 2) for the return value.",
         ],
     },
     {
@@ -299,7 +299,7 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
         ],
         "simple_rule": "If len(scores) == 0 -> True  |  Else sum(scores) / len(scores) >= 50",
         "formal_latex": r"\Phi(S) \equiv (|S| > 0) \implies \left(\frac{1}{|S|}\sum_{x \in S} x \ge 50\right)",
-        "watch_out": "An empty list `[]` has no failing scores, so it must return `True` without dividing by zero.",
+        "watch_out": "An empty list [] has no failing scores, so it must return True without dividing by zero.",
         "function_name": "audit_score_rule",
         "starter_code": """def audit_score_rule(scores):
     # Example: [] -> True, [60, 40] -> True, [30, 40] -> False
@@ -321,9 +321,9 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
             "tags": ["Boundary differs (> 50 vs >= 50)", "Empty list guard missing"],
         },
         "hints": [
-            "Handle `if len(scores) == 0: return True` before dividing by `len(scores)`.",
-            "Compute `avg = sum(scores) / len(scores)`.",
-            "Use `>= 50` so an exact average of `50.0` passes.",
+            "Handle if len(scores) == 0: return True before dividing by len(scores).",
+            "Compute avg = sum(scores) / len(scores).",
+            "Use >= 50 so an exact average of 50.0 passes.",
         ],
     },
 ]
@@ -734,59 +734,124 @@ def evaluate_task_in_ram(code: str, task: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # =========================================================
-# SOCRATIC ORANGE CAT AI AGENT (SESSION-ONLY, NO FREE-FORM DUMPING)
+# BASE44 "AI STUDIO" SOCRATIC TUTOR RESPONSE GENERATOR (RAM-ONLY)
 # =========================================================
-def agent_reply(intent: str, task: Dict[str, Any], code: str, mode: str, role: str) -> str:
+def build_socratic_studio_reply(prompt_text: str, task: Dict[str, Any], code: str, mode: str, role: str) -> Dict[str, str]:
     """
-    Socratic Orange Cat AI Agent placeholder.
-    Returns one concise bordered scaffold response ending with a check-in question.
+    Generate a structured pedagogical reply matching the Base44 AI Studio format:
+    clear paragraphs + bullet points, plain-English math-to-Python reasoning,
+    NO full copy-paste code dump, ending with a concrete check-in question.
     """
     think_inputs = st.session_state.think_inputs.get(task["id"], "").strip()
     think_step = st.session_state.think_step.get(task["id"], "").strip()
     think_stop = st.session_state.think_stop.get(task["id"], "").strip()
     feedback = st.session_state.task_feedback.get(task["id"])
+    lower_q = prompt_text.lower()
 
-    if intent == "Check my math logic":
-        plan_note = (
-            f"Your Think plan notes state update: <code>{html_lib.escape(think_step)}</code> and stopping rule: <code>{html_lib.escape(think_stop)}</code>."
-            if (think_step or think_stop)
-            else f"Your Think plan lists inputs <code>{html_lib.escape(think_inputs or 'not specified yet')}</code>."
+    has_todo_or_pass = ("TODO" in code) or bool(re.search(r"^\s*pass\s*$", code, re.M))
+    has_return = "return " in code
+    pub_case = task["public_tests"][0]["input"]
+    edge_case = task["hidden_tests"][0]["input"]
+
+    if "diagnose" in lower_q or "error" in lower_q or "logic" in lower_q:
+        if feedback and feedback.get("callout"):
+            l1, l2 = feedback["callout"]
+            intro = (
+                f"In <b>{html_lib.escape(mode)}</b> (supporting your <b>{html_lib.escape(role)}</b> lens), "
+                f"your last sandbox execution surfaced a specific math-to-code mismatch rather than a syntax mystery."
+            )
+            bullets = [
+                f"<b>Diagnostic signal:</b> {html_lib.escape(l1)}",
+                f"<b>Structural root cause:</b> {html_lib.escape(l2)}",
+                f"<b>Plan alignment:</b> Compare your editor update against your Think plan (<code>{html_lib.escape(think_step or task['simple_rule'])}</code>).",
+            ]
+            closing = (
+                f"If you trace <code>{html_lib.escape(task['function_name'])}{html_lib.escape(str(edge_case))}</code> "
+                f"step by step before hitting <code>return</code>, which exact line produces the unexpected state?"
+            )
+        elif has_todo_or_pass:
+            intro = (
+                f"Looking at your live editor for <code>{html_lib.escape(task['function_name'])}</code>, the function skeleton "
+                f"is still waiting for your core state transition to replace the starter placeholder."
+            )
+            bullets = [
+                f"<b>Inputs identified:</b> <code>{html_lib.escape(think_inputs or task['simulated_peer']['inputs'])}</code>.",
+                f"<b>Target transition rule:</b> Translate <code>{html_lib.escape(task['simple_rule'])}</code> into Python control flow.",
+                f"<b>Return contract:</b> Ensure every execution path ends with an explicit <code>return</code> value rather than <code>None</code>.",
+            ]
+            closing = (
+                f"Before writing syntax, what value should <code>{html_lib.escape(task['function_name'])}{html_lib.escape(str(pub_case))}</code> "
+                f"produce after the very first step?"
+            )
+        else:
+            intro = (
+                f"Your current editor code defines a complete execution path for <code>{html_lib.escape(task['function_name'])}</code> "
+                f"with {'an explicit return statement' if has_return else 'a missing return path'}."
+            )
+            bullets = [
+                f"<b>Loop / branch invariant:</b> Verify your step update matches <code>{html_lib.escape(task['simple_rule'])}</code>.",
+                f"<b>Off-by-one check:</b> Confirm whether your first iteration starts at index <code>0</code> or <code>1</code>.",
+                f"<b>Stopping condition:</b> Check your Think rule (<code>{html_lib.escape(think_stop or task['simulated_peer']['stopping_condition'])}</code>).",
+            ]
+            closing = (
+                f"What happens when you test the boundary input <code>{html_lib.escape(str(edge_case))}</code>? Does your loop or guard handle it immediately?"
+            )
+
+    elif "boundary" in lower_q or "edge" in lower_q or "zero" in lower_q or "empty" in lower_q:
+        intro = (
+            f"Boundary cases are where mathematical notation and Python runtime behavior diverge most often in "
+            f"<b>{html_lib.escape(task['short_title'])}</b>."
         )
-        return (
-            f"<b>{html_lib.escape(mode)} · Math Logic Check ({html_lib.escape(role)}):</b> {plan_note} "
-            f"Compare your state update against the boundary input <code>{html_lib.escape(str(task['hidden_tests'][0]['input']))}</code> "
-            f"and remember: {html_lib.escape(task['watch_out'])}<br><br>"
-            f"<b>Check-in question:</b> What exact value should <code>{html_lib.escape(task['function_name'])}{html_lib.escape(str(task['hidden_tests'][0]['input']))}</code> return before any loop or division runs?"
+        bullets = [
+            f"<b>Critical edge test:</b> Consider what happens on <code>{html_lib.escape(task['function_name'])}{html_lib.escape(str(edge_case))}</code> and <code>{html_lib.escape(str(task['hidden_tests'][1]['input']))}</code>.",
+            f"<b>Domain guard pitfall:</b> {html_lib.escape(task['watch_out'])}",
+            "<b>Why automated tests catch this:</b> Hidden boundary cases run after public examples to verify zero-division safety and inclusive bounds (<code>&lt;=</code> vs <code>&lt;</code>).",
+        ]
+        closing = (
+            f"What happens when one input is <code>0</code> or empty? Does your loop still run, or does a guard return early?"
         )
 
-    if intent == "Give a hint without code":
+    else:
         hint_idx = st.session_state.cat_hint_cursor.get(task["id"], 0) % len(task["hints"])
         st.session_state.cat_hint_cursor[task["id"]] = hint_idx + 1
-        return (
-            f"<b>{html_lib.escape(mode)} · ZPD Socratic Clue (No Full Code):</b> {html_lib.escape(task['hints'][hint_idx])}<br><br>"
-            f"<b>Check-in question:</b> If you trace <code>{html_lib.escape(str(task['public_tests'][0]['input']))}</code> by hand using that clue, what is the value right before <code>return</code>?"
+        intro = (
+            f"Here is a scoped ZPD clue in <b>{html_lib.escape(mode)}</b> to bridge your mathematical reasoning "
+            f"into Python without handing over the implementation:"
+        )
+        bullets = [
+            f"<b>Key decomposition clue:</b> {html_lib.escape(task['hints'][hint_idx])}",
+            f"<b>Plain-English step rule:</b> <code>{html_lib.escape(task['simple_rule'])}</code>",
+            f"<b>Watch out for:</b> {html_lib.escape(task['watch_out'])}",
+        ]
+        closing = (
+            f"If you trace <code>{html_lib.escape(str(pub_case))}</code> by hand using that clue, what is the exact value right before <code>return</code>?"
         )
 
-    # Intent: "Explain this error"
-    if feedback and feedback.get("callout"):
-        line1, line2 = feedback["callout"]
-        return (
-            f"<b>{html_lib.escape(mode)} · Diagnostic Scaffold:</b> {html_lib.escape(line1)} {html_lib.escape(line2)}<br><br>"
-            "<b>Check-in question:</b> Which line number in your right-hand editor controls that condition or variable update?"
-        )
-
-    if code.strip() == task["starter_code"].strip():
-        return (
-            f"<b>{html_lib.escape(mode)} · Readiness Check:</b> You have not run modified code yet, so no runtime error has occurred. "
-            f"Start by translating <code>{html_lib.escape(task['simple_rule'])}</code> into Python and click <b>Run Code &amp; Verify Tests</b>.<br><br>"
-            "<b>Check-in question:</b> Which decomposed step will you write first inside the function body?"
-        )
-
-    return (
-        f"<b>{html_lib.escape(mode)} · Sandbox Status:</b> Your last run had no syntax or runtime errors! "
-        f"Next, verify that <code>{html_lib.escape(task['function_name'])}</code> handles <code>{html_lib.escape(str(task['hidden_tests'][1]['input']))}</code> cleanly.<br><br>"
-        "<b>Check-in question:</b> Can you explain in one sentence why your loop or conditional terminates on every valid input?"
+    bullet_html = "".join(f"<li>{b}</li>" for b in bullets)
+    body_html = (
+        f"<p style='margin:0 0 0.55rem 0;'>{intro}</p>"
+        f"<ul style='margin:0 0 0.55rem 1.15rem; padding:0;'>{bullet_html}</ul>"
+        f"<p style='margin:0;'>{closing}</p>"
     )
+    scope_note = (
+        f"Scoped via {mode} ({role} lens) · Read current task spec, Think notes, and live editor buffer in RAM "
+        f"with Socratic guard ON (full solution withheld)."
+    )
+    plain_copy = f"{intro}\n" + "\n".join(f"- {re.sub('<[^<]+?>', '', b)}" for b in bullets) + f"\n{re.sub('<[^<]+?>', '', closing)}"
+    return {
+        "html": body_html,
+        "scope": scope_note,
+        "plain": plain_copy,
+    }
+
+
+def submit_studio_prompt(task: Dict[str, Any], prompt_text: str) -> None:
+    """Trigger the visible loading state and append a Socratic reply in volatile RAM."""
+    cleaned = prompt_text.strip()
+    if not cleaned:
+        return
+    st.session_state.cat_pending_prompt[task["id"]] = cleaned
+    st.session_state.cat_is_thinking[task["id"]] = True
 
 
 # =========================================================
@@ -808,11 +873,15 @@ def init_session_state() -> None:
         "think_submitted": {t["id"]: False for t in PROTOTYPE_TASKS},
         "srl_contract_ack": False,
         "think_timer_start": None,
-        # Standing Orange Cat AI Agent state
+        # Standing Orange Cat AI Agent / AI Studio state
         "cat_agent_open": False,
         "agent_mode": "ChatGPT Logic Mode",
         "cat_responses": {t["id"]: [] for t in PROTOTYPE_TASKS},
         "cat_hint_cursor": {t["id"]: 0 for t in PROTOTYPE_TASKS},
+        "cat_is_thinking": {t["id"]: False for t in PROTOTYPE_TASKS},
+        "cat_pending_prompt": {t["id"]: "" for t in PROTOTYPE_TASKS},
+        "cat_show_scope": {t["id"]: False for t in PROTOTYPE_TASKS},
+        "cat_copied_notice": {t["id"]: False for t in PROTOTYPE_TASKS},
         # Audit & Reflect state
         "audit_checks": {
             "zero_index": False,
@@ -837,7 +906,7 @@ def reset_ram_session() -> None:
 
 
 # =========================================================
-# BASE44-INSPIRED TYPOGRAPHY, VS CODE SHELL & CONTRAST CSS
+# BASE44-INSPIRED TYPOGRAPHY, AI STUDIO & VS CODE SHELL CSS
 # =========================================================
 def inject_global_styles() -> None:
     st.markdown(
@@ -876,7 +945,7 @@ def inject_global_styles() -> None:
             color: #cbd5e1 !important;
         }
 
-        /* Top Zero-Data Ethics Status Bar (Fully Visible, Never Clipped) */
+        /* Top Zero-Data Ethics Status Bar */
         .ethics-top-bar {
             display: flex;
             align-items: center;
@@ -950,7 +1019,7 @@ def inject_global_styles() -> None:
             letter-spacing: 0.06em;
         }
 
-        /* Top 56px Stage Rail */
+        /* Top Stage Rail */
         .stage-rail-wrap {
             background: rgba(17, 24, 39, 0.88);
             border: 1px solid rgba(148, 163, 184, 0.24);
@@ -962,9 +1031,40 @@ def inject_global_styles() -> None:
 
         /* Scrollable Workbench Containers */
         [data-testid="stVerticalBlockBorderWrapper"] {
-            background: rgba(17, 24, 39, 0.72) !important;
+            background: rgba(17, 24, 39, 0.76) !important;
             border: 1px solid rgba(148, 163, 184, 0.22) !important;
             border-radius: 16px !important;
+        }
+
+        /* FIX 1: High-Contrast Navy Rule Callout Box (Replaces Unreadable Dark-on-Blue Box) */
+        .rule-callout-navy {
+            background: #0f172a !important;
+            border: 1px solid #38bdf8 !important;
+            border-left: 4px solid #38bdf8 !important;
+            border-radius: 12px !important;
+            padding: 0.8rem 0.95rem !important;
+            margin: 0.65rem 0 0.75rem 0 !important;
+            box-shadow: 0 6px 18px rgba(2, 6, 23, 0.45) !important;
+            color: #f8fafc !important;
+            font-size: 0.87rem !important;
+            line-height: 1.5 !important;
+        }
+        .rule-callout-navy p,
+        .rule-callout-navy span,
+        .rule-callout-navy div {
+            color: #f8fafc !important;
+        }
+        .rule-callout-navy b {
+            color: #7dd3fc !important;
+        }
+        .rule-callout-navy code {
+            background: #1e293b !important;
+            color: #e0f2fe !important;
+            border: 1px solid #334155 !important;
+            padding: 0.14rem 0.42rem !important;
+            border-radius: 6px !important;
+            font-family: "JetBrains Mono", monospace !important;
+            font-size: 0.82rem !important;
         }
 
         /* Light Cards, Tables, Expanders, Popovers & Dialogs -> Explicit Dark Text (#0f172a) */
@@ -1158,11 +1258,192 @@ def inject_global_styles() -> None:
         }
 
         /* =========================================================
-           REALISTIC VS CODE EDITOR SHELL (BASE44 REFERENCE QUALITY)
+           FIX 2: BASE44 "AI STUDIO" EXPANDED ORANGE CAT AGENT UI
+           ========================================================= */
+        .ai-studio-header {
+            background: #131826;
+            border: 1px solid #2a3346;
+            border-radius: 14px 14px 0 0;
+            padding: 0.65rem 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .ai-studio-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .ai-studio-sparkle {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(129, 140, 248, 0.18);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            color: #a5b4fc !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+        .ai-studio-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #f8fafc !important;
+            line-height: 1.1;
+        }
+        .ai-studio-sub {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: #94a3b8 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 2px;
+        }
+        .ai-studio-toolbar {
+            background: #111623;
+            border-left: 1px solid #2a3346;
+            border-right: 1px solid #2a3346;
+            border-bottom: 1px solid #2a3346;
+            padding: 0.42rem 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 0.55rem;
+        }
+        .socratic-guard-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0.18rem 0.58rem;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #6ee7b7 !important;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.69rem;
+            font-weight: 700;
+        }
+        .session-counter-pill {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.69rem;
+            color: #cbd5e1 !important;
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 0.18rem 0.55rem;
+            border-radius: 8px;
+        }
+        .ai-studio-welcome {
+            background: #151b2b;
+            border: 1px solid #2b354b;
+            border-radius: 14px;
+            padding: 0.85rem 0.95rem;
+            color: #e2e8f0 !important;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            margin-bottom: 0.55rem;
+        }
+        .ai-studio-thinking {
+            background: #151b2b;
+            border: 1px solid #3b4863;
+            border-radius: 12px;
+            padding: 0.7rem 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #e2e8f0 !important;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin: 0.55rem 0;
+        }
+        .ai-studio-spinner {
+            width: 15px;
+            height: 15px;
+            border: 2px solid #475569;
+            border-top-color: #67e8f9;
+            border-radius: 50%;
+            animation: studioSpin 0.85s linear infinite;
+            flex-shrink: 0;
+        }
+        @keyframes studioSpin {
+            to { transform: rotate(360deg); }
+        }
+        .ai-user-bubble {
+            background: #1e293b;
+            border: 1px solid #3b4863;
+            border-radius: 12px 12px 4px 12px;
+            padding: 0.5rem 0.8rem;
+            color: #f8fafc !important;
+            font-size: 0.83rem;
+            font-weight: 600;
+            margin: 0.45rem 0;
+            text-align: right;
+        }
+        .ai-tutor-card {
+            background: #141a29;
+            border: 1px solid #2e384f;
+            border-radius: 14px;
+            padding: 0.85rem 0.95rem;
+            margin: 0.45rem 0;
+            color: #f1f5f9 !important;
+        }
+        .ai-tutor-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.35rem;
+            border-bottom: 1px solid #263045;
+        }
+        .ai-tutor-label {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #818cf8 !important;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .ai-tutor-guard-tag {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.66rem;
+            color: #6ee7b7 !important;
+        }
+        .ai-tutor-body,
+        .ai-tutor-body p,
+        .ai-tutor-body li {
+            color: #f1f5f9 !important;
+            font-size: 0.83rem !important;
+            line-height: 1.52 !important;
+        }
+        .ai-tutor-body b {
+            color: #ffffff !important;
+        }
+        .ai-tutor-body code {
+            background: #1e293b !important;
+            color: #67e8f9 !important;
+            padding: 0.08rem 0.32rem !important;
+            border-radius: 4px !important;
+            font-family: "JetBrains Mono", monospace !important;
+            font-size: 0.78rem !important;
+        }
+        .ai-studio-input-hint {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.69rem;
+            color: #94a3b8 !important;
+            margin-top: 0.25rem;
+        }
+
+        /* =========================================================
+           REALISTIC VS CODE EDITOR SHELL + TOOLBAR PLAY ICON (FIX 3)
            ========================================================= */
         .vscode-window-shell {
             background: #1e1e1e;
             border: 1px solid #333333;
+            border-bottom: none;
             border-radius: 12px 12px 0 0;
             overflow: hidden;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
@@ -1173,8 +1454,8 @@ def inject_global_styles() -> None:
             justify-content: space-between;
             background: #181818;
             border-bottom: 1px solid #2b2b2b;
-            padding: 0.36rem 0.75rem;
-            font-size: 0.75rem;
+            padding: 0.34rem 0.75rem;
+            font-size: 0.74rem;
             color: #cccccc !important;
         }
         .vscode-traffic {
@@ -1201,19 +1482,23 @@ def inject_global_styles() -> None:
             gap: 14px;
             background: #181818;
             border-bottom: 1px solid #2b2b2b;
-            padding: 0.24rem 0.85rem;
-            font-size: 0.73rem;
+            padding: 0.22rem 0.85rem;
+            font-size: 0.72rem;
             color: #b3b3b3 !important;
         }
         .vscode-menubar span {
             color: #b3b3b3 !important;
         }
-        .vscode-tabbar {
+        .vscode-tabbar-strip {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             background: #181818;
+            border: 1px solid #333333;
+            border-top: none;
             border-bottom: 1px solid #2b2b2b;
-            font-size: 0.76rem;
+            padding-right: 0.5rem;
+            font-size: 0.75rem;
         }
         .vscode-tab-active {
             display: inline-flex;
@@ -1222,7 +1507,7 @@ def inject_global_styles() -> None:
             background: #1e1e1e;
             border-top: 2px solid #3794ff;
             border-right: 1px solid #2b2b2b;
-            padding: 0.34rem 0.9rem;
+            padding: 0.32rem 0.85rem;
             color: #ffffff !important;
             font-weight: 600;
         }
@@ -1245,8 +1530,10 @@ def inject_global_styles() -> None:
         }
         .vscode-breadcrumb {
             background: #1e1e1e;
+            border-left: 1px solid #333333;
+            border-right: 1px solid #333333;
             border-bottom: 1px solid #2a2a2a;
-            padding: 0.22rem 0.85rem;
+            padding: 0.2rem 0.85rem;
             font-family: "JetBrains Mono", monospace;
             font-size: 0.71rem;
             color: #9ca3af !important;
@@ -1257,8 +1544,7 @@ def inject_global_styles() -> None:
             background: #181818;
             border: 1px solid #2b2b2b;
             border-right: none;
-            border-radius: 0 0 0 0;
-            height: 278px;
+            height: 318px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1282,7 +1568,7 @@ def inject_global_styles() -> None:
             background: #1e1e1e;
             border-top: 1px solid #2b2b2b;
             border-bottom: 1px solid #2b2b2b;
-            height: 278px;
+            height: 318px;
             padding: 0.62rem 0.45rem 0.62rem 0.2rem;
             text-align: right;
             font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
@@ -1623,7 +1909,16 @@ def render_student_think_stage(task: Dict[str, Any]) -> None:
     st.markdown("**Concrete Everyday Example**")
     st.table(task["example_table"])
 
-    st.info(f"**Plain-English Step Rule:** `{task['simple_rule']}`\n\n**Watch out for:** {task['watch_out']}")
+    # FIX 1: High-contrast dark navy callout box with crisp white/cyan text
+    st.markdown(
+        f"""
+        <div class='rule-callout-navy'>
+            <p style='margin:0 0 0.4rem 0;'><b>Plain-English Step Rule:</b> <code>{html_lib.escape(task['simple_rule'])}</code></p>
+            <p style='margin:0;'><b>Watch out for:</b> {html_lib.escape(task['watch_out'])}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     with st.expander("Formal Mathematical Specification (Optional)", expanded=False):
         st.latex(task["formal_latex"])
@@ -1754,7 +2049,7 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
             st.rerun()
         return
 
-    # Preserved Standing Orange Cat AI Agent Dedicated Card
+    # Preserved Standing Orange Cat AI Agent Dedicated Card (Unchanged Standing By State)
     cat_uri = _load_asset_image_base64("assets/cat_stand.jpg")
     if cat_uri:
         cat_img = f"<img src='{cat_uri}' alt='Standing Orange Cat AI Agent' class='cat-photo' />"
@@ -1762,79 +2057,207 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
         cat_img = "<div class='cat-fallback'>🐱</div>"
 
     is_open = st.session_state.cat_agent_open
-    status_badge = f"AI Agent · {st.session_state.agent_mode}" if is_open else "AI Agent · Standing By"
-
-    st.markdown(
-        f"""
-        <div class='cat-card'>
-            <div class='cat-photo-frame'>{cat_img}</div><br>
-            <span class='cat-status-pill'>{html_lib.escape(status_badge)}</span>
-            <div style='font-size:0.86rem; font-weight:700; color:#0f172a; margin-top:0.25rem;'>
-                Orange Cat Socratic Tutor (ZPD Scaffold)
-            </div>
-            <div style='font-size:0.75rem; color:#334155; margin-top:0.2rem;'>
-                Agent conversation is session-only and never saved or transmitted.
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
     if not is_open:
+        st.markdown(
+            f"""
+            <div class='cat-card'>
+                <div class='cat-photo-frame'>{cat_img}</div><br>
+                <span class='cat-status-pill'>AI Agent · Standing By</span>
+                <div style='font-size:0.86rem; font-weight:700; color:#0f172a; margin-top:0.25rem;'>
+                    Orange Cat Socratic Tutor (ZPD Scaffold)
+                </div>
+                <div style='font-size:0.75rem; color:#334155; margin-top:0.2rem;'>
+                    Agent conversation is session-only and never saved or transmitted.
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         if st.button("🐱 Open Cat Agent", type="primary", use_container_width=True):
             st.session_state.cat_agent_open = True
             st.rerun()
         return
 
-    if st.button("Collapse Cat Agent to Standing Idle", use_container_width=True):
-        st.session_state.cat_agent_open = False
-        st.rerun()
+    # =========================================================
+    # FIX 2: EXPANDED ORANGE CAT AGENT -> BASE44 "AI STUDIO" UI
+    # =========================================================
+    responses = st.session_state.cat_responses.get(task["id"], [])
+    msg_count = len(responses)
 
+    st.markdown(
+        f"""
+        <div class='ai-studio-header'>
+            <div class='ai-studio-title-wrap'>
+                <div class='ai-studio-sparkle'>✦</div>
+                <div>
+                    <div class='ai-studio-title'>AI studio</div>
+                    <div class='ai-studio-sub'>BRIDGE {html_lib.escape(task['short_title'].upper())}</div>
+                </div>
+            </div>
+            <span class='socratic-guard-pill'>◎ socratic guard on</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # Top Control Bar: + new session | session counter | clear | collapse (X)
+    tc1, tc2, tc3, tc4 = st.columns([1.25, 1.45, 0.45, 0.45], gap="small")
+    with tc1:
+        if st.button("+ new session", key=f"studio_new_{task['id']}", use_container_width=True):
+            st.session_state.cat_responses[task["id"]] = []
+            st.session_state.cat_show_scope[task["id"]] = False
+            st.session_state.cat_copied_notice[task["id"]] = False
+            st.rerun()
+    with tc2:
+        st.markdown(
+            f"<div class='session-counter-pill' style='text-align:center; padding:0.42rem 0.4rem;'>New session · {msg_count} msg</div>",
+            unsafe_allow_html=True,
+        )
+    with tc3:
+        if st.button("🗑", key=f"studio_clear_{task['id']}", help="Clear session messages in RAM", use_container_width=True):
+            st.session_state.cat_responses[task["id"]] = []
+            st.rerun()
+    with tc4:
+        if st.button("✕", key=f"studio_close_{task['id']}", help="Collapse to standing Orange Cat", use_container_width=True):
+            st.session_state.cat_agent_open = False
+            st.rerun()
+
+    # Compact Cognitive Scaffold Mode Selector
     selected_mode = st.selectbox(
         "Cognitive Scaffold Mode",
         options=["ChatGPT Logic Mode", "Gemini Debug Mode", "Auditor Mode"],
         index=["ChatGPT Logic Mode", "Gemini Debug Mode", "Auditor Mode"].index(st.session_state.agent_mode),
         key=f"cat_mode_{task['id']}",
+        label_visibility="collapsed",
     )
     if selected_mode != st.session_state.agent_mode:
         st.session_state.agent_mode = selected_mode
         st.rerun()
 
-    st.caption("Structured Socratic Intents (prevents full-code answer dumping):")
-    b1, b2, b3 = st.columns(3, gap="small")
-    intents = ["Check my math logic", "Give a hint without code", "Explain this error"]
-    for col, intent_label in zip([b1, b2, b3], intents):
-        with col:
-            if st.button(intent_label, key=f"intent_{task['id']}_{intent_label}", use_container_width=True):
-                code = st.session_state.code_buffers.get(task["id"], task["starter_code"])
-                reply = agent_reply(
-                    intent_label,
-                    task,
-                    code,
-                    st.session_state.agent_mode,
-                    st.session_state.active_role,
-                )
-                st.session_state.cat_responses[task["id"]].append(
-                    {"intent": intent_label, "mode": st.session_state.agent_mode, "body": reply}
-                )
+    # Welcome Card + 3 Full-Width Dark Suggestion Buttons (when empty)
+    if msg_count == 0 and not st.session_state.cat_is_thinking.get(task["id"], False):
+        st.markdown(
+            """
+            <div class='ai-studio-welcome'>
+                Ask about mathematics or programming. The tutor sees your current mission,
+                your Think and Pair notes, and your live editor code — and it will guide rather
+                than hand over the answer.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        suggestions = [
+            "Diagnose the logic in my current editor code",
+            "Give me a Socratic hint for this task without full code",
+            "Explain boundary/edge cases in my current code",
+        ]
+        for idx, sug in enumerate(suggestions):
+            if st.button(sug, key=f"studio_sug_{task['id']}_{idx}", use_container_width=True):
+                submit_studio_prompt(task, sug)
                 st.rerun()
 
-    responses = st.session_state.cat_responses.get(task["id"], [])
-    if not responses:
-        st.info("Select one of the 3 Socratic buttons above to receive a targeted clue ending with a check-in question.")
-    else:
-        for item in reversed(responses[-3:]):
-            st.markdown(
-                f"""
-                <div class='scaffold-card' style='border-left:4px solid #ea580c;'>
-                    <div style='font-size:0.72rem; font-weight:800; color:#c2410c; text-transform:uppercase; margin-bottom:0.25rem;'>
-                        Intent: {html_lib.escape(item['intent'])} · {html_lib.escape(item['mode'])}
-                    </div>
-                    <div style='font-size:0.85rem; color:#0f172a; line-height:1.45;'>{item['body']}</div>
+    # Loading / Thinking State with Spinning CSS Indicator
+    if st.session_state.cat_is_thinking.get(task["id"], False):
+        pending_q = st.session_state.cat_pending_prompt.get(task["id"], "")
+        st.markdown(
+            f"<div class='ai-user-bubble'>{html_lib.escape(pending_q)}</div>",
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            """
+            <div class='ai-studio-thinking'>
+                <div class='ai-studio-spinner'></div>
+                <span>Reading your code and reasoning through a hint...</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        time.sleep(0.55)
+        live_code = st.session_state.code_buffers.get(task["id"], task["starter_code"])
+        reply_obj = build_socratic_studio_reply(
+            pending_q,
+            task,
+            live_code,
+            st.session_state.agent_mode,
+            st.session_state.active_role,
+        )
+        st.session_state.cat_responses[task["id"]].append(
+            {
+                "prompt": pending_q,
+                "mode": st.session_state.agent_mode,
+                "html": reply_obj["html"],
+                "scope": reply_obj["scope"],
+                "plain": reply_obj["plain"],
+            }
+        )
+        st.session_state.cat_is_thinking[task["id"]] = False
+        st.session_state.cat_pending_prompt[task["id"]] = ""
+        st.rerun()
+
+    # Render Generated Tutor Replies in Base44 Style
+    if responses:
+        latest = responses[-1]
+        st.markdown(
+            f"<div class='ai-user-bubble'>{html_lib.escape(latest['prompt'])}</div>",
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            f"""
+            <div class='ai-tutor-card'>
+                <div class='ai-tutor-card-head'>
+                    <span class='ai-tutor-label'>LOGIC BRIDGE TUTOR</span>
+                    <span class='ai-tutor-guard-tag'>socratic guard · on</span>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                <div class='ai-tutor-body'>{latest['html']}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        # Footer Action Buttons: how this reply was scoped | copy | Log to GenAI stage
+        fa1, fa2, fa3 = st.columns([1.35, 0.75, 1.2], gap="small")
+        with fa1:
+            if st.button("≡ how this reply was scoped", key=f"scope_btn_{task['id']}", use_container_width=True):
+                st.session_state.cat_show_scope[task["id"]] = not st.session_state.cat_show_scope.get(task["id"], False)
+                st.rerun()
+        with fa2:
+            if st.button("⧉ copy", key=f"copy_btn_{task['id']}", use_container_width=True):
+                st.session_state.cat_copied_notice[task["id"]] = True
+                st.rerun()
+        with fa3:
+            if st.button("◫ Log to GenAI stage", key=f"log_btn_{task['id']}", use_container_width=True):
+                st.session_state.stage = "Audit"
+                st.rerun()
+
+        if st.session_state.cat_show_scope.get(task["id"], False):
+            st.caption(latest["scope"])
+        if st.session_state.cat_copied_notice.get(task["id"], False):
+            st.code(latest["plain"], language="text")
+
+    # Bottom Input Bar (Enter sends via st.form)
+    with st.form(key=f"studio_chat_form_{task['id']}", clear_on_submit=True):
+        q_col, s_col = st.columns([4.2, 0.9], gap="small")
+        with q_col:
+            user_question = st.text_input(
+                "Ask AI studio",
+                placeholder="Ask a math or programming question...",
+                label_visibility="collapsed",
             )
+        with s_col:
+            sent = st.form_submit_button("➤", type="primary", use_container_width=True)
+        if sent and user_question.strip():
+            submit_studio_prompt(task, user_question)
+            st.rerun()
+
+    st.markdown(
+        """
+        <div class='ai-studio-input-hint'>
+            <span>Enter sends · Shift + Enter for a new line</span>
+            <span>Session-only RAM · Never saved or transmitted.</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_student_audit_stage(task: Dict[str, Any]) -> None:
@@ -1962,7 +2385,6 @@ def render_instructor_left_pane() -> None:
         "Zero student IDs, telemetry, or live records exist."
     )
 
-    # Top horizontal segmented bar showing simulated counts across all 5 stages
     st.markdown("**Simulated Stage Distribution (Static Demo Counts)**")
     st.markdown(
         """
@@ -2013,7 +2435,7 @@ def render_instructor_left_pane() -> None:
 
 
 # =========================================================
-# RIGHT IDE & RUN PANE (REALISTIC VS CODE SHELL + PERSISTENT BUFFER)
+# RIGHT IDE & RUN PANE (VS CODE SHELL + TOOLBAR PLAY ICON ▶)
 # =========================================================
 def render_right_ide_pane(task: Dict[str, Any]) -> None:
     # Compact Role & Status Strip
@@ -2038,10 +2460,10 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
         st.session_state[editor_key] = st.session_state.code_buffers[task["id"]]
 
     current_text = st.session_state.get(editor_key, st.session_state.code_buffers[task["id"]])
-    line_count = max(12, len(current_text.splitlines()))
+    line_count = max(14, len(current_text.splitlines()))
     gutter_html = "<br>".join(str(i) for i in range(1, line_count + 1))
 
-    # 1-4) Realistic VS Code Window Title Bar, Menu Bar, Active PY Tab & Breadcrumb
+    # 1-2) Realistic VS Code Window Title Bar & Menu Bar
     st.markdown(
         f"""
         <div class='vscode-window-shell'>
@@ -2060,16 +2482,57 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
                 <span>File</span><span>Edit</span><span>Selection</span><span>View</span>
                 <span>Go</span><span>Run</span><span>Terminal</span><span>Help</span>
             </div>
-            <div class='vscode-tabbar'>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # 3) VS Code Tab Bar + Embedded Triangular Play Icon (▶) & Subtle Reset Icon (↺)
+    tab_col, run_icon_col, reset_icon_col = st.columns([0.82, 0.09, 0.09], gap="small")
+    with tab_col:
+        st.markdown(
+            f"""
+            <div class='vscode-tabbar-strip'>
                 <div class='vscode-tab-active'>
                     <span class='py-badge-icon'>PY</span>
                     <span>{html_lib.escape(task['function_name'])}.py</span>
                     <span class='vscode-unsaved-dot'></span>
                 </div>
+                <span style='font-size:0.68rem; color:#9ca3af; font-family:"JetBrains Mono",monospace;'>Run Python File (RAM Only) →</span>
             </div>
-            <div class='vscode-breadcrumb'>
-                logic-bridge &gt; tasks &gt; {html_lib.escape(task['function_name'])}.py
-            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with run_icon_col:
+        if st.button(
+            "▶",
+            key=f"vscode_run_btn_{task['id']}",
+            type="primary",
+            help="Run Python File (RAM Only)",
+            use_container_width=True,
+        ):
+            res = evaluate_task_in_ram(current_text, task)
+            st.session_state.task_feedback[task["id"]] = res
+            if res["ok"] and task["id"] not in st.session_state.completed_tasks:
+                st.session_state.completed_tasks.append(task["id"])
+            st.rerun()
+    with reset_icon_col:
+        if st.button(
+            "↺",
+            key=f"vscode_reset_btn_{task['id']}",
+            help="Reset starter code in RAM",
+            use_container_width=True,
+        ):
+            st.session_state.code_buffers[task["id"]] = task["starter_code"]
+            st.session_state[editor_key] = task["starter_code"]
+            st.session_state.task_feedback.pop(task["id"], None)
+            st.rerun()
+
+    # 4) Breadcrumb Row
+    st.markdown(
+        f"""
+        <div class='vscode-breadcrumb'>
+            logic-bridge &gt; tasks &gt; {html_lib.escape(task['function_name'])}.py
         </div>
         """,
         unsafe_allow_html=True,
@@ -2131,26 +2594,11 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
     with ed_col:
         edited_code = st.text_area(
             "Python Code Editor",
-            height=278,
+            height=318,
             key=editor_key,
             label_visibility="collapsed",
         )
         st.session_state.code_buffers[task["id"]] = edited_code
-
-    btn_run, btn_reset = st.columns([1.6, 0.8], gap="small")
-    with btn_run:
-        if st.button("▶ Run Code & Verify Tests", type="primary", use_container_width=True, key=f"run_{task['id']}"):
-            res = evaluate_task_in_ram(edited_code, task)
-            st.session_state.task_feedback[task["id"]] = res
-            if res["ok"] and task["id"] not in st.session_state.completed_tasks:
-                st.session_state.completed_tasks.append(task["id"])
-            st.rerun()
-    with btn_reset:
-        if st.button("↺ Reset Code", use_container_width=True, key=f"reset_code_{task['id']}"):
-            st.session_state.code_buffers[task["id"]] = task["starter_code"]
-            st.session_state[editor_key] = task["starter_code"]
-            st.session_state.task_feedback.pop(task["id"], None)
-            st.rerun()
 
     # 7) Bottom Terminal Panel Tabs + Scrollable Console Output
     st.markdown(
@@ -2168,14 +2616,14 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
         unsafe_allow_html=True,
     )
 
-    console_box = st.container(height=155, border=True)
+    console_box = st.container(height=165, border=True)
     with console_box:
         feedback = st.session_state.task_feedback.get(task["id"])
         if not feedback:
             st.markdown(
                 f"<div class='vscode-terminal-prompt'><span class='ps-prefix'>PS C:\\logic-bridge&gt;</span> python -m pytest {html_lib.escape(task['function_name'])}.py<br>"
                 f"Ready: <code>{html_lib.escape(task['function_name'])}</code> · Public examples: "
-                f"{html_lib.escape(', '.join(str(t['input']) for t in task['public_tests']))} · Click Run Code &amp; Verify Tests</div>",
+                f"{html_lib.escape(', '.join(str(t['input']) for t in task['public_tests']))} · Click ▶ in toolbar to run</div>",
                 unsafe_allow_html=True,
             )
         else:
@@ -2242,7 +2690,7 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
                 <span>&gt;_</span>
                 <span>🌐</span>
             </div>
-            <div>Zero-Data Sandbox · Session RAM Only · 20:52</div>
+            <div>Zero-Data Sandbox · Session RAM Only · 21:03</div>
         </div>
         """,
         unsafe_allow_html=True,
