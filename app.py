@@ -908,7 +908,7 @@ def reset_ram_session() -> None:
 
 
 # =========================================================
-# BASE44-INSPIRED TYPOGRAPHY, AI STUDIO, DIALOG & VS CODE CSS
+# GLOBAL HIGH-CONTRAST THEME CSS (STRICT DARK/LIGHT ISOLATION)
 # =========================================================
 def inject_global_styles() -> None:
     st.markdown(
@@ -919,7 +919,9 @@ def inject_global_styles() -> None:
         #MainMenu {visibility: hidden;}
         footer {visibility: hidden;}
 
-        /* Base44-Inspired Deep Slate Canvas + Crisp Light Typography */
+        /* =========================================================
+           1. DARK WORKSPACE CANVAS (#0b1220) -> CRISP LIGHT TEXT (#f8fafc)
+           ========================================================= */
         .stApp {
             background: radial-gradient(circle at 18% 8%, #131c31 0%, #0b1220 55%, #070b14 100%) !important;
             color: #f8fafc !important;
@@ -931,23 +933,36 @@ def inject_global_styles() -> None:
             max-width: 1440px !important;
         }
 
-        /* Default Light Text on Dark App Canvas */
-        .stApp > div .stMarkdown,
-        .stApp > div .stMarkdown p,
-        .stApp > div .stMarkdown li,
-        .stApp > div .stMarkdown span,
-        .stApp > div label,
-        .stApp > div [data-testid="stWidgetLabel"] p,
-        .stApp > div [data-testid="stCheckbox"] label span,
-        .stApp > div [data-testid="stRadio"] label span {
+        /* Dark-canvas text & widget labels */
+        [data-testid="stAppViewContainer"] .stMarkdown p,
+        [data-testid="stAppViewContainer"] .stMarkdown li,
+        [data-testid="stAppViewContainer"] .stMarkdown h1,
+        [data-testid="stAppViewContainer"] .stMarkdown h2,
+        [data-testid="stAppViewContainer"] .stMarkdown h3,
+        [data-testid="stAppViewContainer"] .stMarkdown h4,
+        [data-testid="stAppViewContainer"] label,
+        [data-testid="stAppViewContainer"] [data-testid="stWidgetLabel"] p,
+        [data-testid="stAppViewContainer"] [data-testid="stCheckbox"] label span,
+        [data-testid="stAppViewContainer"] [data-testid="stRadio"] label span {
             color: #f8fafc !important;
         }
-        .stApp > div .stCaption,
-        .stApp > div [data-testid="stCaptionContainer"] p {
+        [data-testid="stAppViewContainer"] .stCaption,
+        [data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] p {
             color: #cbd5e1 !important;
         }
+        /* Inline `code` on dark canvas */
+        [data-testid="stAppViewContainer"] p code,
+        [data-testid="stAppViewContainer"] li code {
+            background-color: #1e293b !important;
+            color: #7dd3fc !important;
+            border: 1px solid #334155 !important;
+            padding: 0.1rem 0.36rem !important;
+            border-radius: 5px !important;
+            font-family: "JetBrains Mono", monospace !important;
+            font-size: 0.82rem !important;
+        }
 
-        /* Top Zero-Data Ethics Status Bar */
+        /* Top Zero-Data Ethics Status Bar (Dark Emerald -> Mint Text) */
         .ethics-top-bar {
             display: flex;
             align-items: center;
@@ -956,29 +971,29 @@ def inject_global_styles() -> None:
             gap: 8px;
             padding: 0.55rem 1.05rem;
             border-radius: 999px;
-            background: rgba(16, 185, 129, 0.14);
-            border: 1px solid rgba(52, 211, 153, 0.45);
-            color: #a7f3d0 !important;
+            background: #064e3b !important;
+            border: 1px solid #34d399 !important;
+            color: #ecfdf5 !important;
             font-size: 0.8rem;
             font-weight: 700;
             margin-bottom: 0.75rem;
         }
         .ethics-top-bar span {
-            color: #a7f3d0 !important;
+            color: #ecfdf5 !important;
         }
         .ethics-pill {
             padding: 0.15rem 0.65rem;
             border-radius: 999px;
-            background: rgba(6, 78, 59, 0.9);
-            border: 1px solid rgba(52, 211, 153, 0.55);
-            color: #6ee7b7 !important;
+            background: #022c22 !important;
+            border: 1px solid #6ee7b7 !important;
+            color: #a7f3d0 !important;
             font-size: 0.7rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.06em;
         }
 
-        /* Base44-Inspired Display Title & Gradient Emphasis */
+        /* Header & Display Typography */
         .header-strip {
             display: flex;
             align-items: flex-end;
@@ -1010,35 +1025,35 @@ def inject_global_styles() -> None:
         }
         .proto-badge {
             display: inline-block;
-            padding: 0.2rem 0.68rem;
+            padding: 0.22rem 0.7rem;
             border-radius: 999px;
-            background: rgba(96, 165, 250, 0.16);
-            border: 1px solid rgba(129, 140, 248, 0.5);
-            color: #93c5fd !important;
+            background: #172554 !important;
+            border: 1px solid #60a5fa !important;
+            color: #dbeafe !important;
             font-size: 0.71rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.06em;
         }
 
-        /* Top Stage Rail */
+        /* Top Stage Rail & Scrollable Workbench Panels (Dark Slate Surface) */
         .stage-rail-wrap {
-            background: rgba(17, 24, 39, 0.88);
-            border: 1px solid rgba(148, 163, 184, 0.24);
+            background: #111827 !important;
+            border: 1px solid #334155 !important;
             border-radius: 14px;
             padding: 0.45rem 0.8rem;
             margin-bottom: 0.75rem;
-            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.4);
+            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
         }
-
-        /* Scrollable Workbench Containers */
         [data-testid="stVerticalBlockBorderWrapper"] {
-            background: rgba(17, 24, 39, 0.76) !important;
-            border: 1px solid rgba(148, 163, 184, 0.22) !important;
+            background: #111827 !important;
+            border: 1px solid #334155 !important;
             border-radius: 16px !important;
         }
 
-        /* High-Contrast Navy Rule Callout Box */
+        /* =========================================================
+           2. DARK CALLOUT BOXES ON MAIN CANVAS (#0f172a -> #f8fafc)
+           ========================================================= */
         .rule-callout-navy {
             background: #0f172a !important;
             border: 1px solid #38bdf8 !important;
@@ -1062,14 +1077,16 @@ def inject_global_styles() -> None:
         .rule-callout-navy code {
             background: #1e293b !important;
             color: #e0f2fe !important;
-            border: 1px solid #334155 !important;
+            border: 1px solid #475569 !important;
             padding: 0.14rem 0.42rem !important;
             border-radius: 6px !important;
             font-family: "JetBrains Mono", monospace !important;
             font-size: 0.82rem !important;
         }
 
-        /* Light Scaffold Cards & Tables -> Explicit Dark Text (#0f172a) */
+        /* =========================================================
+           3. LIGHT CARDS & TABLES (#ffffff / #fffbeb -> #0f172a DARK TEXT)
+           ========================================================= */
         .scaffold-card {
             background: #ffffff !important;
             color: #0f172a !important;
@@ -1077,21 +1094,43 @@ def inject_global_styles() -> None:
             border-radius: 14px !important;
             padding: 0.85rem 1rem !important;
             margin-bottom: 0.65rem !important;
-            box-shadow: 0 4px 12px rgba(2, 6, 23, 0.18) !important;
+            box-shadow: 0 4px 12px rgba(2, 6, 23, 0.22) !important;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
         }
-        .scaffold-card p, .scaffold-card div, .scaffold-card span, .scaffold-card b, .scaffold-card code {
+        .scaffold-card p,
+        .scaffold-card div,
+        .scaffold-card span,
+        .scaffold-card b,
+        .scaffold-card strong {
             color: #0f172a !important;
         }
         .scaffold-card code {
             background: #f1f5f9 !important;
-            padding: 0.1rem 0.32rem !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+            padding: 0.1rem 0.34rem !important;
             border-radius: 4px !important;
+            font-family: "JetBrains Mono", monospace !important;
         }
         .scaffold-card:hover {
             transform: translateY(-2px);
             border-color: #60a5fa !important;
-            box-shadow: 0 10px 22px rgba(59, 130, 246, 0.22) !important;
+            box-shadow: 0 10px 22px rgba(59, 130, 246, 0.24) !important;
+        }
+        .scaffold-card-amber {
+            background: #fffbeb !important;
+            color: #78350f !important;
+            border: 1px solid #f59e0b !important;
+            border-left: 4px solid #d97706 !important;
+            border-radius: 14px !important;
+            padding: 0.85rem 1rem !important;
+            margin-bottom: 0.65rem !important;
+        }
+        .scaffold-card-amber p,
+        .scaffold-card-amber div,
+        .scaffold-card-amber span,
+        .scaffold-card-amber b {
+            color: #78350f !important;
         }
         .mismatch-tag {
             display: inline-block;
@@ -1106,7 +1145,7 @@ def inject_global_styles() -> None:
             margin-top: 0.25rem;
         }
 
-        /* Light Tables (Concrete Everyday Example & Test Result Tables) -> Dark Text */
+        /* Light Tables -> Dark Text */
         table, [data-testid="stTable"] table {
             width: 100% !important;
             background-color: #ffffff !important;
@@ -1131,7 +1170,9 @@ def inject_global_styles() -> None:
             padding: 0.45rem 0.65rem !important;
         }
 
-        /* Dark High-Contrast Expanders */
+        /* =========================================================
+           4. DARK EXPANDERS (#0f172a / #111827 -> #f8fafc LIGHT TEXT)
+           ========================================================= */
         [data-testid="stExpander"],
         [data-testid="stExpander"] details {
             background-color: #0f172a !important;
@@ -1181,7 +1222,33 @@ def inject_global_styles() -> None:
             color: #f8fafc !important;
         }
 
-        /* Popovers -> Light Surface + Dark Text */
+        /* =========================================================
+           5. DARK CODE BLOCKS (st.code / pre) EVERYWHERE (#111827 -> #f8fafc)
+           ========================================================= */
+        [data-testid="stCode"],
+        [data-testid="stCodeBlock"],
+        pre {
+            background-color: #111827 !important;
+            color: #f8fafc !important;
+            border: 1px solid #334155 !important;
+            border-radius: 10px !important;
+        }
+        [data-testid="stCode"] pre,
+        [data-testid="stCode"] code,
+        [data-testid="stCode"] span,
+        [data-testid="stCodeBlock"] pre,
+        [data-testid="stCodeBlock"] code,
+        [data-testid="stCodeBlock"] span,
+        pre code,
+        pre span {
+            background-color: transparent !important;
+            color: #f8fafc !important;
+            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
+        }
+
+        /* =========================================================
+           6. LIGHT POPOVER DRAWER (#ffffff -> #0f172a DARK TEXT)
+           ========================================================= */
         [data-testid="stPopoverBody"] {
             background-color: #ffffff !important;
             color: #0f172a !important;
@@ -1193,18 +1260,19 @@ def inject_global_styles() -> None:
         [data-testid="stPopoverBody"] strong {
             color: #0f172a !important;
         }
+        [data-testid="stPopoverBody"] .katex,
+        [data-testid="stPopoverBody"] .katex * {
+            color: #0f172a !important;
+        }
         [data-testid="stPopoverBody"] pre,
-        [data-testid="stPopoverBody"] pre code {
+        [data-testid="stPopoverBody"] pre code,
+        [data-testid="stPopoverBody"] pre span {
             background-color: #111827 !important;
             color: #f8fafc !important;
-            border: 1px solid #334155 !important;
         }
 
         /* =========================================================
-           TARGETED MODAL DIALOG FIX (stDialog / div[role="dialog"])
-           - Light dialog surface (#ffffff) + dark body text (#0f172a)
-           - Dark Buggy Python Pattern code box (#111827) + bright text (#f8fafc)
-           - Dark Class Discussion Prompt box (#0f172a) + bright text (#f8fafc)
+           7. MODAL DIALOG (#ffffff LIGHT SURFACE + #111827 DARK CODE/PROMPT)
            ========================================================= */
         [data-testid="stDialog"] [role="dialog"],
         div[role="dialog"] {
@@ -1233,7 +1301,7 @@ def inject_global_styles() -> None:
             color: #475569 !important;
             font-weight: 600 !important;
         }
-        /* Inline `code` inside dialog narrative paragraphs -> light pill + dark text */
+        /* Inline `code` inside white dialog narrative -> light pill + dark text */
         [data-testid="stDialog"] p code,
         [data-testid="stDialog"] li code,
         div[role="dialog"] p code {
@@ -1245,7 +1313,7 @@ def inject_global_styles() -> None:
             font-family: "JetBrains Mono", monospace !important;
             font-size: 0.82rem !important;
         }
-        /* Left Mathematical Rule card inside white dialog */
+        /* Left Mathematical Rule light card inside white dialog */
         .dialog-math-box {
             background-color: #f8fafc !important;
             border: 1px solid #cbd5e1 !important;
@@ -1311,7 +1379,7 @@ def inject_global_styles() -> None:
             border-radius: 5px !important;
             font-family: "JetBrains Mono", monospace !important;
         }
-        /* Dialog Close Button & Controls */
+        /* Dialog Close Button */
         [data-testid="stDialog"] button,
         div[role="dialog"] button {
             background-color: #f1f5f9 !important;
@@ -1330,40 +1398,57 @@ def inject_global_styles() -> None:
             border-color: #94a3b8 !important;
         }
 
-        /* Alert Boxes (st.info / st.warning) -> High Contrast */
+        /* =========================================================
+           8. LIGHT ALERTS, INPUTS & SELECTBOXES (#ffffff -> #0f172a)
+           ========================================================= */
         [data-testid="stAlert"] {
             background-color: #f8fafc !important;
             border: 1px solid #93c5fd !important;
         }
-        [data-testid="stAlert"] p, [data-testid="stAlert"] span, [data-testid="stAlert"] code {
+        [data-testid="stAlert"] p,
+        [data-testid="stAlert"] span,
+        [data-testid="stAlert"] code {
             color: #0f172a !important;
         }
 
-        /* Inputs, Number Inputs & Selectboxes -> Explicit Light Surface + Dark Text */
         input,
+        textarea,
         [data-baseweb="input"] input,
+        [data-baseweb="textarea"] textarea,
         [data-baseweb="select"] > div {
             background-color: #ffffff !important;
             color: #0f172a !important;
             border: 1px solid #94a3b8 !important;
         }
         [data-baseweb="select"] span,
-        [data-baseweb="select"] div {
+        [data-baseweb="select"] div,
+        [data-baseweb="select"] svg {
             color: #0f172a !important;
+            fill: #0f172a !important;
         }
-        input::placeholder {
+        input::placeholder,
+        textarea::placeholder {
             color: #64748b !important;
             opacity: 1 !important;
         }
-        ul[role="listbox"], ul[role="listbox"] li {
+        ul[role="listbox"],
+        ul[role="listbox"] li,
+        ul[role="listbox"] span {
             background-color: #ffffff !important;
             color: #0f172a !important;
         }
+        ul[role="listbox"] li:hover {
+            background-color: #e2e8f0 !important;
+            color: #0f172a !important;
+        }
 
-        /* All Main App Buttons (Default, Hover, Focus, Active, Disabled, Nested in Expanders, Popover) */
+        /* =========================================================
+           9. ALL MAIN APP BUTTONS (DARK SURFACE #1e293b -> LIGHT TEXT #f8fafc)
+           ========================================================= */
         .stButton > button,
         [data-testid="stExpander"] .stButton > button,
-        [data-testid="stPopover"] > button {
+        [data-testid="stPopover"] > button,
+        [data-testid="stFormSubmitButton"] > button {
             border-radius: 10px !important;
             font-weight: 700 !important;
             background-color: #1e293b !important;
@@ -1376,13 +1461,16 @@ def inject_global_styles() -> None:
         [data-testid="stExpander"] .stButton > button p,
         [data-testid="stExpander"] .stButton > button span,
         [data-testid="stPopover"] > button p,
-        [data-testid="stPopover"] > button span {
+        [data-testid="stPopover"] > button span,
+        [data-testid="stFormSubmitButton"] > button p,
+        [data-testid="stFormSubmitButton"] > button span {
             color: #f8fafc !important;
         }
         .stButton > button:hover,
         .stButton > button:focus,
         [data-testid="stExpander"] .stButton > button:hover,
-        [data-testid="stPopover"] > button:hover {
+        [data-testid="stPopover"] > button:hover,
+        [data-testid="stFormSubmitButton"] > button:hover {
             transform: translateY(-2px) scale(1.02) !important;
             box-shadow: 0 8px 20px rgba(96, 165, 250, 0.24) !important;
             background-color: #334155 !important;
@@ -1395,7 +1483,8 @@ def inject_global_styles() -> None:
         .stButton > button:focus span,
         [data-testid="stExpander"] .stButton > button:hover p,
         [data-testid="stPopover"] > button:hover p,
-        [data-testid="stPopover"] > button:hover span {
+        [data-testid="stPopover"] > button:hover span,
+        [data-testid="stFormSubmitButton"] > button:hover p {
             color: #ffffff !important;
         }
         .stButton > button:active,
@@ -1405,37 +1494,40 @@ def inject_global_styles() -> None:
         }
         .stButton > button:disabled {
             background-color: #334155 !important;
-            color: #94a3b8 !important;
+            color: #cbd5e1 !important;
             border-color: #475569 !important;
-            opacity: 0.75 !important;
+            opacity: 0.85 !important;
         }
         .stButton > button:disabled p,
         .stButton > button:disabled span {
-            color: #94a3b8 !important;
+            color: #cbd5e1 !important;
         }
 
-        /* Primary Accent Button (#2563eb with Crisp White Text) */
-        .stButton > button[kind="primary"] {
+        /* Primary Accent Button (#2563eb -> Crisp White Text #ffffff) */
+        .stButton > button[kind="primary"],
+        [data-testid="stFormSubmitButton"] > button[kind="primary"] {
             background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%) !important;
             border-color: #60a5fa !important;
             color: #ffffff !important;
         }
         .stButton > button[kind="primary"] p,
-        .stButton > button[kind="primary"] span {
+        .stButton > button[kind="primary"] span,
+        [data-testid="stFormSubmitButton"] > button[kind="primary"] p {
             color: #ffffff !important;
         }
-        .stButton > button[kind="primary"]:hover {
+        .stButton > button[kind="primary"]:hover,
+        [data-testid="stFormSubmitButton"] > button[kind="primary"]:hover {
             background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 100%) !important;
             border-color: #93c5fd !important;
             color: #ffffff !important;
         }
 
         /* =========================================================
-           BASE44 "AI STUDIO" EXPANDED ORANGE CAT AGENT UI
+           10. BASE44 "AI STUDIO" EXPANDED ORANGE CAT AGENT UI (DARK -> LIGHT)
            ========================================================= */
         .ai-studio-header {
-            background: #131826;
-            border: 1px solid #2a3346;
+            background: #131826 !important;
+            border: 1px solid #2a3346 !important;
             border-radius: 14px 14px 0 0;
             padding: 0.65rem 0.85rem;
             display: flex;
@@ -1453,7 +1545,7 @@ def inject_global_styles() -> None:
             border-radius: 8px;
             background: rgba(129, 140, 248, 0.18);
             border: 1px solid rgba(129, 140, 248, 0.45);
-            color: #a5b4fc !important;
+            color: #c7d2fe !important;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1469,7 +1561,7 @@ def inject_global_styles() -> None:
             font-family: "JetBrains Mono", monospace;
             font-size: 0.66rem;
             font-weight: 700;
-            color: #94a3b8 !important;
+            color: #cbd5e1 !important;
             text-transform: uppercase;
             letter-spacing: 0.06em;
             margin-top: 2px;
@@ -1480,9 +1572,9 @@ def inject_global_styles() -> None:
             gap: 5px;
             padding: 0.18rem 0.58rem;
             border-radius: 999px;
-            background: rgba(16, 185, 129, 0.15);
-            border: 1px solid rgba(52, 211, 153, 0.45);
-            color: #6ee7b7 !important;
+            background: #064e3b !important;
+            border: 1px solid #34d399 !important;
+            color: #a7f3d0 !important;
             font-family: "JetBrains Mono", monospace;
             font-size: 0.69rem;
             font-weight: 700;
@@ -1490,34 +1582,37 @@ def inject_global_styles() -> None:
         .session-counter-pill {
             font-family: "JetBrains Mono", monospace;
             font-size: 0.69rem;
-            color: #cbd5e1 !important;
-            background: #1e293b;
-            border: 1px solid #334155;
+            color: #f1f5f9 !important;
+            background: #1e293b !important;
+            border: 1px solid #475569 !important;
             padding: 0.18rem 0.55rem;
             border-radius: 8px;
         }
         .ai-studio-welcome {
-            background: #151b2b;
-            border: 1px solid #2b354b;
+            background: #151b2b !important;
+            border: 1px solid #334155 !important;
             border-radius: 14px;
             padding: 0.85rem 0.95rem;
-            color: #e2e8f0 !important;
+            color: #f1f5f9 !important;
             font-size: 0.84rem;
             line-height: 1.5;
             margin-bottom: 0.55rem;
         }
         .ai-studio-thinking {
-            background: #151b2b;
-            border: 1px solid #3b4863;
+            background: #151b2b !important;
+            border: 1px solid #475569 !important;
             border-radius: 12px;
             padding: 0.7rem 0.9rem;
             display: flex;
             align-items: center;
             gap: 10px;
-            color: #e2e8f0 !important;
+            color: #f8fafc !important;
             font-size: 0.82rem;
             font-weight: 600;
             margin: 0.55rem 0;
+        }
+        .ai-studio-thinking span {
+            color: #f8fafc !important;
         }
         .ai-studio-spinner {
             width: 15px;
@@ -1532,8 +1627,8 @@ def inject_global_styles() -> None:
             to { transform: rotate(360deg); }
         }
         .ai-user-bubble {
-            background: #1e293b;
-            border: 1px solid #3b4863;
+            background: #1e293b !important;
+            border: 1px solid #475569 !important;
             border-radius: 12px 12px 4px 12px;
             padding: 0.5rem 0.8rem;
             color: #f8fafc !important;
@@ -1543,12 +1638,12 @@ def inject_global_styles() -> None:
             text-align: right;
         }
         .ai-tutor-card {
-            background: #141a29;
-            border: 1px solid #2e384f;
+            background: #141a29 !important;
+            border: 1px solid #334155 !important;
             border-radius: 14px;
             padding: 0.85rem 0.95rem;
             margin: 0.45rem 0;
-            color: #f1f5f9 !important;
+            color: #f8fafc !important;
         }
         .ai-tutor-card-head {
             display: flex;
@@ -1562,7 +1657,7 @@ def inject_global_styles() -> None:
             font-family: "JetBrains Mono", monospace;
             font-size: 0.68rem;
             font-weight: 800;
-            color: #818cf8 !important;
+            color: #a5b4fc !important;
             letter-spacing: 0.06em;
             text-transform: uppercase;
         }
@@ -1584,6 +1679,7 @@ def inject_global_styles() -> None:
         .ai-tutor-body code {
             background: #1e293b !important;
             color: #67e8f9 !important;
+            border: 1px solid #334155 !important;
             padding: 0.08rem 0.32rem !important;
             border-radius: 4px !important;
             font-family: "JetBrains Mono", monospace !important;
@@ -1593,17 +1689,20 @@ def inject_global_styles() -> None:
             display: flex;
             justify-content: space-between;
             font-size: 0.69rem;
-            color: #94a3b8 !important;
+            color: #cbd5e1 !important;
             margin-top: 0.25rem;
+        }
+        .ai-studio-input-hint span {
+            color: #cbd5e1 !important;
         }
 
         /* =========================================================
-           REALISTIC VS CODE EDITOR SHELL + ACE SYNTAX EDITOR
+           11. REALISTIC VS CODE EDITOR SHELL + ACE SYNTAX EDITOR
            ========================================================= */
         .vscode-window-shell {
-            background: #1e1e1e;
-            border: 1px solid #333333;
-            border-bottom: none;
+            background: #1e1e1e !important;
+            border: 1px solid #333333 !important;
+            border-bottom: none !important;
             border-radius: 12px 12px 0 0;
             overflow: hidden;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
@@ -1612,11 +1711,14 @@ def inject_global_styles() -> None:
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #181818;
+            background: #181818 !important;
             border-bottom: 1px solid #2b2b2b;
             padding: 0.34rem 0.75rem;
             font-size: 0.74rem;
-            color: #cccccc !important;
+            color: #e5e7eb !important;
+        }
+        .vscode-titlebar span {
+            color: #e5e7eb !important;
         }
         .vscode-traffic {
             display: inline-flex;
@@ -1632,7 +1734,7 @@ def inject_global_styles() -> None:
         .vscode-win-controls {
             display: inline-flex;
             gap: 10px;
-            color: #9ca3af !important;
+            color: #cbd5e1 !important;
             font-family: monospace;
             font-size: 0.76rem;
         }
@@ -1640,23 +1742,23 @@ def inject_global_styles() -> None:
             display: flex;
             align-items: center;
             gap: 14px;
-            background: #181818;
+            background: #181818 !important;
             border-bottom: 1px solid #2b2b2b;
             padding: 0.22rem 0.85rem;
             font-size: 0.72rem;
-            color: #b3b3b3 !important;
+            color: #d1d5db !important;
         }
         .vscode-menubar span {
-            color: #b3b3b3 !important;
+            color: #d1d5db !important;
         }
         .vscode-tabbar-strip {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #181818;
-            border: 1px solid #333333;
-            border-top: none;
-            border-bottom: 1px solid #2b2b2b;
+            background: #181818 !important;
+            border: 1px solid #333333 !important;
+            border-top: none !important;
+            border-bottom: 1px solid #2b2b2b !important;
             padding-right: 0.5rem;
             font-size: 0.75rem;
         }
@@ -1664,18 +1766,21 @@ def inject_global_styles() -> None:
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            background: #1e1e1e;
+            background: #1e1e1e !important;
             border-top: 2px solid #3794ff;
             border-right: 1px solid #2b2b2b;
             padding: 0.32rem 0.85rem;
             color: #ffffff !important;
             font-weight: 600;
         }
+        .vscode-tab-active span {
+            color: #ffffff !important;
+        }
         .py-badge-icon {
             display: inline-block;
             padding: 0.05rem 0.3rem;
             border-radius: 3px;
-            background: #3776ab;
+            background: #3776ab !important;
             color: #ffd43b !important;
             font-family: "JetBrains Mono", monospace;
             font-size: 0.65rem;
@@ -1689,19 +1794,19 @@ def inject_global_styles() -> None:
             display: inline-block;
         }
         .vscode-breadcrumb {
-            background: #1e1e1e;
+            background: #1e1e1e !important;
             border-left: 1px solid #333333;
             border-right: 1px solid #333333;
             border-bottom: 1px solid #2a2a2a;
             padding: 0.2rem 0.85rem;
             font-family: "JetBrains Mono", monospace;
             font-size: 0.71rem;
-            color: #9ca3af !important;
+            color: #cbd5e1 !important;
         }
 
         /* VS Code Left Activity Bar */
         .vscode-activity-bar {
-            background: #181818;
+            background: #181818 !important;
             border: 1px solid #2b2b2b;
             border-right: none;
             height: 318px;
@@ -1710,7 +1815,7 @@ def inject_global_styles() -> None:
             align-items: center;
             justify-content: space-between;
             padding: 0.55rem 0;
-            color: #858585 !important;
+            color: #9ca3af !important;
         }
         .vscode-act-group {
             display: flex;
@@ -1739,15 +1844,18 @@ def inject_global_styles() -> None:
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #181818;
+            background: #181818 !important;
             border: 1px solid #2b2b2b;
             border-bottom: none;
             padding: 0.26rem 0.8rem;
             font-size: 0.7rem;
             font-weight: 700;
             letter-spacing: 0.05em;
-            color: #9ca3af !important;
+            color: #cbd5e1 !important;
             margin-top: 0.35rem;
+        }
+        .vscode-terminal-tabs span {
+            color: #cbd5e1 !important;
         }
         .vscode-term-tab-active {
             color: #ffffff !important;
@@ -1757,12 +1865,22 @@ def inject_global_styles() -> None:
         .vscode-terminal-prompt {
             font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
             font-size: 0.78rem;
-            background: #181818;
-            border: 1px solid #2b2b2b;
+            background: #181818 !important;
+            border: 1px solid #334155 !important;
             border-radius: 6px;
             padding: 0.5rem 0.7rem;
-            color: #e5e7eb !important;
+            color: #f1f5f9 !important;
             margin-bottom: 0.45rem;
+        }
+        .vscode-terminal-prompt b {
+            color: #ffffff !important;
+        }
+        .vscode-terminal-prompt code {
+            background: #1e293b !important;
+            color: #7dd3fc !important;
+            border: 1px solid #334155 !important;
+            padding: 0.08rem 0.3rem !important;
+            border-radius: 4px !important;
         }
         .vscode-terminal-prompt span.ps-prefix {
             color: #67e8f9 !important;
@@ -1774,7 +1892,7 @@ def inject_global_styles() -> None:
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 8px;
-            background: #007acc;
+            background: #007acc !important;
             color: #ffffff !important;
             padding: 0.22rem 0.75rem;
             border-radius: 0 0 10px 10px;
@@ -1792,14 +1910,18 @@ def inject_global_styles() -> None:
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: rgba(15, 23, 42, 0.9);
-            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: #0f172a !important;
+            border: 1px solid #334155 !important;
             border-radius: 10px;
             padding: 0.26rem 0.85rem;
             margin-top: 0.32rem;
             font-size: 0.72rem;
-            color: #94a3b8 !important;
+            color: #cbd5e1 !important;
             user-select: none;
+        }
+        .desktop-dock-strip div,
+        .desktop-dock-strip span {
+            color: #cbd5e1 !important;
         }
         .dock-icons {
             display: inline-flex;
@@ -1807,8 +1929,8 @@ def inject_global_styles() -> None:
             gap: 10px;
         }
         .dock-pill-vs {
-            background: #1e293b;
-            border: 1px solid #38bdf8;
+            background: #1e293b !important;
+            border: 1px solid #38bdf8 !important;
             color: #7dd3fc !important;
             padding: 0.05rem 0.4rem;
             border-radius: 5px;
@@ -1817,7 +1939,7 @@ def inject_global_styles() -> None:
             font-size: 0.68rem;
         }
 
-        /* Amber Plain-English + Math-to-Code Callout Banner */
+        /* Amber & Emerald Console Callout Banners (Light Surface -> Dark Text) */
         .amber-callout {
             background: #fffbeb !important;
             border: 1px solid #f59e0b !important;
@@ -1829,7 +1951,8 @@ def inject_global_styles() -> None:
             line-height: 1.45;
             margin-bottom: 0.55rem;
         }
-        .amber-callout b {
+        .amber-callout b,
+        .amber-callout span {
             color: #78350f !important;
         }
         .ok-callout {
@@ -1843,8 +1966,12 @@ def inject_global_styles() -> None:
             font-weight: 700;
             margin-bottom: 0.55rem;
         }
+        .ok-callout b,
+        .ok-callout span {
+            color: #065f46 !important;
+        }
 
-        /* Dedicated Standing Orange Cat AI Agent Panel */
+        /* Dedicated Standing Orange Cat AI Agent Panel (Light Peach Surface -> Dark Text) */
         .cat-card {
             background: linear-gradient(165deg, #fff7ed 0%, #ffffff 100%) !important;
             border: 1px solid #fdba74 !important;
@@ -1854,6 +1981,9 @@ def inject_global_styles() -> None:
             margin-bottom: 0.65rem;
             box-shadow: 0 6px 18px rgba(234, 88, 12, 0.14);
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .cat-card div {
+            color: #0f172a !important;
         }
         .cat-card:hover {
             transform: translateY(-2px);
@@ -1883,7 +2013,7 @@ def inject_global_styles() -> None:
             width: 88px;
             height: 88px;
             border-radius: 14px;
-            background: #ea580c;
+            background: #ea580c !important;
             color: #ffffff !important;
             display: flex;
             align-items: center;
@@ -1904,7 +2034,7 @@ def inject_global_styles() -> None:
             letter-spacing: 0.05em;
         }
 
-        /* Simulated Classroom Segmented Bar */
+        /* Simulated Classroom Segmented Bar (Rich Blue -> Crisp White Text) */
         .seg-bar {
             display: flex;
             height: 28px;
@@ -2134,7 +2264,7 @@ def render_student_pair_stage(task: Dict[str, Any]) -> None:
     st.markdown(
         f"""
         <div class='scaffold-card'>
-            <div style='font-size:0.76rem; font-weight:800; color:#2563eb; text-transform:uppercase;'>
+            <div style='font-size:0.76rem; font-weight:800; color:#1d4ed8 !important; text-transform:uppercase;'>
                 Your Plan (Volatile RAM Only)
             </div>
             <p style='margin:0.35rem 0 0.2rem 0; font-size:0.86rem;'><b>Inputs:</b> {my_in}</p>
@@ -2149,8 +2279,8 @@ def render_student_pair_stage(task: Dict[str, Any]) -> None:
     tags_html = "".join(f"<span class='mismatch-tag'>{html_lib.escape(t)}</span>" for t in peer["tags"])
     st.markdown(
         f"""
-        <div class='scaffold-card' style='background:#f8fafc;'>
-            <div style='font-size:0.74rem; font-weight:800; color:#b45309; text-transform:uppercase;'>
+        <div class='scaffold-card'>
+            <div style='font-size:0.74rem; font-weight:800; color:#92400e !important; text-transform:uppercase;'>
                 Sample Peer Plan (Simulated Scaffold — not collected peer data)
             </div>
             <p style='margin:0.35rem 0 0.2rem 0; font-size:0.86rem;'><b>Inputs:</b> {html_lib.escape(peer['inputs'])}</p>
@@ -2185,7 +2315,7 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
             st.rerun()
         return
 
-    # Preserved Standing Orange Cat AI Agent Dedicated Card (Unchanged Standing By State)
+    # Preserved Standing Orange Cat AI Agent Dedicated Card
     cat_uri = _load_asset_image_base64("assets/cat_stand.jpg")
     if cat_uri:
         cat_img = f"<img src='{cat_uri}' alt='Standing Orange Cat AI Agent' class='cat-photo' />"
@@ -2199,10 +2329,10 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
             <div class='cat-card'>
                 <div class='cat-photo-frame'>{cat_img}</div><br>
                 <span class='cat-status-pill'>AI Agent · Standing By</span>
-                <div style='font-size:0.86rem; font-weight:700; color:#0f172a; margin-top:0.25rem;'>
+                <div style='font-size:0.86rem; font-weight:700; color:#0f172a !important; margin-top:0.25rem;'>
                     Orange Cat Socratic Tutor (ZPD Scaffold)
                 </div>
-                <div style='font-size:0.75rem; color:#334155; margin-top:0.2rem;'>
+                <div style='font-size:0.75rem; color:#334155 !important; margin-top:0.2rem;'>
                     Agent conversation is session-only and never saved or transmitted.
                 </div>
             </div>
@@ -2391,11 +2521,11 @@ def render_student_audit_stage(task: Dict[str, Any]) -> None:
     st.markdown("#### Audit · Third-Eye Verification")
     st.markdown(
         """
-        <div class='scaffold-card' style='background:#fffbeb; border-color:#fcd34d;'>
-            <div style='font-size:0.76rem; font-weight:800; color:#92400e; text-transform:uppercase;'>
+        <div class='scaffold-card-amber'>
+            <div style='font-size:0.76rem; font-weight:800; color:#92400e !important; text-transform:uppercase;'>
                 Auditor / Third-Eye Reminder
             </div>
-            <p style='margin:0.25rem 0 0 0; font-size:0.85rem; color:#78350f;'>
+            <p style='margin:0.25rem 0 0 0; font-size:0.85rem; color:#78350f !important;'>
                 As an Active Co-creator, audit every line before trusting it. Unmarked AI-generated code carries
                 a 20% penalty under the SRL Contract.
             </p>
@@ -2440,10 +2570,10 @@ def render_student_reflect_stage(task: Dict[str, Any]) -> None:
     st.markdown(
         f"""
         <div class='scaffold-card'>
-            <div style='font-size:0.75rem; font-weight:800; color:#2563eb; text-transform:uppercase;'>
+            <div style='font-size:0.75rem; font-weight:800; color:#1d4ed8 !important; text-transform:uppercase;'>
                 Your Initial Think Note
             </div>
-            <p style='margin:0.25rem 0 0 0; font-size:0.86rem; color:#0f172a;'>{my_step}</p>
+            <p style='margin:0.25rem 0 0 0; font-size:0.86rem; color:#0f172a !important;'>{my_step}</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -2555,13 +2685,13 @@ def render_instructor_left_pane() -> None:
         st.markdown(
             f"""
             <div class='scaffold-card'>
-                <div style='font-size:0.7rem; font-weight:800; color:#b45309; text-transform:uppercase;'>
+                <div style='font-size:0.7rem; font-weight:800; color:#92400e !important; text-transform:uppercase;'>
                     {html_lib.escape(bn['badge'])}
                 </div>
-                <div style='font-size:0.92rem; font-weight:700; color:#0f172a; margin:0.2rem 0;'>
+                <div style='font-size:0.92rem; font-weight:700; color:#0f172a !important; margin:0.2rem 0;'>
                     {html_lib.escape(bn['title'])}
                 </div>
-                <div style='font-size:0.83rem; color:#334155;'>{html_lib.escape(bn['summary'])}</div>
+                <div style='font-size:0.83rem; color:#334155 !important;'>{html_lib.escape(bn['summary'])}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -2603,7 +2733,7 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
                     <span class='vscode-dot' style='background:#ff5f56;'></span>
                     <span class='vscode-dot' style='background:#ffbd2e;'></span>
                     <span class='vscode-dot' style='background:#27c93f;'></span>
-                    <span style='margin-left:8px; color:#d4d4d4;'>{html_lib.escape(task['function_name'])}.py — logic-bridge — Visual Studio Code</span>
+                    <span style='margin-left:8px; color:#e5e7eb !important;'>{html_lib.escape(task['function_name'])}.py — logic-bridge — Visual Studio Code</span>
                 </div>
                 <div class='vscode-win-controls'>
                     <span>—</span><span>□</span><span>✕</span>
@@ -2629,7 +2759,7 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
                     <span>{html_lib.escape(task['function_name'])}.py</span>
                     <span class='vscode-unsaved-dot'></span>
                 </div>
-                <span style='font-size:0.68rem; color:#9ca3af; font-family:"JetBrains Mono",monospace;'>Run Python File (RAM Only) →</span>
+                <span style='font-size:0.68rem; color:#cbd5e1 !important; font-family:"JetBrains Mono",monospace;'>Run Python File (RAM Only) →</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -2831,7 +2961,7 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
                 <span>&gt;_</span>
                 <span>🌐</span>
             </div>
-            <div>Zero-Data Sandbox · Session RAM Only · 21:30</div>
+            <div>Zero-Data Sandbox · Session RAM Only · 21:39</div>
         </div>
         """,
         unsafe_allow_html=True,
