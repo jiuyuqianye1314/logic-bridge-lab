@@ -908,7 +908,7 @@ def reset_ram_session() -> None:
 
 
 # =========================================================
-# BASE44-INSPIRED TYPOGRAPHY, AI STUDIO & VS CODE SHELL CSS
+# BASE44-INSPIRED TYPOGRAPHY, AI STUDIO, DIALOG & VS CODE CSS
 # =========================================================
 def inject_global_styles() -> None:
     st.markdown(
@@ -1069,7 +1069,7 @@ def inject_global_styles() -> None:
             font-size: 0.82rem !important;
         }
 
-        /* Light Cards, Tables, Popovers & Dialogs -> Explicit Dark Text (#0f172a) */
+        /* Light Scaffold Cards & Tables -> Explicit Dark Text (#0f172a) */
         .scaffold-card {
             background: #ffffff !important;
             color: #0f172a !important;
@@ -1131,9 +1131,7 @@ def inject_global_styles() -> None:
             padding: 0.45rem 0.65rem !important;
         }
 
-        /* =========================================================
-           FIX 1: DARK HIGH-CONTRAST EXPANDERS (NO WHITE-ON-WHITE)
-           ========================================================= */
+        /* Dark High-Contrast Expanders */
         [data-testid="stExpander"],
         [data-testid="stExpander"] details {
             background-color: #0f172a !important;
@@ -1183,9 +1181,8 @@ def inject_global_styles() -> None:
             color: #f8fafc !important;
         }
 
-        /* Popovers & Dialogs -> Light Surface + Dark Text */
-        [data-testid="stPopoverBody"],
-        [data-testid="stDialog"] [role="dialog"] {
+        /* Popovers -> Light Surface + Dark Text */
+        [data-testid="stPopoverBody"] {
             background-color: #ffffff !important;
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
@@ -1193,10 +1190,144 @@ def inject_global_styles() -> None:
         [data-testid="stPopoverBody"] p,
         [data-testid="stPopoverBody"] h4,
         [data-testid="stPopoverBody"] span,
-        [data-testid="stDialog"] p,
-        [data-testid="stDialog"] h3,
-        [data-testid="stDialog"] span {
+        [data-testid="stPopoverBody"] strong {
             color: #0f172a !important;
+        }
+        [data-testid="stPopoverBody"] pre,
+        [data-testid="stPopoverBody"] pre code {
+            background-color: #111827 !important;
+            color: #f8fafc !important;
+            border: 1px solid #334155 !important;
+        }
+
+        /* =========================================================
+           TARGETED MODAL DIALOG FIX (stDialog / div[role="dialog"])
+           - Light dialog surface (#ffffff) + dark body text (#0f172a)
+           - Dark Buggy Python Pattern code box (#111827) + bright text (#f8fafc)
+           - Dark Class Discussion Prompt box (#0f172a) + bright text (#f8fafc)
+           ========================================================= */
+        [data-testid="stDialog"] [role="dialog"],
+        div[role="dialog"] {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: 0 24px 56px rgba(2, 6, 23, 0.55) !important;
+        }
+        [data-testid="stDialog"] [role="dialog"] h1,
+        [data-testid="stDialog"] [role="dialog"] h2,
+        [data-testid="stDialog"] [role="dialog"] h3,
+        [data-testid="stDialog"] [role="dialog"] h4,
+        [data-testid="stDialog"] [role="dialog"] p,
+        [data-testid="stDialog"] [role="dialog"] li,
+        [data-testid="stDialog"] [role="dialog"] label,
+        [data-testid="stDialog"] [role="dialog"] strong,
+        div[role="dialog"] h1,
+        div[role="dialog"] h2,
+        div[role="dialog"] h3,
+        div[role="dialog"] p,
+        div[role="dialog"] strong {
+            color: #0f172a !important;
+        }
+        [data-testid="stDialog"] [data-testid="stCaptionContainer"] p,
+        div[role="dialog"] [data-testid="stCaptionContainer"] p {
+            color: #475569 !important;
+            font-weight: 600 !important;
+        }
+        /* Inline `code` inside dialog narrative paragraphs -> light pill + dark text */
+        [data-testid="stDialog"] p code,
+        [data-testid="stDialog"] li code,
+        div[role="dialog"] p code {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+            padding: 0.1rem 0.38rem !important;
+            border-radius: 5px !important;
+            font-family: "JetBrains Mono", monospace !important;
+            font-size: 0.82rem !important;
+        }
+        /* Left Mathematical Rule card inside white dialog */
+        .dialog-math-box {
+            background-color: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+            padding: 0.7rem 0.85rem !important;
+            color: #0f172a !important;
+            margin-top: 0.25rem !important;
+        }
+        [data-testid="stDialog"] .katex,
+        [data-testid="stDialog"] .katex *,
+        div[role="dialog"] .katex,
+        div[role="dialog"] .katex * {
+            color: #0f172a !important;
+        }
+        /* Right Buggy Python Pattern dark code block inside dialog -> #111827 bg + #f8fafc text */
+        [data-testid="stDialog"] [data-testid="stCode"],
+        [data-testid="stDialog"] pre,
+        div[role="dialog"] [data-testid="stCode"],
+        div[role="dialog"] pre {
+            background-color: #111827 !important;
+            color: #f8fafc !important;
+            border: 1px solid #334155 !important;
+            border-radius: 10px !important;
+            padding: 0.75rem 0.9rem !important;
+            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
+        }
+        [data-testid="stDialog"] pre code,
+        [data-testid="stDialog"] pre span,
+        div[role="dialog"] pre code,
+        div[role="dialog"] pre span {
+            background-color: transparent !important;
+            color: #f8fafc !important;
+            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
+            font-size: 0.82rem !important;
+            line-height: 1.5 !important;
+        }
+        /* Bottom Class Discussion Prompt dark slate box inside dialog -> #0f172a bg + #f8fafc text */
+        .dialog-prompt-box {
+            background-color: #0f172a !important;
+            border: 1px solid #334155 !important;
+            border-left: 4px solid #38bdf8 !important;
+            border-radius: 10px !important;
+            padding: 0.8rem 1rem !important;
+            margin-top: 0.75rem !important;
+            color: #f8fafc !important;
+            font-size: 0.88rem !important;
+            line-height: 1.5 !important;
+        }
+        .dialog-prompt-box p,
+        .dialog-prompt-box span,
+        .dialog-prompt-box div {
+            color: #f8fafc !important;
+        }
+        .dialog-prompt-box b,
+        .dialog-prompt-box strong {
+            color: #7dd3fc !important;
+        }
+        .dialog-prompt-box code {
+            background-color: #1e293b !important;
+            color: #e0f2fe !important;
+            border: 1px solid #475569 !important;
+            padding: 0.1rem 0.36rem !important;
+            border-radius: 5px !important;
+            font-family: "JetBrains Mono", monospace !important;
+        }
+        /* Dialog Close Button & Controls */
+        [data-testid="stDialog"] button,
+        div[role="dialog"] button {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        [data-testid="stDialog"] button svg,
+        div[role="dialog"] button svg {
+            color: #0f172a !important;
+            fill: #0f172a !important;
+        }
+        [data-testid="stDialog"] button:hover,
+        div[role="dialog"] button:hover {
+            background-color: #e2e8f0 !important;
+            color: #0f172a !important;
+            border-color: #94a3b8 !important;
         }
 
         /* Alert Boxes (st.info / st.warning) -> High Contrast */
@@ -1229,7 +1360,7 @@ def inject_global_styles() -> None:
             color: #0f172a !important;
         }
 
-        /* All Buttons (Default, Hover, Focus, Active, Disabled, Nested in Expanders, Popover) -> High Contrast */
+        /* All Main App Buttons (Default, Hover, Focus, Active, Disabled, Nested in Expanders, Popover) */
         .stButton > button,
         [data-testid="stExpander"] .stButton > button,
         [data-testid="stPopover"] > button {
@@ -1467,7 +1598,7 @@ def inject_global_styles() -> None:
         }
 
         /* =========================================================
-           FIX 2: REALISTIC VS CODE EDITOR SHELL + ACE SYNTAX EDITOR
+           REALISTIC VS CODE EDITOR SHELL + ACE SYNTAX EDITOR
            ========================================================= */
         .vscode-window-shell {
             background: #1e1e1e;
@@ -2366,12 +2497,21 @@ def show_projected_bottleneck_dialog(bn: Dict[str, Any]) -> None:
     c1, c2 = st.columns(2, gap="medium")
     with c1:
         st.markdown("**Mathematical Rule**")
+        st.markdown("<div class='dialog-math-box'>", unsafe_allow_html=True)
         st.latex(bn["math_rule"])
+        st.markdown("</div>", unsafe_allow_html=True)
     with c2:
         st.markdown("**Buggy Python Pattern**")
         st.code(bn["buggy_code"], language="python")
 
-    st.info(f"**Class Discussion Prompt:** {bn['discussion_prompt']}")
+    st.markdown(
+        f"""
+        <div class='dialog-prompt-box'>
+            <b>Class Discussion Prompt:</b> {html_lib.escape(bn['discussion_prompt'])}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_instructor_left_pane() -> None:
@@ -2691,7 +2831,7 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
                 <span>&gt;_</span>
                 <span>🌐</span>
             </div>
-            <div>Zero-Data Sandbox · Session RAM Only · 21:24</div>
+            <div>Zero-Data Sandbox · Session RAM Only · 21:30</div>
         </div>
         """,
         unsafe_allow_html=True,
