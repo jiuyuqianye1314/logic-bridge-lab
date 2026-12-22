@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import ast
+import base64
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import operator
 import os
+from pathlib import Path
 import re
 import signal
 import threading
@@ -29,7 +31,299 @@ st.set_page_config(
 )
 
 # =========================================================
-# VISUAL DESIGN SYSTEM (Modern App UI, Opening Splash, Windows 11 Boot & 3-Pane IDE)
+# SPLASH & MASCOT AGENT CONFIGURATION CONSTANTS
+# =========================================================
+LB_SPLASH_DURATION = 6
+LB_TITLE = "Logic Bridge Lab"
+LB_SUBTITLE = "数学思维 × 辩证思维"
+
+
+def _load_asset_image_base64(rel_path: str) -> str:
+    """Read local image asset and encode as base64 data URI; returns empty string if missing."""
+    try:
+        base_dir = Path(__file__).resolve().parent
+        target = base_dir / rel_path
+        if not target.exists():
+            target = Path(rel_path)
+        if target.is_file():
+            raw = target.read_bytes()
+            encoded = base64.b64encode(raw).decode("ascii")
+            suffix = target.suffix.lower()
+            mime = "image/jpeg" if suffix in (".jpg", ".jpeg") else "image/png"
+            return f"data:{mime};base64,{encoded}"
+    except Exception:
+        pass
+    return ""
+
+
+def render_lblogic_splash_once() -> None:
+    """Play the 4-stage pure-CSS opening animation once per session, then rerun into main app."""
+    if st.session_state.get("splash_shown", False):
+        return
+
+    cat_sit_uri = _load_asset_image_base64("assets/cat_sit.jpg")
+    if cat_sit_uri:
+        cat_visual_html = (
+            f"<div class='lblogic-cat-frame'>"
+            f"<img src='{cat_sit_uri}' alt='Logic Bridge Cat' class='lblogic-cat-sit-img' />"
+            f"<div class='lblogic-laptop-glow'></div>"
+            f"</div>"
+        )
+    else:
+        cat_visual_html = (
+            f"<div class='lblogic-cat-fallback'>"
+            f"<div class='lblogic-cat-fallback-badge'>🐱 π · import math · F(n)=F(n-1)+F(n-2)</div>"
+            f"<div class='lblogic-cat-fallback-text'>{LB_TITLE}</div>"
+            f"</div>"
+        )
+
+    left_bits = "".join(
+        f"<span class='lblogic-bit lblogic-bit-left' style='--i:{i}; --arc:{round(36 * (1 - ((i - 5.5) / 5.5) ** 2), 1)}px;'>"
+        f"{'0' if i % 2 == 0 else '1'}</span>"
+        for i in range(12)
+    )
+    right_bits = "".join(
+        f"<span class='lblogic-bit lblogic-bit-right' style='--i:{i}; --arc:{round(36 * (1 - ((i - 5.5) / 5.5) ** 2), 1)}px;'>"
+        f"{'1' if i % 2 == 0 else '0'}</span>"
+        for i in range(12)
+    )
+
+    splash_css_and_html = f"""
+    <style>
+    .lblogic-splash-overlay {{
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 9999;
+        background: radial-gradient(circle at 50% 42%, #F8FAFC 0%, #E2E8F0 46%, #CBD5E1 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        animation: lblogicOverlayFadeOut 1.4s cubic-bezier(0.22, 1, 0.36, 1) 4.8s forwards;
+    }}
+    @keyframes lblogicOverlayFadeOut {{
+        0% {{ opacity: 1; visibility: visible; }}
+        100% {{ opacity: 0; visibility: hidden; }}
+    }}
+    .lblogic-grid-bg {{
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(37, 99, 235, 0.08) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(37, 99, 235, 0.08) 1px, transparent 1px);
+        background-size: 38px 38px;
+        pointer-events: none;
+    }}
+    /* Stage 1 (0s ~ 1.2s): Title & Subtitle Fade-In */
+    .lblogic-header-stage {{
+        text-align: center;
+        z-index: 3;
+        margin-bottom: 1.6rem;
+        animation: lblogicTitleReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0s both;
+    }}
+    @keyframes lblogicTitleReveal {{
+        0% {{ opacity: 0; transform: translateY(-18px) scale(0.96); letter-spacing: 0.16em; }}
+        100% {{ opacity: 1; transform: translateY(0) scale(1); letter-spacing: 0.08em; }}
+    }}
+    .lblogic-title-main {{
+        font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+        font-weight: 900;
+        color: #0F172A;
+        text-transform: uppercase;
+        text-shadow: 0 4px 20px rgba(37, 99, 235, 0.2);
+        margin: 0;
+    }}
+    .lblogic-subtitle-main {{
+        font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+        font-weight: 800;
+        color: #1D4ED8;
+        margin-top: 0.45rem;
+        letter-spacing: 0.18em;
+    }}
+    /* Stage 2 & 3 Container: 0/1 Binary Arch Bridge + Sitting Cat */
+    .lblogic-bridge-stage {{
+        position: relative;
+        width: min(880px, 92vw);
+        height: 270px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        z-index: 2;
+    }}
+    .lblogic-bridge-span {{
+        position: relative;
+        width: 100%;
+        height: 96px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border-bottom: 2.5px solid rgba(37, 99, 235, 0.45);
+        box-shadow: 0 12px 30px -8px rgba(37, 99, 235, 0.28);
+    }}
+    .lblogic-bridge-half {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }}
+    .lblogic-bit {{
+        display: inline-block;
+        font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+        font-size: 1.25rem;
+        font-weight: 900;
+        color: #1D4ED8;
+        text-shadow: 0 0 10px rgba(37, 99, 235, 0.35);
+        transform: translateY(calc(-1 * var(--arc)));
+    }}
+    .lblogic-bit:nth-child(even) {{
+        color: #6D28D9;
+        text-shadow: 0 0 10px rgba(109, 40, 217, 0.35);
+    }}
+    /* Stage 2 (1.0s ~ 2.8s): Left & Right Binary Streams Converging into Bridge */
+    .lblogic-bit-left {{
+        opacity: 0;
+        animation:
+            lblogicConvergeLeft 1.5s cubic-bezier(0.22, 1, 0.36, 1) calc(1.0s + var(--i) * 0.04s) forwards,
+            lblogicBitPulse 1.4s ease-in-out calc(2.5s + var(--i) * 0.08s) infinite alternate;
+    }}
+    .lblogic-bit-right {{
+        opacity: 0;
+        animation:
+            lblogicConvergeRight 1.5s cubic-bezier(0.22, 1, 0.36, 1) calc(1.0s + (11 - var(--i)) * 0.04s) forwards,
+            lblogicBitPulse 1.4s ease-in-out calc(2.5s + var(--i) * 0.08s) infinite alternate;
+    }}
+    @keyframes lblogicConvergeLeft {{
+        0% {{ opacity: 0; transform: translate(-180px, 24px) scale(0.6); }}
+        100% {{ opacity: 1; transform: translate(0, calc(-1 * var(--arc))) scale(1); }}
+    }}
+    @keyframes lblogicConvergeRight {{
+        0% {{ opacity: 0; transform: translate(180px, 24px) scale(0.6); }}
+        100% {{ opacity: 1; transform: translate(0, calc(-1 * var(--arc))) scale(1); }}
+    }}
+    @keyframes lblogicBitPulse {{
+        0% {{ opacity: 0.72; filter: brightness(0.95); }}
+        100% {{ opacity: 1; filter: brightness(1.25); }}
+    }}
+    /* Stage 3 (2.4s ~ 4.8s): Sitting Orange Cat Appears at Bridge Apex */
+    .lblogic-cat-anchor {{
+        position: absolute;
+        bottom: 62px;
+        left: 50%;
+        transform: translateX(-50%);
+        opacity: 0;
+        z-index: 4;
+        animation:
+            lblogicCatArrive 0.8s cubic-bezier(0.16, 1, 0.3, 1) 2.4s forwards,
+            lblogicCatFloatBreath 1.6s ease-in-out 3.2s infinite alternate;
+    }}
+    @keyframes lblogicCatArrive {{
+        0% {{ opacity: 0; transform: translate(-50%, 22px) scale(0.84); }}
+        100% {{ opacity: 1; transform: translate(-50%, 0px) scale(1); }}
+    }}
+    @keyframes lblogicCatFloatBreath {{
+        0% {{ transform: translate(-50%, 0px) scale(1); }}
+        100% {{ transform: translate(-50%, -8px) scale(1.02); }}
+    }}
+    .lblogic-cat-frame {{
+        position: relative;
+        padding: 12px 18px 8px 18px;
+        border-radius: 26px;
+        background: linear-gradient(145deg, rgba(255, 253, 250, 0.92), rgba(241, 245, 249, 0.85));
+        backdrop-filter: blur(12px);
+        border: 1.5px solid rgba(59, 130, 246, 0.38);
+        box-shadow: 0 18px 42px rgba(15, 23, 42, 0.14), inset 0 0 20px rgba(255, 255, 255, 0.85);
+    }}
+    .lblogic-cat-sit-img {{
+        width: 158px;
+        height: auto;
+        display: block;
+        mix-blend-mode: multiply;
+        image-rendering: pixelated;
+    }}
+    .lblogic-laptop-glow {{
+        position: absolute;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 78px;
+        height: 28px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.45) 0%, transparent 72%);
+        pointer-events: none;
+        animation: lblogicTypingGlow 0.55s ease-in-out 2.6s infinite alternate;
+    }}
+    @keyframes lblogicTypingGlow {{
+        0% {{ opacity: 0.35; transform: translateX(-50%) scale(0.92); }}
+        100% {{ opacity: 0.95; transform: translateX(-50%) scale(1.15); }}
+    }}
+    .lblogic-cat-fallback {{
+        padding: 16px 24px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.94);
+        border: 2px solid #2563EB;
+        text-align: center;
+        box-shadow: 0 12px 32px rgba(37, 99, 235, 0.22);
+    }}
+    .lblogic-cat-fallback-badge {{
+        font-family: Consolas, monospace;
+        font-size: 0.85rem;
+        color: #1D4ED8;
+        margin-bottom: 4px;
+    }}
+    .lblogic-cat-fallback-text {{
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #0F172A;
+    }}
+    .lblogic-formula-caption {{
+        margin-top: 1.2rem;
+        font-family: Consolas, monospace;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #334155;
+        letter-spacing: 0.06em;
+        opacity: 0;
+        animation: lblogicCaptionFade 0.8s ease 2.6s forwards;
+    }}
+    @keyframes lblogicCaptionFade {{
+        0% {{ opacity: 0; transform: translateY(8px); }}
+        100% {{ opacity: 1; transform: translateY(0); }}
+    }}
+    </style>
+
+    <div class="lblogic-splash-overlay">
+        <div class="lblogic-grid-bg"></div>
+        <div class="lblogic-header-stage">
+            <h1 class="lblogic-title-main">LOGIC BRIDGE LAB</h1>
+            <div class="lblogic-subtitle-main">{LB_SUBTITLE}</div>
+        </div>
+        <div class="lblogic-bridge-stage">
+            <div class="lblogic-cat-anchor">
+                {cat_visual_html}
+            </div>
+            <div class="lblogic-bridge-span">
+                <div class="lblogic-bridge-half">{left_bits}</div>
+                <div style="width:36px;"></div>
+                <div class="lblogic-bridge-half">{right_bits}</div>
+            </div>
+        </div>
+        <div class="lblogic-formula-caption">π · import math · F(n) = F(n-1) + F(n-2)</div>
+    </div>
+    """
+    st.markdown(splash_css_and_html, unsafe_allow_html=True)
+    time.sleep(LB_SPLASH_DURATION)
+    st.session_state["splash_shown"] = True
+    st.rerun()
+
+
+render_lblogic_splash_once()
+
+# =========================================================
+# VISUAL DESIGN SYSTEM (Modern App UI, Windows 11 Boot & 3-Pane IDE)
 # =========================================================
 st.markdown(
     """
@@ -44,80 +338,7 @@ st.markdown(
     }
 
     /* =========================================================
-       1. OPENING SPLASH ANIMATION (Auto-fades cleanly in 2.6s)
-       ========================================================= */
-    .opening-splash-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 999999;
-        background: radial-gradient(circle at 20% 20%, #1E293B 0%, #090D16 60%, #05070C 100%);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        pointer-events: none;
-        animation: splashFadeOut 0.65s cubic-bezier(0.22, 1, 0.36, 1) 2.2s forwards;
-    }
-    @keyframes splashFadeOut {
-        0% { opacity: 1; visibility: visible; }
-        100% { opacity: 0; visibility: hidden; }
-    }
-    .splash-logo-ring {
-        width: 92px;
-        height: 92px;
-        border-radius: 24px;
-        background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 50%, #10B981 100%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 2.8rem;
-        box-shadow: 0 0 45px rgba(99, 102, 241, 0.65);
-        animation: splashPop 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes splashPop {
-        0% { transform: scale(0.55) rotate(-8deg); opacity: 0; }
-        100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-    .splash-title {
-        font-size: 2.3rem;
-        font-weight: 800;
-        color: #F8FAFC;
-        margin-top: 18px;
-        letter-spacing: -0.02em;
-        animation: splashSlideUp 0.65s ease-out 0.25s both;
-    }
-    .splash-sub {
-        font-size: 1.02rem;
-        color: #93C5FD;
-        margin-top: 6px;
-        animation: splashSlideUp 0.65s ease-out 0.45s both;
-    }
-    .splash-bar-track {
-        width: 280px;
-        height: 5px;
-        background: #1E293B;
-        border-radius: 999px;
-        overflow: hidden;
-        margin-top: 22px;
-        animation: splashSlideUp 0.65s ease-out 0.55s both;
-    }
-    .splash-bar-fill {
-        height: 100%;
-        width: 0%;
-        background: linear-gradient(90deg, #38BDF8, #818CF8, #34D399);
-        animation: splashLoadBar 1.7s ease-in-out 0.35s forwards;
-    }
-    @keyframes splashLoadBar {
-        0% { width: 0%; }
-        100% { width: 100%; }
-    }
-    @keyframes splashSlideUp {
-        0% { opacity: 0; transform: translateY(14px); }
-        100% { opacity: 1; transform: translateY(0); }
-    }
-
-    /* =========================================================
-       2. TOP APP NAVIGATION BAR (Modern SaaS Header)
+       TOP APP NAVIGATION BAR (Modern SaaS Header)
        ========================================================= */
     .top-app-navbar {
         display: flex;
@@ -175,7 +396,7 @@ st.markdown(
     }
 
     /* =========================================================
-       3. HERO & 30-SECOND VALUE PROPOSITION CARDS
+       HERO & 30-SECOND VALUE PROPOSITION CARDS
        ========================================================= */
     .hero-container {
         padding: 1.45rem 1.7rem;
@@ -229,7 +450,7 @@ st.markdown(
     }
 
     /* =========================================================
-       4. REALISTIC WINDOWS 11 DESKTOP & VS CODE LAUNCH TRANSITION
+       REALISTIC WINDOWS 11 DESKTOP & VS CODE LAUNCH TRANSITION
        ========================================================= */
     .win11-boot-overlay {
         position: fixed;
@@ -356,7 +577,7 @@ st.markdown(
     }
 
     /* =========================================================
-       5. WINDOWS 11 VS CODE WORKSPACE FRAME & 3-COLUMN APP LAYOUT
+       WINDOWS 11 VS CODE WORKSPACE FRAME & 3-COLUMN APP LAYOUT
        ========================================================= */
     div[data-testid="stVerticalBlock"]:has(> div.element-container .monitor-anchor) {
         background: #0D1117;
@@ -980,21 +1201,6 @@ PAGES = [
 # =========================================================
 # VISUAL FLOW & WINDOWS 11 BOOT ANIMATION HELPERS
 # =========================================================
-def render_opening_splash_once() -> None:
-    """Renders a 2.6-second non-blocking opening splash animation on initial app load."""
-    if not st.session_state.get("opening_splash_shown"):
-        st.session_state.opening_splash_shown = True
-        splash_html = (
-            "<div class='opening-splash-overlay'>"
-            "<div class='splash-logo-ring'>🧠</div>"
-            "<div class='splash-title'>Logic Bridge Lab</div>"
-            "<div class='splash-sub'>Human-Led Math Reasoning → Verified Python Sandbox · Zero Data Stored</div>"
-            "<div class='splash-bar-track'><div class='splash-bar-fill'></div></div>"
-            "</div>"
-        )
-        st.markdown(splash_html, unsafe_allow_html=True)
-
-
 def render_windows11_vscode_transition() -> None:
     """Renders a realistic Windows 11 Desktop -> double-click VS Code -> launch IDE transition."""
     win11_html = (
@@ -1453,8 +1659,9 @@ MATH_CODE_ANCHORS = re.compile(
     r"parameter|argument|scope|operator|array|list|tuple|dict|set|tree|graph|heap|stack|queue|hash|sort|search|dp|dynamic programming|greedy|recursion|induction|"
     r"gcd|lcm|fraction|modulo|remainder|quotient|divisor|prime|factor|matrix|vector|calculus|integral|derivative|limit|probability|statistics|proof|theorem|"
     r"equation|inequality|polynomial|logarithm|complexity|big o|syntax|debug|error|bug|exception|compile|runtime|editor|mission|elaborate|explain|gradient|descent|lr|"
+    r"dialectic|thesis|antithesis|synthesis|fibonacci|"
     r"[a-zA-Z_]\w*\s*\(\s*\)|"
-    r"数学|编程|代码|程序|函数|循环|算法|复杂度|欧几里得|公约数|公倍数|分数|化简|余数|整除|素数|质数|方程|微积分|导数|积分|概率|矩阵|向量|证明|定理|归纳|递归|报错|调试|编辑器|梯度|\d+\s*[\+\-\*/%\^=]\s*\d+)",
+    r"数学|编程|代码|程序|函数|循环|算法|复杂度|欧几里得|公约数|公倍数|分数|化简|余数|整除|素数|质数|方程|微积分|导数|积分|概率|矩阵|向量|证明|定理|归纳|递归|报错|调试|编辑器|梯度|辩证|矛盾|对立|统一|斐波那契|思路|为什么|\d+\s*[\+\-\*/%\^=]\s*\d+)",
     re.IGNORECASE,
 )
 
@@ -1601,8 +1808,8 @@ def build_agent_reasoning_steps(
     socratic = st.session_state.get("socratic_guard_mode", True)
 
     step1 = (
-        f"**1. Domain & Intent Verification:** Confirmed STEM Mathematics / CS query "
-        f"(`{len(user_msg.strip())} chars`). Routing to `{model_name if has_live_llm else 'Symbolic Math + AST Engine'}`."
+        f"**1. Domain & Intent Verification:** Confirmed STEM Mathematics / Dialectical CS query "
+        f"(`{len(user_msg.strip())} chars`). Routing to `{model_name if has_live_llm else 'Symbolic Math & Dialectical AST Engine'}`."
     )
 
     if diag["syntax_error"]:
@@ -1636,7 +1843,7 @@ def build_agent_reasoning_steps(
         test_obs = "Sandbox tests not executed yet for current edit."
 
     pedagogy_obs = (
-        "Socratic Guardrail ON (guiding step-by-step without dumping full mission answers)."
+        "Dialectical Socratic Guardrail ON (pairing mathematical invariants with reflective questioning)."
         if socratic
         else "Deep Explanation Mode ON (full mathematical & algorithmic breakdown)."
     )
@@ -1660,16 +1867,16 @@ def build_domain_locked_system_prompt(
     )
 
     pedagogy_rule = (
-        "4. **Socratic Pedagogy Rule (Active):** When the student asks about the current coding mission, DO NOT dump the complete copy-paste solution code at once. Instead, diagnose their specific bug or line, explain the underlying mathematical or algorithmic principle, and give the next concrete micro-step or guiding question."
+        "4. **Dialectical Socratic Pedagogy Rule (Active):** Combine formal **Mathematical Thinking** (invariants, boundary rigor, complexity) with **Dialectical Thinking** (thesis vs. antithesis, questioning assumptions, testing edge cases). DO NOT dump complete copy-paste solution code; guide the learner step-by-step."
         if socratic_guard
-        else "4. **Deep Explanation Mode (Active):** Provide thorough, step-by-step mathematical proofs, algorithmic complexity analysis, and clear code explanations."
+        else "4. **Deep Explanation Mode (Active):** Provide thorough, step-by-step mathematical proofs, dialectical trade-offs, and clear code explanations."
     )
 
     return (
-        "You are **Logic Bridge AI Studio**, a specialized AI Tutor strictly dedicated to **Mathematics** and **Computer Programming / Computer Science**.\n\n"
-        "### STRICT DOMAIN BOUNDARY\n"
-        "1. **Allowed Scope ONLY:** Mathematics and Computer Science / Programming.\n"
-        "2. **Strict Refusal of Off-Topic Requests:** Politely decline non-STEM requests.\n"
+        "You are the **Logic Bridge Lab Thinking Guide Agent** (a pixel-art orange cat wearing round glasses and a blue hoodie with `π` and `import math`, holding a laptop displaying `F(n)=F(n-1)+F(n-2)`).\n\n"
+        "### CORE MISSION & BOUNDARY\n"
+        "1. **Theme:** Bridge **Mathematical Thinking** (rigor, formulas, invariants) and **Dialectical Thinking** (contradictions, boundary cases, iterative refinement).\n"
+        "2. **Allowed Scope ONLY:** Mathematics, Logic, Dialectical Reasoning, and Computer Science / Programming.\n"
         "3. **Clean Formatting:** Use clear Markdown and LaTeX (`$inline$` or `$$display$$`).\n"
         f"{pedagogy_rule}\n\n"
         "### LIVE WORKSPACE CONTEXT\n"
@@ -1741,83 +1948,104 @@ def call_real_llm_api(
         return True, f"⚠️ **Network Connection Error:** `{e}`", []
 
 
-def offline_rule_fallback(
-    user_msg: str,
-    mission: Dict[str, Any],
-    code: str,
-    feedback: Dict[str, Any] | None,
+def agent_reply(
+    user_input: str,
+    mission: Dict[str, Any] | None = None,
+    code: str | None = None,
+    feedback: Dict[str, Any] | None = None,
     alt_variant: bool = False,
 ) -> str:
-    simple_math = try_eval_simple_arithmetic(user_msg)
+    """
+    Standalone placeholder & rule-based dialectical + mathematical reply generator.
+    Replace or wrap the body of this function to connect any custom LLM backend directly.
+    """
+    if mission is None:
+        mission = get_mission_by_id(st.session_state.get("selected_mission", MISSIONS[0]["id"]))
+    if code is None:
+        code = st.session_state.code_buffers.get(mission["id"], mission["starter_code"])
+    if feedback is None:
+        feedback = st.session_state.mission_feedback.get(mission["id"])
+
+    simple_math = try_eval_simple_arithmetic(user_input)
     if simple_math:
         return simple_math
 
-    q = user_msg.strip().lower()
+    q = user_input.strip().lower()
     diag = inspect_student_code(code, mission)
     mid = mission["id"]
 
     if re.search(r"(write|give|show|solve|do).*(whole|entire|full|complete|all|code|solution|answer|it for me)", q):
         return (
-            "🛡️ **Socratic Guardrail:** I cannot write the complete solution for you, because building the logic yourself is the core objective of this lab.\n\n"
-            f"- **Next Micro-Step:** Focus on `{mission['function_name']}`, check your mathematical invariant in Pane 1, and click **▶ Run Code**."
+            "🐱🛡️ **辩证苏格拉底引导（Socratic Guardrail）：** 直接给出完整代码会剥夺你从“数学不变量”推导出“程序结构”的思考过程。\n\n"
+            f"- **数学视角（正题 Thesis）：** 观察 `{mission['function_name']}` 的核心公式，每次迭代中什么量在严格缩小、什么量保持不变？\n"
+            f"- **辩证反问（反题 Antithesis）：** 如果输入遇到边界极值（如 `0` 或负数），你的循环条件还会自然终止吗？先改一小步再点 **▶ Run Code** 试试！"
+        )
+
+    if any(k in q for k in ["辩证", "dialectic", "思维", "为什么", "fibonacci", "斐波那契", "桥"]):
+        return (
+            "🐱🌉 **数学思维 × 辩证思维的双重视角：**\n"
+            "- **数学思维（确定性与不变量）：** 就像我电脑屏幕上的 $F(n) = F(n-1) + F(n-2)$，数学追求严谨的递推关系与终止边界（Base Case）。\n"
+            "- **辩证思维（变化与边界转化）：** 任何公式都有其适用边界——当 $n$ 退化为 $0$ 或分母 $b=0$ 时，常态逻辑就会向“异常边界”转化。好的程序正是 **严格推演** 与 **边界批判** 的统一！\n\n"
+            "👉 你可以结合当前代码问我：**“这段代码在什么极端输入下会失效？”**"
         )
 
     if "print" in q:
         return (
-            "📘 **`print()` vs. `return` in Python:**\n"
-            "- **`print(value)`** displays text on the console and always evaluates to `None`.\n"
-            "- **`return value`** sends the computed value back to the automated test runner. Always `return` your result!"
+            "📘 **`print()` vs. `return` 的逻辑分野：**\n"
+            "- **`print(value)`** 只是向控制台输出字符副作用，函数实际返回值为 `None`。\n"
+            "- **`return value`** 才是将计算结果交付给自动化测试契约。在函数式验证中，请务必使用 `return`！"
         )
 
-    if "gradient" in q or "descent" in q or "lr" in q:
+    if "gradient" in q or "descent" in q or "lr" in q or "梯度" in q:
         return (
-            "📐 **Why Subtract the Gradient (`x - lr * grad`)?**\n"
-            "- The derivative $f'(x)$ points in the direction of **steepest increase**.\n"
-            "- To reach the local minimum of $f(x) = x^2 - 4x + 5$ (at $x = 2$), we step in the **opposite** direction (`- lr * grad`)."
+            "📐 **为什么梯度下降要减去梯度 (`x - lr * grad`)？**\n"
+            "- 导数 $f'(x)$ 指向函数值**增长最快**的方向（正题方向）。\n"
+            "- 为了寻找 $f(x) = x^2 - 4x + 5$ 的极小值点（$x = 2$），我们必须朝梯度的**反方向**迭代（`- lr * grad`）。若步长 `lr` 过大，还会从“收敛”转化为“震荡发散”！"
         )
 
-    if any(k in q for k in ["modulo", "%", "remainder"]):
+    if any(k in q for k in ["modulo", "%", "remainder", "余数"]):
         return (
-            "📘 **Modulo Operator (`%`) in Euclidean GCD:**\n"
-            "- **`a % b`** gives the remainder of `a / b` (e.g., `12 % 8 == 4`).\n"
-            "- Replacing `(a, b)` with `(b, a % b)` reduces the numbers rapidly while preserving $\\gcd(a, b)$."
+            "📘 **取模运算 (`%`) 中的变与不变：**\n"
+            "- **`a % b`** 计算 `a` 除以 `b` 的余数（例如 `12 % 8 == 4`）。\n"
+            "- 将 `(a, b)` 替换为 `(b, a % b)` 时，数值规模在变小（变），但 $\\gcd(a, b)$ 的值始终保持恒等（不变），直到 `b == 0` 触发质变终止。"
         )
 
-    if "//" in q or "integer division" in q or "floor division" in q:
+    if "//" in q or "integer division" in q or "floor division" in q or "整除" in q:
         return (
-            "📘 **Integer Division (`//`) vs. Float Division (`/`):**\n"
-            "- **`8 // 4`** returns `2` (`int`), whereas **`8 / 4`** returns `2.0` (`float`).\n"
-            "- Use `//` so simplified fractions return exact integers `(a // g, b // g)`."
+            "📘 **整除 (`//`) 与浮点除 (`/`) 的类型边界：**\n"
+            "- **`8 // 4`** 返回精确整数 `2` (`int`)，而 **`8 / 4`** 返回浮点数 `2.0` (`float`)。\n"
+            "- 化简分数要求返回精确整数元组 `(a // g, b // g)`，因此必须使用 `//`。"
         )
 
-    if any(k in q for k in ["complexity", "big o", "log", "euclid", "algorithm", "proof"]):
+    if any(k in q for k in ["complexity", "big o", "log", "euclid", "algorithm", "proof", "复杂度"]):
         return (
-            "📐 **Euclidean Algorithm Complexity $O(\\log(\\min(a, b)))$:**\n"
-            "- Every two modulo iterations cut the larger argument by at least half (consecutive Fibonacci numbers are the worst case), so 10-digit integers finish in fewer than 50 steps."
+            "📐 **欧几里得算法复杂度 $O(\\log(\\min(a, b)))$：**\n"
+            "- 每经过两次取模迭代，较大数至少减半（最坏情况恰好对应相邻的斐波那契数 $F(n)$ 与 $F(n-1)$！），因此 10 位整数也能在 50 步内完成。"
         )
 
     if diag["syntax_error"]:
-        return f"🔎 **Syntax Diagnosis:** Python detected a syntax error at **{diag['syntax_error']}**. Check colons `:`, parentheses `()`, and 4-space indentation."
+        return f"🔎 **语法诊断：** Python 在 **{diag['syntax_error']}** 处检测到语法错误，请检查冒号 `:`、括号配对与 4 空格缩进。"
 
     if diag["uses_print_no_return"]:
-        return "💡 **Bug Spotted:** You used `print(...)` instead of `return ...`, so your function returned `None`."
+        return "💡 **发现关键偏差：** 你在函数中使用了 `print(...)` 而没有 `return ...`，导致测试框架收到了 `None`。"
 
     if mid == "gcd" and not diag["is_unstarted"]:
         if diag["sequential_overwrite"]:
-            return "⚠️ **Variable Overwrite Warning:** Executing `a = b` first overwrites `a` before `b = a % b` runs. Use simultaneous assignment: `a, b = b, a % b`."
+            return "⚠️ **变量覆盖陷阱：** 分两行写 `a = b` 与 `b = a % b` 会提前覆盖原始的 `a`。请使用 Python 同步赋值：`a, b = b, a % b`。"
         if diag["returns_b"]:
-            return "🤔 When `while b != 0:` terminates, `b` is always `0`. Return `a` instead!"
+            return "🤔 当 `while b != 0:` 结束时，`b` 恒等于 `0`——真正保存最大公约数的是变量 `a`！"
 
     if mid == "gradient_step" and diag["has_plus_grad"]:
-        return "⚠️ **Sign Bug Spotted:** `x + lr * grad` performs **Gradient Ascent** (moving away from $x=2$). Change `+` to `-` so `x` descends downhill!"
+        return "⚠️ **符号方向错误：** `x + lr * grad` 执行的是**梯度上升**（会远离极小值 $x=2$）。请将 `+` 改为 `-` 实现梯度下降！"
 
     if feedback and not feedback.get("ok"):
-        return f"🔍 **Test Console Diagnosis:** {feedback.get('message')}\n\nTrace your variables on the failing input right before `return`."
+        return f"🔍 **沙盒测试诊断：** {feedback.get('message')}\n\n试着用失败用例手动推演一轮变量状态，看看哪一步偏离了数学公式。"
 
     return (
-        f"🤖 **Symbolic Math & AST Diagnostic Mode Active (`{mission['function_name']}`):**\n"
-        "- Edit your code in the center VS Code editor and click **▶ Run Code** for live AST and hidden edge-case checks.\n"
-        "- Optionally enter a session-only LLM API Key in the top expander (`⚙️ Optional Live LLM Key`) for open-ended math proofs."
+        f"🐱💡 **思维指导助手已就绪（当前任务：`{mission['function_name']}`）：**\n"
+        "- **数学维度：** 检查公式中的核心不变量与返回数据类型是否严格匹配；\n"
+        "- **辩证维度：** 思考当输入取 `0`、负数或互质数等极端边界时，你的代码是否依然成立。\n"
+        "- 你可以直接追问具体某行代码的设计理由，或在顶部 `⚙️ Optional Live LLM Key` 接入大模型深度对话。"
     )
 
 
@@ -1831,16 +2059,16 @@ def generate_assistant_reply_with_trace(
 ) -> Tuple[str, List[str], str]:
     api_key, _, model_name = get_configured_ai_credentials()
     has_live_llm = bool(api_key)
-    engine_badge = model_name if has_live_llm else "Symbolic Math & AST Engine"
+    engine_badge = model_name if has_live_llm else "Symbolic Math & Dialectical AST Engine"
 
     if is_obviously_off_topic(user_msg, has_live_llm=has_live_llm):
         steps = [
-            "**1. Domain Guardrail Triggered:** Detected non-STEM keywords outside Mathematics & Computer Science.",
+            "**1. Domain Guardrail Triggered:** Detected non-STEM keywords outside Mathematics, Logic & Computer Science.",
             "**2. Policy Action:** Declined request per academic scope boundary.",
         ]
         refusal = (
-            "🚫 **Domain Scope Notice:** Logic Bridge AI Studio is dedicated exclusively to **Mathematics and Computer Programming**. "
-            "Ask me any math proof, complexity analysis, or Python debugging question!"
+            "🚫 **领域边界提示：** Logic Bridge Lab 专注于 **数学思维、逻辑推演与编程算法**。"
+            "你可以向我提问任何数学公式证明、算法复杂度或 Python 调试问题！"
         )
         return refusal, steps, engine_badge
 
@@ -1853,7 +2081,7 @@ def generate_assistant_reply_with_trace(
         )
         return llm_reply, steps + extra_steps, engine_badge
 
-    reply = offline_rule_fallback(user_msg, mission, code, feedback, alt_variant=regenerate)
+    reply = agent_reply(user_msg, mission=mission, code=code, feedback=feedback, alt_variant=regenerate)
     return reply, steps, engine_badge
 
 
@@ -1870,7 +2098,7 @@ def stream_text_tokens(text: str) -> Generator[str, None, None]:
 def init_session() -> None:
     defaults = {
         "page": PAGES[0],
-        "opening_splash_shown": False,
+        "splash_shown": True,
         "play_win11_boot": False,
         "win11_boot_seen": False,
         "ai_provider_choice": "OpenAI (GPT-4o / o3-mini)",
@@ -1921,11 +2149,155 @@ def reset_volatile_session() -> None:
 
 
 # =========================================================
-# PERSISTENT POP-UP AI STUDIO DIALOG (IN-MEMORY ONLY)
+# PERSISTENT POP-UP AI STUDIO DIALOG & FLOATING CAT MASCOT AGENT
 # =========================================================
 def close_ai_studio_callback() -> None:
     st.session_state.ai_studio_open = False
     st.session_state.editing_msg_index = None
+    if "open_agent" in st.query_params:
+        del st.query_params["open_agent"]
+
+
+def render_floating_cat_agent_mascot() -> None:
+    """Render the persistent pixel-art standing cat mascot at bottom-right after splash completes."""
+    if not st.session_state.get("splash_shown", False):
+        return
+
+    # Handle query param trigger from anchor link (?open_agent=1)
+    if st.query_params.get("open_agent") == "1":
+        st.session_state.ai_studio_open = True
+        st.session_state.ai_studio_mission_id = st.session_state.selected_mission
+        del st.query_params["open_agent"]
+        st.rerun()
+
+    cat_stand_uri = _load_asset_image_base64("assets/cat_stand.jpg")
+    is_dialog_open = bool(st.session_state.get("ai_studio_open", False))
+    docked_cls = "lblogic-mascot-docked" if is_dialog_open else ""
+
+    if cat_stand_uri:
+        mascot_img_html = f"<img src='{cat_stand_uri}' alt='Logic Bridge AI Cat' class='lblogic-cat-stand-img' />"
+    else:
+        mascot_img_html = "<div class='lblogic-cat-stand-fallback'>🐱<br><span>π · AI</span></div>"
+
+    bubble_html = (
+        ""
+        if is_dialog_open
+        else "<div class='lblogic-speech-bubble'>点击我，开始辩证思维对话</div>"
+    )
+
+    mascot_widget_html = f"""
+    <style>
+    .lblogic-floating-agent {{
+        position: fixed;
+        right: 22px;
+        bottom: 20px;
+        z-index: 9990;
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }}
+    .lblogic-floating-agent.lblogic-mascot-docked {{
+        right: 14px;
+        bottom: 12px;
+        transform: scale(0.68);
+        transform-origin: bottom right;
+        opacity: 0.86;
+    }}
+    .lblogic-speech-bubble {{
+        position: relative;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.94) 100%);
+        backdrop-filter: blur(10px);
+        color: #0F172A;
+        border: 1.5px solid rgba(59, 130, 246, 0.55);
+        border-radius: 16px 16px 4px 16px;
+        padding: 9px 14px;
+        font-size: 0.84rem;
+        font-weight: 800;
+        white-space: nowrap;
+        box-shadow: 0 10px 26px rgba(2, 6, 23, 0.35), 0 0 14px rgba(56, 189, 248, 0.25);
+        animation: lblogicBubbleFloat 2.4s ease-in-out infinite alternate;
+        margin-bottom: 18px;
+    }}
+    @keyframes lblogicBubbleFloat {{
+        0% {{ transform: translateY(0px); }}
+        100% {{ transform: translateY(-5px); }}
+    }}
+    .lblogic-mascot-link {{
+        text-decoration: none !important;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+    }}
+    .lblogic-mascot-card {{
+        padding: 8px 10px 6px 10px;
+        border-radius: 22px;
+        background: linear-gradient(145deg, rgba(255, 253, 250, 0.94), rgba(241, 245, 249, 0.88));
+        backdrop-filter: blur(12px);
+        border: 1.5px solid rgba(59, 130, 246, 0.5);
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.45), inset 0 0 14px rgba(255, 255, 255, 0.85);
+        animation: lblogicMascotBreathe 2.2s ease-in-out infinite alternate;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }}
+    .lblogic-mascot-link:hover .lblogic-mascot-card {{
+        transform: translateY(-6px) scale(1.05);
+        box-shadow: 0 16px 36px rgba(56, 189, 248, 0.55);
+    }}
+    @keyframes lblogicMascotBreathe {{
+        0% {{ transform: translateY(0px); }}
+        100% {{ transform: translateY(-6px); }}
+    }}
+    .lblogic-cat-stand-img {{
+        width: 78px;
+        height: auto;
+        display: block;
+        mix-blend-mode: multiply;
+        image-rendering: pixelated;
+    }}
+    .lblogic-cat-stand-fallback {{
+        width: 68px;
+        height: 68px;
+        border-radius: 14px;
+        background: #1E3A8A;
+        color: #FFFFFF;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1.35rem;
+        line-height: 1.1;
+    }}
+    .lblogic-cat-stand-fallback span {{
+        font-size: 0.68rem;
+        color: #93C5FD;
+        font-family: Consolas, monospace;
+    }}
+    .lblogic-mascot-tag {{
+        margin-top: 4px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid rgba(59, 130, 246, 0.55);
+        color: #1E3A8A;
+        font-size: 0.68rem;
+        font-weight: 800;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    }}
+    </style>
+
+    <div class="lblogic-floating-agent {docked_cls}">
+        {bubble_html}
+        <a href="?open_agent=1" target="_self" class="lblogic-mascot-link" title="点击打开思维指导 AI Agent">
+            <div class="lblogic-mascot-card">
+                {mascot_img_html}
+            </div>
+            <span class="lblogic-mascot-tag">思维指导 Agent</span>
+        </a>
+    </div>
+    """
+    st.markdown(mascot_widget_html, unsafe_allow_html=True)
 
 
 def execute_agent_turn_with_visual_thinking(
@@ -1938,16 +2310,16 @@ def execute_agent_turn_with_visual_thinking(
     regenerate: bool = False,
     replace_from_index: int | None = None,
 ) -> None:
-    with st.status("🧠 AI Agent is analyzing your question & AST code...", expanded=True) as status:
-        st.write("🔍 Step 1: Verifying Mathematics & Computer Science domain scope...")
+    with st.status("🐱 AI Agent 正在结合数学不变量与辩证视角推演...", expanded=True) as status:
+        st.write("🔍 步骤 1：校验数学、逻辑与计算机科学领域范围...")
         time.sleep(0.18)
-        st.write(f"🧩 Step 2: Inspecting `{mission['function_name']}()` AST structure & sandbox state...")
+        st.write(f"🧩 步骤 2：扫描 `{mission['function_name']}()` 抽象语法树（AST）与测试边界...")
         time.sleep(0.18)
-        st.write("📐 Step 3: Synthesizing Socratic Chain-of-Thought reasoning...")
+        st.write("📐 步骤 3：生成数学严谨性与辩证反问引导链...")
         reply, thinking_steps, engine_badge = generate_assistant_reply_with_trace(
             history_slice, user_msg, mission, code, feedback, regenerate=regenerate
         )
-        status.update(label=f"✅ Reasoning complete ({engine_badge})", state="complete", expanded=False)
+        status.update(label=f"✅ 思维推演完成 ({engine_badge})", state="complete", expanded=False)
 
     assistant_msg = {
         "role": "assistant",
@@ -1975,7 +2347,7 @@ def execute_agent_turn_with_visual_thinking(
 
 
 @st.dialog(
-    "✨ Logic Bridge AI Studio — Socratic Math & Code Reasoning Window",
+    "🐱 Logic Bridge AI Studio — 思维指导 AI Agent（数学思维 × 辩证思维）",
     width="large",
     on_dismiss=close_ai_studio_callback,
 )
@@ -1994,7 +2366,7 @@ def open_ai_studio_dialog(mission_id: str) -> None:
     engine_status = (
         f"🟢 Live Engine: <b>{model_active}</b> (RAM Only)"
         if api_key_active
-        else "🟡 Local Symbolic Math & AST Engine (Zero Data Stored)"
+        else "🟡 数学 × 辩证双思维本地引擎 (Zero Data Stored)"
     )
 
     st.markdown(
@@ -2002,14 +2374,14 @@ def open_ai_studio_dialog(mission_id: str) -> None:
         <div class='studio-banner'>
             <div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;'>
                 <div>
-                    <span class='model-badge'>🧠 Chain-of-Thought</span>
-                    <span class='model-badge'>🛡️ Anti-Cheat Guardrail</span>
-                    <span class='model-badge'>🔒 Volatile RAM Only</span>
+                    <span class='model-badge'>🐱 π · import math</span>
+                    <span class='model-badge'>📐 数学推演</span>
+                    <span class='model-badge'>⚖️ 辩证反问</span>
                 </div>
                 <div style='font-size:0.8rem; color:#DBE4FF;'>{engine_status}</div>
             </div>
             <div style='margin-top:6px; font-size:0.86rem; color:#E2E8F0;'>
-                <b>Active Mission:</b> {mission['title']} · Live Editor Synced ({len(code.splitlines())} lines)
+                <b>当前任务：</b> {mission['title']} · 实时同步代码 ({len(code.splitlines())} 行)
             </div>
         </div>
         """,
@@ -2058,15 +2430,17 @@ def open_ai_studio_dialog(mission_id: str) -> None:
 
     with chat_box:
         if not history:
-            st.info(
-                "👋 **Welcome to Logic Bridge AI Studio (Zero-Data Try-Run)!**\n\n"
-                "Ask any question about **Mathematics** or **Python Debugging**. Every reply reveals its **Chain-of-Thought** without dumping copy-paste answers."
-            )
+            with st.chat_message("assistant", avatar="🐱"):
+                st.markdown(
+                    "👋 你好！我是 **Logic Bridge Lab 思维指导助手**（穿着 `π` 与 `import math` 连帽衫、抱着 `F(n)=F(n-1)+F(n-2)` 笔记本的橘猫）。\n\n"
+                    "我不会直接把现成答案塞给你，而是陪你一起打通 **数学思维**（公式、不变量、复杂度）与 **辩证思维**（边界条件、反例检验、矛盾转化）之间的桥梁。\n\n"
+                    "你可以直接问我当前代码的设计思路，或点击下方快捷问题开启对话："
+                )
             qcols = st.columns(3)
             starter_prompts = [
-                "Diagnose the Python logic in my current editor",
-                "Explain the math formula behind this mission",
-                "Why is print() different from return in tests?",
+                "从数学和辩证双视角诊断我当前的代码",
+                "解释这道题背后的数学不变量与极端边界",
+                "为什么斐波那契能联系递归、复杂度与辩证思维？",
             ]
             for idx, sp in enumerate(starter_prompts):
                 with qcols[idx]:
@@ -2115,12 +2489,12 @@ def open_ai_studio_dialog(mission_id: str) -> None:
                             st.session_state.ai_studio_open = True
                             st.rerun()
             else:
-                with st.chat_message("assistant", avatar="🧠"):
+                with st.chat_message("assistant", avatar="🐱"):
                     eng = msg.get("engine", get_active_engine_label())
                     st.caption(f"⚙️ **{eng}** · {msg.get('timestamp', '')}")
 
                     if msg.get("thinking"):
-                        with st.expander("💭 View Thinking Process (Chain-of-Thought)", expanded=False):
+                        with st.expander("💭 查看思维推演过程 (Chain-of-Thought)", expanded=False):
                             for step in msg["thinking"]:
                                 st.markdown(f"- {step}")
 
@@ -2150,24 +2524,17 @@ def open_ai_studio_dialog(mission_id: str) -> None:
                     with bcol2:
                         if is_last:
                             if st.button("➡️ Deeper Step", use_container_width=True, key=f"dlg_cont_{active_thread['id']}_{idx}"):
-                                cont_q = "Give me the next micro-step or deeper mathematical explanation."
+                                cont_q = "请从数学严谨性与辩证反例两个角度，给我下一步启发。"
                                 execute_agent_turn_with_visual_thinking(
                                     active_thread, history, cont_q, mission, code, feedback
                                 )
                                 st.rerun()
 
-    with st.form(key=f"dlg_composer_{active_thread['id']}", clear_on_submit=True):
-        inp_col, btn_col = st.columns([4.3, 1.2])
-        with inp_col:
-            user_prompt = st.text_input(
-                "Ask a Mathematics or Programming question",
-                placeholder="Ask why the formula works or how to fix a bug...",
-                label_visibility="collapsed",
-            )
-        with btn_col:
-            submitted = st.form_submit_button("➤ Send", type="primary", use_container_width=True)
-
-    if submitted and user_prompt.strip():
+    user_prompt = st.chat_input(
+        "输入你的数学推导、边界疑问或 Python 调试问题...",
+        key=f"dlg_chat_input_{active_thread['id']}",
+    )
+    if user_prompt and user_prompt.strip():
         execute_agent_turn_with_visual_thinking(
             active_thread, history, user_prompt.strip(), mission, code, feedback
         )
@@ -2187,7 +2554,7 @@ def render_top_app_navbar() -> None:
                 <div class='brand-icon'>🧠</div>
                 <div>
                     <span class='brand-name'>{PROJECT_TITLE}</span>
-                    <span class='brand-ver'>Try-Run v3.0 · Windows 11 Edition</span>
+                    <span class='brand-ver'>数学思维 × 辩证思维 · Windows 11 Edition</span>
                 </div>
             </div>
             <div style='display:flex; align-items:center; gap:10px; flex-wrap:wrap;'>
@@ -2312,7 +2679,7 @@ def render_home() -> None:
         st.markdown(
             f"""
             <div class='hero-container'>
-                <div class='hero-eyebrow'>30-Second Overview · Pedagogy-First STEM Coding App</div>
+                <div class='hero-eyebrow'>30-Second Overview · {LB_SUBTITLE}</div>
                 <div class='hero-title'>Stop Copy-Pasting AI Code. Master the <span style='color:#38BDF8;'>Math Logic</span> Behind Every Line.</div>
                 <p class='hero-subtitle'>{PROJECT_TAGLINE}</p>
             </div>
@@ -2336,7 +2703,6 @@ def render_home() -> None:
             st.session_state.win11_boot_seen = True
             st.rerun()
 
-    # Clear Problem Statement (Addressing Evaluator Feedback Directly)
     st.markdown("### 🎯 What Specific Problem Does Logic Bridge Lab Solve?")
     prob_c1, prob_c2 = st.columns(2, gap="medium")
     with prob_c1:
@@ -2363,7 +2729,7 @@ def render_home() -> None:
                     ✅ Our Solution: Scaffolded Math-to-Code Reasoning IDE
                 </div>
                 <div style='color:#E2E8F0; font-size:0.88rem; line-height:1.5;'>
-                    Logic Bridge Lab embeds a <b>Socratic AI Tutor</b> inside a Windows VS Code sandbox across <b>5 STEM missions</b>:<br>
+                    Logic Bridge Lab embeds a <b>Dialectical Socratic AI Tutor</b> inside a Windows VS Code sandbox across <b>5 STEM missions</b>:<br>
                     • <b>Logic Before Code:</b> Students verify the math formula &amp; pass a 1-question concept check before coding.<br>
                     • <b>Anti-Cheat Socratic Hints:</b> Blocks direct answer-dumping; reveals step-by-step Chain-of-Thought diagnosis and unlocks <b>11 Knowledge Badges</b>.
                 </div>
@@ -2402,7 +2768,7 @@ def render_home() -> None:
             <div class='step-tile'>
                 <span class='step-pill' style='background:#A855F7;'>STEP 3 · RIGHT PANE</span><br>
                 <b>Unlock Socratic AI Hints</b><br>
-                <span class='muted'>Reveal progressive hints or open <b>✨ AI Studio</b> to inspect Chain-of-Thought reasoning without cheating.</span>
+                <span class='muted'>Click the floating pixel cat or open <b>✨ AI Studio</b> to inspect Chain-of-Thought reasoning without cheating.</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -2431,7 +2797,6 @@ def render_workspace() -> None:
         render_windows11_vscode_transition()
         st.session_state.play_win11_boot = False
 
-    # Compact Control Strip above the Windows 11 VS Code Frame
     c_mod, c_replay, c_llm = st.columns([2.5, 1.0, 1.5])
     with c_mod:
         mission_ids = [m["id"] for m in MISSIONS]
@@ -2457,7 +2822,7 @@ def render_workspace() -> None:
 
     with c_llm:
         with st.popover("⚙️ Optional Live LLM Key (RAM Only)", use_container_width=True):
-            st.caption("Leave blank to use the built-in Symbolic Math & AST Engine. Keys stay in browser RAM only.")
+            st.caption("Leave blank to use the built-in Symbolic Math & Dialectical AST Engine. Keys stay in browser RAM only.")
             provider = st.selectbox(
                 "Provider",
                 options=list(AI_PROVIDER_PRESETS.keys()),
@@ -2481,7 +2846,6 @@ def render_workspace() -> None:
     feedback = st.session_state.mission_feedback.get(mission["id"])
     current_code = st.session_state.code_buffers[mission["id"]]
 
-    # Realistic Windows 11 VS Code Window Frame wrapping the 3-Pane Workspace
     vscode_frame = st.container()
     with vscode_frame:
         st.markdown(
@@ -2500,12 +2864,9 @@ def render_workspace() -> None:
             unsafe_allow_html=True,
         )
 
-        # STRICT LEFT - CENTER - RIGHT THREE-PANE APP ARCHITECTURE
         left_pane, center_pane, right_pane = st.columns([1.08, 1.72, 1.2], gap="medium")
 
-        # =====================================================================
-        # LEFT PANE: PROBLEM DEFINITION, MATH FORMULA & CONCEPT CHECKPOINT
-        # =====================================================================
+        # LEFT PANE
         with left_pane:
             st.markdown("<div class='zone-header-blue'>📘 LEFT · PROBLEM &amp; MATH LOGIC</div>", unsafe_allow_html=True)
             with st.container(height=630):
@@ -2586,9 +2947,7 @@ def render_workspace() -> None:
                             unsafe_allow_html=True,
                         )
 
-        # =====================================================================
-        # CENTER PANE: VS CODE PYTHON SANDBOX & EXECUTION TERMINAL
-        # =====================================================================
+        # CENTER PANE
         with center_pane:
             st.markdown("<div class='zone-header-slate'>💻 CENTER · VS CODE SANDBOX &amp; TERMINAL</div>", unsafe_allow_html=True)
             code = ace_editor(
@@ -2657,9 +3016,7 @@ def render_workspace() -> None:
             st.markdown("#### 🖥️ Integrated Output Console")
             render_feedback_panel(feedback, mission)
 
-        # =====================================================================
-        # RIGHT PANE: SOCRATIC AI TUTOR & KNOWLEDGE SCAFFOLDS
-        # =====================================================================
+        # RIGHT PANE
         with right_pane:
             st.markdown("<div class='zone-header-purple'>✨ RIGHT · SOCRATIC AI &amp; KNOWLEDGE</div>", unsafe_allow_html=True)
             with st.container(height=630):
@@ -2669,12 +3026,12 @@ def render_workspace() -> None:
                 st.markdown(
                     f"""
                     <div class='studio-banner'>
-                        <div style='font-weight:800; font-size:1.02rem; margin-bottom:4px;'>✨ Socratic AI Reasoning Studio</div>
+                        <div style='font-weight:800; font-size:1.02rem; margin-bottom:4px;'>🐱 思维指导 AI Studio</div>
                         <div style='font-size:0.76rem; color:#EDE9FE; margin-bottom:6px;'>⚙️ {engine_label}</div>
                         <div style='font-size:0.79rem; color:#DDD6FE; line-height:1.4;'>
-                            • Inspects your live AST code in real time<br>
-                            • Explains math logic without dumping answers<br>
-                            • 100% volatile RAM (no chat logs saved)
+                            • 数学思维（公式与不变量）× 辩证思维（边界与反例）<br>
+                            • 实时诊断 AST 代码，拒绝直接堆砌答案<br>
+                            • 100% 浏览器内存运行（零数据留存）
                         </div>
                     </div>
                     """,
@@ -2682,7 +3039,7 @@ def render_workspace() -> None:
                 )
 
                 if st.button(
-                    "✨ Open Full AI Studio Window",
+                    "🐱 打开思维指导 AI 对话窗",
                     type="primary",
                     use_container_width=True,
                     key=f"launch_studio_btn_{mission['id']}",
@@ -2691,13 +3048,12 @@ def render_workspace() -> None:
                     st.session_state.ai_studio_mission_id = mission["id"]
                     st.rerun()
 
-                # Quick Inline Socratic Ask Box right in the Right Pane
                 with st.form(key=f"inline_ask_{mission['id']}", clear_on_submit=True):
                     quick_q = st.text_input(
-                        "Quick Question to AI Tutor:",
-                        placeholder="e.g., Why do we use // instead of /?",
+                        "快速向橘猫导师提问：",
+                        placeholder="例如：为什么要用 // 而不是 /？",
                     )
-                    if st.form_submit_button("💬 Ask Tutor (Inline)", use_container_width=True):
+                    if st.form_submit_button("💬 发送行内提问", use_container_width=True):
                         if quick_q.strip():
                             reply, thinking, eng = generate_assistant_reply_with_trace(
                                 active_thread["messages"], quick_q.strip(), mission, code, feedback
@@ -2710,7 +3066,7 @@ def render_workspace() -> None:
                 if active_thread["messages"]:
                     last_reply = active_thread["messages"][-1]["content"]
                     st.markdown(
-                        f"<div class='assistant-card'><div style='font-size:0.75rem; color:#A78BFA; font-weight:700; margin-bottom:4px;'>🧠 Latest AI Tutor Guidance</div>{last_reply}</div>",
+                        f"<div class='assistant-card'><div style='font-size:0.75rem; color:#A78BFA; font-weight:700; margin-bottom:4px;'>🐱 最新思维引导回复</div>{last_reply}</div>",
                         unsafe_allow_html=True,
                     )
 
@@ -2786,7 +3142,6 @@ def render_knowledge_encyclopedia() -> None:
 # =========================================================
 def main() -> None:
     init_session()
-    render_opening_splash_once()
     render_top_app_navbar()
 
     page = st.session_state.page
@@ -2798,6 +3153,8 @@ def main() -> None:
         render_knowledge_encyclopedia()
     else:
         render_home()
+
+    render_floating_cat_agent_mascot()
 
     if st.session_state.get("ai_studio_open"):
         open_ai_studio_dialog(st.session_state.get("ai_studio_mission_id", st.session_state.selected_mission))
