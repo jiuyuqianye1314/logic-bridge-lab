@@ -12,6 +12,7 @@ import time
 from typing import Any, Dict, List, Tuple
 
 import streamlit as st
+from streamlit_ace import st_ace
 
 
 # =========================================================
@@ -431,7 +432,7 @@ def append_snippet_to_editor(task_id: str, snippet: str) -> None:
     current = st.session_state.code_buffers.get(task_id, "")
     updated = current.rstrip() + "\n" + snippet.lstrip("\n")
     st.session_state.code_buffers[task_id] = updated
-    st.session_state[f"editor_widget_{task_id}"] = updated
+    st.session_state.ace_rev[task_id] = st.session_state.ace_rev.get(task_id, 0) + 1
 
 
 # =========================================================
@@ -864,6 +865,7 @@ def init_session_state() -> None:
         "active_role": "Algorithm Designer",
         "selected_task_id": PROTOTYPE_TASKS[0]["id"],
         "code_buffers": {t["id"]: t["starter_code"] for t in PROTOTYPE_TASKS},
+        "ace_rev": {t["id"]: 0 for t in PROTOTYPE_TASKS},
         "task_feedback": {},
         "completed_tasks": [],
         # Think stage structured inputs & GenAI unlock gate
@@ -1036,7 +1038,7 @@ def inject_global_styles() -> None:
             border-radius: 16px !important;
         }
 
-        /* FIX 1: High-Contrast Navy Rule Callout Box (Replaces Unreadable Dark-on-Blue Box) */
+        /* High-Contrast Navy Rule Callout Box */
         .rule-callout-navy {
             background: #0f172a !important;
             border: 1px solid #38bdf8 !important;
@@ -1067,7 +1069,7 @@ def inject_global_styles() -> None:
             font-size: 0.82rem !important;
         }
 
-        /* Light Cards, Tables, Expanders, Popovers & Dialogs -> Explicit Dark Text (#0f172a) */
+        /* Light Cards, Tables, Popovers & Dialogs -> Explicit Dark Text (#0f172a) */
         .scaffold-card {
             background: #ffffff !important;
             color: #0f172a !important;
@@ -1129,27 +1131,59 @@ def inject_global_styles() -> None:
             padding: 0.45rem 0.65rem !important;
         }
 
-        /* Expanders, Popovers & Dialogs -> Light Surface + Dark Text */
-        [data-testid="stExpander"] {
-            background-color: #ffffff !important;
-            border: 1px solid #cbd5e1 !important;
+        /* =========================================================
+           FIX 1: DARK HIGH-CONTRAST EXPANDERS (NO WHITE-ON-WHITE)
+           ========================================================= */
+        [data-testid="stExpander"],
+        [data-testid="stExpander"] details {
+            background-color: #0f172a !important;
+            border: 1px solid #334155 !important;
             border-radius: 12px !important;
-            color: #0f172a !important;
+            color: #f8fafc !important;
         }
         [data-testid="stExpander"] summary,
-        [data-testid="stExpander"] summary p,
-        [data-testid="stExpander"] summary span {
-            background-color: #f8fafc !important;
-            color: #0f172a !important;
+        [data-testid="stExpander"] details > summary {
+            background-color: #111827 !important;
+            color: #f8fafc !important;
             font-weight: 700 !important;
+            border-radius: 12px !important;
+        }
+        [data-testid="stExpander"] summary:hover,
+        [data-testid="stExpander"] details > summary:hover {
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+        }
+        [data-testid="stExpander"] summary p,
+        [data-testid="stExpander"] summary span,
+        [data-testid="stExpander"] summary svg {
+            color: #f8fafc !important;
+            fill: #f8fafc !important;
         }
         [data-testid="stExpander"] details > div,
-        [data-testid="stExpander"] details > div p,
-        [data-testid="stExpander"] details > div span,
-        [data-testid="stExpander"] details > div li {
-            background-color: #ffffff !important;
-            color: #0f172a !important;
+        [data-testid="stExpanderDetails"] {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border-top: 1px solid #334155 !important;
         }
+        [data-testid="stExpander"] p,
+        [data-testid="stExpander"] li,
+        [data-testid="stExpander"] span,
+        [data-testid="stExpander"] strong,
+        [data-testid="stExpander"] b,
+        [data-testid="stExpander"] [data-testid="stCaptionContainer"] p {
+            color: #e5e7eb !important;
+        }
+        [data-testid="stExpander"] code {
+            background-color: #1e293b !important;
+            color: #7dd3fc !important;
+            border: 1px solid #334155 !important;
+        }
+        [data-testid="stExpander"] .katex,
+        [data-testid="stExpander"] .katex * {
+            color: #f8fafc !important;
+        }
+
+        /* Popovers & Dialogs -> Light Surface + Dark Text */
         [data-testid="stPopoverBody"],
         [data-testid="stDialog"] [role="dialog"] {
             background-color: #ffffff !important;
@@ -1195,8 +1229,9 @@ def inject_global_styles() -> None:
             color: #0f172a !important;
         }
 
-        /* All Buttons (Default, Hover, Active, Disabled, Popover) -> High Contrast */
+        /* All Buttons (Default, Hover, Focus, Active, Disabled, Nested in Expanders, Popover) -> High Contrast */
         .stButton > button,
+        [data-testid="stExpander"] .stButton > button,
         [data-testid="stPopover"] > button {
             border-radius: 10px !important;
             font-weight: 700 !important;
@@ -1207,11 +1242,15 @@ def inject_global_styles() -> None:
         }
         .stButton > button p,
         .stButton > button span,
+        [data-testid="stExpander"] .stButton > button p,
+        [data-testid="stExpander"] .stButton > button span,
         [data-testid="stPopover"] > button p,
         [data-testid="stPopover"] > button span {
             color: #f8fafc !important;
         }
         .stButton > button:hover,
+        .stButton > button:focus,
+        [data-testid="stExpander"] .stButton > button:hover,
         [data-testid="stPopover"] > button:hover {
             transform: translateY(-2px) scale(1.02) !important;
             box-shadow: 0 8px 20px rgba(96, 165, 250, 0.24) !important;
@@ -1221,6 +1260,9 @@ def inject_global_styles() -> None:
         }
         .stButton > button:hover p,
         .stButton > button:hover span,
+        .stButton > button:focus p,
+        .stButton > button:focus span,
+        [data-testid="stExpander"] .stButton > button:hover p,
         [data-testid="stPopover"] > button:hover p,
         [data-testid="stPopover"] > button:hover span {
             color: #ffffff !important;
@@ -1258,7 +1300,7 @@ def inject_global_styles() -> None:
         }
 
         /* =========================================================
-           FIX 2: BASE44 "AI STUDIO" EXPANDED ORANGE CAT AGENT UI
+           BASE44 "AI STUDIO" EXPANDED ORANGE CAT AGENT UI
            ========================================================= */
         .ai-studio-header {
             background: #131826;
@@ -1300,19 +1342,6 @@ def inject_global_styles() -> None:
             text-transform: uppercase;
             letter-spacing: 0.06em;
             margin-top: 2px;
-        }
-        .ai-studio-toolbar {
-            background: #111623;
-            border-left: 1px solid #2a3346;
-            border-right: 1px solid #2a3346;
-            border-bottom: 1px solid #2a3346;
-            padding: 0.42rem 0.75rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 0.55rem;
         }
         .socratic-guard-pill {
             display: inline-flex;
@@ -1438,7 +1467,7 @@ def inject_global_styles() -> None:
         }
 
         /* =========================================================
-           REALISTIC VS CODE EDITOR SHELL + TOOLBAR PLAY ICON (FIX 3)
+           FIX 2: REALISTIC VS CODE EDITOR SHELL + ACE SYNTAX EDITOR
            ========================================================= */
         .vscode-window-shell {
             background: #1e1e1e;
@@ -1539,7 +1568,7 @@ def inject_global_styles() -> None:
             color: #9ca3af !important;
         }
 
-        /* VS Code Left Activity Bar + Line Number Gutter */
+        /* VS Code Left Activity Bar */
         .vscode-activity-bar {
             background: #181818;
             border: 1px solid #2b2b2b;
@@ -1564,37 +1593,14 @@ def inject_global_styles() -> None:
             padding-left: 6px;
             margin-left: -8px;
         }
-        .vscode-gutter-box {
-            background: #1e1e1e;
-            border-top: 1px solid #2b2b2b;
-            border-bottom: 1px solid #2b2b2b;
-            height: 318px;
-            padding: 0.62rem 0.45rem 0.62rem 0.2rem;
-            text-align: right;
-            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
-            font-size: 0.84rem !important;
-            line-height: 1.55 !important;
-            color: #6e7681 !important;
-            user-select: none;
-            overflow: hidden;
-        }
 
-        /* Editable Python Textarea Blended Seamlessly into Dark VS Code Editor */
-        div[data-testid="stTextArea"] textarea {
-            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
-            font-size: 0.84rem !important;
-            line-height: 1.55 !important;
+        /* Seamless Dark Blending for streamlit-ace iframe inside VS Code Window */
+        iframe[title*="streamlit_ace"] {
             background-color: #1e1e1e !important;
-            color: #e5e7eb !important;
-            caret-color: #67e8f9 !important;
             border: 1px solid #2b2b2b !important;
             border-left: none !important;
             border-radius: 0 !important;
-            padding: 0.62rem 0.75rem !important;
-        }
-        div[data-testid="stTextArea"] textarea::placeholder {
-            color: #9ca3af !important;
-            opacity: 1 !important;
+            display: block !important;
         }
 
         /* VS Code Bottom Terminal Header & Status Bar */
@@ -1909,7 +1915,6 @@ def render_student_think_stage(task: Dict[str, Any]) -> None:
     st.markdown("**Concrete Everyday Example**")
     st.table(task["example_table"])
 
-    # FIX 1: High-contrast dark navy callout box with crisp white/cyan text
     st.markdown(
         f"""
         <div class='rule-callout-navy'>
@@ -2078,9 +2083,7 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
             st.rerun()
         return
 
-    # =========================================================
-    # FIX 2: EXPANDED ORANGE CAT AGENT -> BASE44 "AI STUDIO" UI
-    # =========================================================
+    # Expanded Orange Cat Agent -> Base44 "AI studio" UI
     responses = st.session_state.cat_responses.get(task["id"], [])
     msg_count = len(responses)
 
@@ -2100,7 +2103,6 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
         unsafe_allow_html=True,
     )
 
-    # Top Control Bar: + new session | session counter | clear | collapse (X)
     tc1, tc2, tc3, tc4 = st.columns([1.25, 1.45, 0.45, 0.45], gap="small")
     with tc1:
         if st.button("+ new session", key=f"studio_new_{task['id']}", use_container_width=True):
@@ -2122,7 +2124,6 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
             st.session_state.cat_agent_open = False
             st.rerun()
 
-    # Compact Cognitive Scaffold Mode Selector
     selected_mode = st.selectbox(
         "Cognitive Scaffold Mode",
         options=["ChatGPT Logic Mode", "Gemini Debug Mode", "Auditor Mode"],
@@ -2134,7 +2135,6 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
         st.session_state.agent_mode = selected_mode
         st.rerun()
 
-    # Welcome Card + 3 Full-Width Dark Suggestion Buttons (when empty)
     if msg_count == 0 and not st.session_state.cat_is_thinking.get(task["id"], False):
         st.markdown(
             """
@@ -2156,7 +2156,6 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
                 submit_studio_prompt(task, sug)
                 st.rerun()
 
-    # Loading / Thinking State with Spinning CSS Indicator
     if st.session_state.cat_is_thinking.get(task["id"], False):
         pending_q = st.session_state.cat_pending_prompt.get(task["id"], "")
         st.markdown(
@@ -2194,7 +2193,6 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
         st.session_state.cat_pending_prompt[task["id"]] = ""
         st.rerun()
 
-    # Render Generated Tutor Replies in Base44 Style
     if responses:
         latest = responses[-1]
         st.markdown(
@@ -2214,7 +2212,6 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
             unsafe_allow_html=True,
         )
 
-        # Footer Action Buttons: how this reply was scoped | copy | Log to GenAI stage
         fa1, fa2, fa3 = st.columns([1.35, 0.75, 1.2], gap="small")
         with fa1:
             if st.button("≡ how this reply was scoped", key=f"scope_btn_{task['id']}", use_container_width=True):
@@ -2234,7 +2231,6 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
         if st.session_state.cat_copied_notice.get(task["id"], False):
             st.code(latest["plain"], language="text")
 
-    # Bottom Input Bar (Enter sends via st.form)
     with st.form(key=f"studio_chat_form_{task['id']}", clear_on_submit=True):
         q_col, s_col = st.columns([4.2, 0.9], gap="small")
         with q_col:
@@ -2435,7 +2431,7 @@ def render_instructor_left_pane() -> None:
 
 
 # =========================================================
-# RIGHT IDE & RUN PANE (VS CODE SHELL + TOOLBAR PLAY ICON ▶)
+# RIGHT IDE & RUN PANE (VS CODE SHELL + LIVE ACE SYNTAX EDITOR)
 # =========================================================
 def render_right_ide_pane(task: Dict[str, Any]) -> None:
     # Compact Role & Status Strip
@@ -2455,13 +2451,8 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
             f"**{st.session_state.active_role}:** {TRIO_ROLES[st.session_state.active_role]['focus']}"
         )
 
-    editor_key = f"editor_widget_{task['id']}"
-    if editor_key not in st.session_state:
-        st.session_state[editor_key] = st.session_state.code_buffers[task["id"]]
-
-    current_text = st.session_state.get(editor_key, st.session_state.code_buffers[task["id"]])
-    line_count = max(14, len(current_text.splitlines()))
-    gutter_html = "<br>".join(str(i) for i in range(1, line_count + 1))
+    current_buffer = st.session_state.code_buffers.get(task["id"], task["starter_code"])
+    rev = st.session_state.ace_rev.get(task["id"], 0)
 
     # 1-2) Realistic VS Code Window Title Bar & Menu Bar
     st.markdown(
@@ -2511,7 +2502,8 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
             help="Run Python File (RAM Only)",
             use_container_width=True,
         ):
-            res = evaluate_task_in_ram(current_text, task)
+            latest_code = st.session_state.code_buffers.get(task["id"], current_buffer)
+            res = evaluate_task_in_ram(latest_code, task)
             st.session_state.task_feedback[task["id"]] = res
             if res["ok"] and task["id"] not in st.session_state.completed_tasks:
                 st.session_state.completed_tasks.append(task["id"])
@@ -2524,7 +2516,7 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
             use_container_width=True,
         ):
             st.session_state.code_buffers[task["id"]] = task["starter_code"]
-            st.session_state[editor_key] = task["starter_code"]
+            st.session_state.ace_rev[task["id"]] = rev + 1
             st.session_state.task_feedback.pop(task["id"], None)
             st.rerun()
 
@@ -2538,8 +2530,8 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
         unsafe_allow_html=True,
     )
 
-    # 5-6) Narrow Activity Bar + Line-Number Gutter + Editable Python Sandbox
-    act_col, gut_col, ed_col = st.columns([0.07, 0.06, 0.87], gap="small")
+    # 5-6) Narrow Activity Bar + Live Python Syntax-Highlighted Ace Editor (with built-in gutter)
+    act_col, ed_col = st.columns([0.07, 0.93], gap="small")
     with act_col:
         st.markdown(
             """
@@ -2589,16 +2581,25 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
             """,
             unsafe_allow_html=True,
         )
-    with gut_col:
-        st.markdown(f"<div class='vscode-gutter-box'>{gutter_html}</div>", unsafe_allow_html=True)
     with ed_col:
-        edited_code = st.text_area(
-            "Python Code Editor",
+        edited_code = st_ace(
+            value=current_buffer,
+            language="python",
+            theme="tomorrow_night",
+            keybinding="vscode",
+            font_size=14,
+            tab_size=4,
+            show_gutter=True,
+            show_print_margin=False,
+            wrap=False,
+            auto_update=True,
             height=318,
-            key=editor_key,
-            label_visibility="collapsed",
+            key=f"ace_editor_{task['id']}_{rev}",
         )
-        st.session_state.code_buffers[task["id"]] = edited_code
+        if edited_code is not None:
+            st.session_state.code_buffers[task["id"]] = edited_code
+        else:
+            edited_code = current_buffer
 
     # 7) Bottom Terminal Panel Tabs + Scrollable Console Output
     st.markdown(
@@ -2690,7 +2691,7 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
                 <span>&gt;_</span>
                 <span>🌐</span>
             </div>
-            <div>Zero-Data Sandbox · Session RAM Only · 21:03</div>
+            <div>Zero-Data Sandbox · Session RAM Only · 21:24</div>
         </div>
         """,
         unsafe_allow_html=True,
