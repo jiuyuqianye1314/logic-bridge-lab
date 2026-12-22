@@ -836,7 +836,7 @@ def reset_ram_session() -> None:
 
 
 # =========================================================
-# CALM NEUTRAL THEME, SERIF MATH, MONOSPACE CODE & HOVER CSS
+# CALM NEUTRAL THEME, HIGH-CONTRAST READABILITY & HOVER CSS
 # =========================================================
 def inject_global_styles() -> None:
     st.markdown(
@@ -845,16 +845,106 @@ def inject_global_styles() -> None:
         #MainMenu {visibility: hidden;}
         footer {visibility: hidden;}
 
-        /* Calm neutral slate canvas with generous top padding so ethics banner is never clipped */
+        /* Explicit Light Canvas & High-Contrast Dark Text (Overrides OS Dark Mode Bleeding) */
         .stApp {
-            background-color: #F4F6F9;
-            color: #1E293B;
+            background-color: #F4F6F9 !important;
+            color: #0F172A !important;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
         .block-container {
             padding-top: 3.35rem !important;
             padding-bottom: 1.2rem !important;
             max-width: 1420px !important;
+        }
+
+        /* Explicit Markdown, Label & Caption Readability on Light Containers */
+        .stMarkdown, .stMarkdown p, .stMarkdown li, .stMarkdown span,
+        label, [data-testid="stWidgetLabel"] p, [data-testid="stCheckbox"] label span {
+            color: #0F172A !important;
+        }
+        .stCaption, [data-testid="stCaptionContainer"] p {
+            color: #334155 !important;
+        }
+
+        /* Explicit Light Tables & Headers (Fixes Concrete Everyday Example & Console Tables) */
+        table, [data-testid="stTable"] table {
+            width: 100% !important;
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border-collapse: collapse !important;
+            border: 1px solid #CBD5E1 !important;
+            border-radius: 8px !important;
+        }
+        th, [data-testid="stTable"] th {
+            background-color: #E2E8F0 !important;
+            color: #0F172A !important;
+            font-weight: 700 !important;
+            border: 1px solid #CBD5E1 !important;
+            padding: 0.45rem 0.65rem !important;
+            text-align: left !important;
+        }
+        td, [data-testid="stTable"] td {
+            background-color: #FFFFFF !important;
+            color: #111827 !important;
+            border: 1px solid #E2E8F0 !important;
+            padding: 0.45rem 0.65rem !important;
+        }
+
+        /* Explicit Light Expanders, Popovers & Dialogs with Dark Text */
+        [data-testid="stExpander"] {
+            background-color: #FFFFFF !important;
+            border: 1px solid #CBD5E1 !important;
+            border-radius: 12px !important;
+            color: #0F172A !important;
+        }
+        [data-testid="stExpander"] summary,
+        [data-testid="stExpander"] summary p,
+        [data-testid="stExpander"] summary span {
+            background-color: #F8FAFC !important;
+            color: #0F172A !important;
+            font-weight: 700 !important;
+        }
+        [data-testid="stExpander"] details > div {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+        }
+        [data-testid="stPopoverBody"],
+        [data-testid="stDialog"] [role="dialog"] {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border: 1px solid #CBD5E1 !important;
+        }
+        [data-testid="stPopoverBody"] p,
+        [data-testid="stPopoverBody"] h4,
+        [data-testid="stDialog"] p,
+        [data-testid="stDialog"] h3 {
+            color: #0F172A !important;
+        }
+
+        /* Explicit Light Inputs, Number Inputs & Selectboxes with Dark Text */
+        input,
+        [data-baseweb="input"] input,
+        [data-baseweb="select"] > div {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border: 1px solid #CBD5E1 !important;
+        }
+        [data-baseweb="select"] span,
+        [data-baseweb="select"] div {
+            color: #0F172A !important;
+        }
+        input::placeholder {
+            color: #64748B !important;
+            opacity: 1 !important;
+        }
+        ul[role="listbox"], ul[role="listbox"] li {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+        }
+
+        /* Alert Boxes (st.info / st.warning) High-Contrast Text */
+        [data-testid="stAlert"] p, [data-testid="stAlert"] span {
+            color: #0F172A !important;
         }
 
         /* Fully visible top zero-data ethics status bar */
@@ -903,7 +993,7 @@ def inject_global_styles() -> None:
         }
         .lab-sub-caption {
             font-size: 0.88rem;
-            color: #475569;
+            color: #334155;
             margin: 0;
         }
         .proto-badge {
@@ -932,17 +1022,23 @@ def inject_global_styles() -> None:
         /* Serif Math Typography for st.latex */
         .katex, .katex-display {
             font-family: "Georgia", "Times New Roman", Times, serif !important;
+            color: #0F172A !important;
         }
 
-        /* Monospace Code & Variable Traces */
+        /* Dark Code Sandbox & Dark Textareas with Guaranteed Light Text */
         div[data-testid="stTextArea"] textarea {
             font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
             font-size: 0.88rem !important;
             line-height: 1.48 !important;
             background-color: #0F172A !important;
             color: #F8FAFC !important;
+            caret-color: #FFFFFF !important;
             border: 1px solid #334155 !important;
             border-radius: 0 0 10px 10px !important;
+        }
+        div[data-testid="stTextArea"] textarea::placeholder {
+            color: #94A3B8 !important;
+            opacity: 1 !important;
         }
         .vscode-header-bar {
             display: flex;
@@ -951,10 +1047,14 @@ def inject_global_styles() -> None:
             padding: 0.42rem 0.85rem;
             border-radius: 10px 10px 0 0;
             background: #1E293B;
-            color: #CBD5E1;
+            color: #F8FAFC !important;
             font-size: 0.77rem;
             border: 1px solid #334155;
             border-bottom: none;
+        }
+        .vscode-header-bar code, .vscode-header-bar span {
+            color: #F8FAFC !important;
+            background: transparent !important;
         }
         .trace-box {
             font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
@@ -963,19 +1063,26 @@ def inject_global_styles() -> None:
             border: 1px solid #CBD5E1;
             border-radius: 8px;
             padding: 0.55rem 0.75rem;
-            color: #1E293B;
+            color: #0F172A !important;
             margin-top: 0.45rem;
+        }
+        .trace-box code, .trace-box b {
+            color: #0F172A !important;
         }
 
         /* Soft Cards, Bubbles & Hover Micro-Interactions */
         .scaffold-card {
-            background: #FFFFFF;
+            background: #FFFFFF !important;
+            color: #0F172A !important;
             border: 1px solid #CBD5E1;
             border-radius: 14px;
             padding: 0.85rem 1rem;
             margin-bottom: 0.65rem;
             box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .scaffold-card p, .scaffold-card div, .scaffold-card span {
+            color: #0F172A;
         }
         .scaffold-card:hover {
             transform: translateY(-3px) scale(1.015);
@@ -988,7 +1095,7 @@ def inject_global_styles() -> None:
             border-radius: 999px;
             background: #FEF3C7;
             border: 1px solid #F59E0B;
-            color: #92400E;
+            color: #78350F !important;
             font-size: 0.72rem;
             font-weight: 700;
             margin-right: 0.35rem;
@@ -1002,10 +1109,13 @@ def inject_global_styles() -> None:
             border-left: 5px solid #D97706;
             border-radius: 10px;
             padding: 0.65rem 0.85rem;
-            color: #78350F;
+            color: #78350F !important;
             font-size: 0.84rem;
             line-height: 1.45;
             margin-bottom: 0.55rem;
+        }
+        .amber-callout b {
+            color: #78350F !important;
         }
         .ok-callout {
             background: #ECFDF5;
@@ -1013,7 +1123,7 @@ def inject_global_styles() -> None:
             border-left: 5px solid #059669;
             border-radius: 10px;
             padding: 0.65rem 0.85rem;
-            color: #065F46;
+            color: #065F46 !important;
             font-size: 0.84rem;
             font-weight: 600;
             margin-bottom: 0.55rem;
@@ -1060,7 +1170,7 @@ def inject_global_styles() -> None:
             height: 88px;
             border-radius: 14px;
             background: #EA580C;
-            color: #FFFFFF;
+            color: #FFFFFF !important;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1073,27 +1183,76 @@ def inject_global_styles() -> None:
             border-radius: 999px;
             background: #FFEDD5;
             border: 1px solid #FB923C;
-            color: #9A3412;
+            color: #9A3412 !important;
             font-size: 0.7rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
 
-        /* Single Primary Accent (#2563EB) & Button Hover Micro-Interactions */
-        .stButton > button {
+        /* Explicit High-Contrast Buttons (Default, Hover, Active, Disabled, Popover) */
+        .stButton > button,
+        [data-testid="stPopover"] > button {
             border-radius: 10px !important;
             font-weight: 600 !important;
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border: 1px solid #CBD5E1 !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease !important;
         }
-        .stButton > button:hover {
+        .stButton > button p,
+        .stButton > button span,
+        [data-testid="stPopover"] > button p,
+        [data-testid="stPopover"] > button span {
+            color: #0F172A !important;
+        }
+        .stButton > button:hover,
+        [data-testid="stPopover"] > button:hover {
             transform: translateY(-3px) scale(1.04) !important;
             box-shadow: 0 6px 16px rgba(37, 99, 235, 0.18) !important;
+            background-color: #EFF6FF !important;
             border-color: #2563EB !important;
+            color: #1D4ED8 !important;
         }
+        .stButton > button:hover p,
+        .stButton > button:hover span,
+        [data-testid="stPopover"] > button:hover p,
+        [data-testid="stPopover"] > button:hover span {
+            color: #1D4ED8 !important;
+        }
+        .stButton > button:active,
+        [data-testid="stPopover"] > button:active {
+            background-color: #DBEAFE !important;
+            color: #1E3A8A !important;
+        }
+        .stButton > button:disabled {
+            background-color: #E2E8F0 !important;
+            color: #64748B !important;
+            border-color: #CBD5E1 !important;
+            opacity: 0.85 !important;
+        }
+        .stButton > button:disabled p,
+        .stButton > button:disabled span {
+            color: #64748B !important;
+        }
+
+        /* Primary Accent Button (#2563EB with Guaranteed White Text) */
         .stButton > button[kind="primary"] {
             background-color: #2563EB !important;
             border-color: #2563EB !important;
+            color: #FFFFFF !important;
+        }
+        .stButton > button[kind="primary"] p,
+        .stButton > button[kind="primary"] span {
+            color: #FFFFFF !important;
+        }
+        .stButton > button[kind="primary"]:hover {
+            background-color: #1D4ED8 !important;
+            border-color: #1D4ED8 !important;
+            color: #FFFFFF !important;
+        }
+        .stButton > button[kind="primary"]:hover p,
+        .stButton > button[kind="primary"]:hover span {
             color: #FFFFFF !important;
         }
 
@@ -1107,7 +1266,10 @@ def inject_global_styles() -> None:
             margin: 0.45rem 0 0.75rem 0;
             font-size: 0.75rem;
             font-weight: 700;
-            color: #FFFFFF;
+            color: #FFFFFF !important;
+        }
+        .seg-bar div {
+            color: #FFFFFF !important;
         }
         </style>
         """,
@@ -1200,9 +1362,9 @@ def render_top_stage_rail(task: Dict[str, Any]) -> None:
     with c_drawer:
         with st.popover("📚 Knowledge Cards", use_container_width=True):
             st.markdown("#### Math-to-Python Bridge Cards")
-            st.caption("Click **Insert minimal example to append a snippet into your editor without resetting your work.")
+            st.caption("Click Insert minimal example to append a snippet into your editor without resetting your work.")
             for idx, card in enumerate(KNOWLEDGE_CARDS):
-                st.markdown(f"**")
+                st.markdown(f"**{card['title']}**")
                 kc1, kc2 = st.columns(2, gap="small")
                 with kc1:
                     st.caption("Math Notation")
@@ -1319,9 +1481,9 @@ def render_student_pair_stage(task: Dict[str, Any]) -> None:
             <div style='font-size:0.76rem; font-weight:800; color:#2563EB; text-transform:uppercase;'>
                 Your Plan (Volatile RAM Only)
             </div>
-            <p style='margin:0.35rem 0 0.2rem 0; font-size:0.86rem;'><b>Inputs:</b> {my_in}</p>
-            <p style='margin:0.2rem 0; font-size:0.86rem;'><b>State update per step:</b> {my_step}</p>
-            <p style='margin:0.2rem 0 0 0; font-size:0.86rem;'><b>Stopping condition:</b> {my_stop}</p>
+            <p style='margin:0.35rem 0 0.2rem 0; font-size:0.86rem; color:#0F172A;'><b>Inputs:</b> {my_in}</p>
+            <p style='margin:0.2rem 0; font-size:0.86rem; color:#0F172A;'><b>State update per step:</b> {my_step}</p>
+            <p style='margin:0.2rem 0 0 0; font-size:0.86rem; color:#0F172A;'><b>Stopping condition:</b> {my_stop}</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1335,9 +1497,9 @@ def render_student_pair_stage(task: Dict[str, Any]) -> None:
             <div style='font-size:0.74rem; font-weight:800; color:#B45309; text-transform:uppercase;'>
                 Sample Peer Plan (Simulated Scaffold — not collected peer data)
             </div>
-            <p style='margin:0.35rem 0 0.2rem 0; font-size:0.86rem;'><b>Inputs:</b> {peer['inputs']}</p>
-            <p style='margin:0.2rem 0; font-size:0.86rem;'><b>State update per step:</b> {peer['state_update']}</p>
-            <p style='margin:0.2rem 0 0.35rem 0; font-size:0.86rem;'><b>Stopping condition:</b> {peer['stopping_condition']}</p>
+            <p style='margin:0.35rem 0 0.2rem 0; font-size:0.86rem; color:#0F172A;'><b>Inputs:</b> {peer['inputs']}</p>
+            <p style='margin:0.2rem 0; font-size:0.86rem; color:#0F172A;'><b>State update per step:</b> {peer['state_update']}</p>
+            <p style='margin:0.2rem 0 0.35rem 0; font-size:0.86rem; color:#0F172A;'><b>Stopping condition:</b> {peer['stopping_condition']}</p>
             <div>{tags_html}</div>
         </div>
         """,
@@ -1360,7 +1522,7 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
     if not st.session_state.think_submitted.get(task["id"], False):
         st.warning(
             "GenAI Support is locked under the SRL Contract until you submit your initial structured plan "
-            "in the **Think** stage."
+            "in the Think stage."
         )
         if st.button("← Go to Think Stage to Submit Plan", type="primary", use_container_width=True):
             st.session_state.stage = "Think"
@@ -1382,10 +1544,10 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
         <div class='cat-card'>
             <div class='cat-photo-frame'>{cat_img}</div><br>
             <span class='cat-status-pill'>{status_badge}</span>
-            <div style='font-size:0.86rem; font-weight:700; color:#1E293B; margin-top:0.25rem;'>
+            <div style='font-size:0.86rem; font-weight:700; color:#0F172A; margin-top:0.25rem;'>
                 Orange Cat Socratic Tutor (ZPD Scaffold)
             </div>
-            <div style='font-size:0.75rem; color:#64748B; margin-top:0.2rem;'>
+            <div style='font-size:0.75rem; color:#334155; margin-top:0.2rem;'>
                 Agent conversation is session-only and never saved or transmitted.
             </div>
         </div>
@@ -1443,7 +1605,7 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
                     <div style='font-size:0.72rem; font-weight:800; color:#C2410C; text-transform:uppercase; margin-bottom:0.25rem;'>
                         Intent: {item['intent']} · {item['mode']}
                     </div>
-                    <div style='font-size:0.85rem; color:#1E293B; line-height:1.45;'>{item['body']}</div>
+                    <div style='font-size:0.85rem; color:#0F172A; line-height:1.45;'>{item['body']}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -1506,7 +1668,7 @@ def render_student_reflect_stage(task: Dict[str, Any]) -> None:
             <div style='font-size:0.75rem; font-weight:800; color:#2563EB; text-transform:uppercase;'>
                 Your Initial Think Note
             </div>
-            <p style='margin:0.25rem 0 0 0; font-size:0.86rem; color:#1E293B;'>{my_step}</p>
+            <p style='margin:0.25rem 0 0 0; font-size:0.86rem; color:#0F172A;'>{my_step}</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1616,7 +1778,7 @@ def render_instructor_left_pane() -> None:
                 <div style='font-size:0.92rem; font-weight:700; color:#0F172A; margin:0.2rem 0;'>
                     {bn['title']}
                 </div>
-                <div style='font-size:0.83rem; color:#475569;'>{bn['summary']}</div>
+                <div style='font-size:0.83rem; color:#334155;'>{bn['summary']}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1689,9 +1851,9 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
     with console_box:
         feedback = st.session_state.task_feedback.get(task["id"])
         if not feedback:
-            st.caption("Console Output · Click **▶ Run Code & Verify Tests** to execute in RAM.")
+            st.caption("Console Output · Click Run Code & Verify Tests to execute in RAM.")
             st.markdown(
-                f"<div class='trace-box'>Ready: <code>{task['function_name']}</code> · Public examples: "
+                f"<div class='trace-box'><b>Ready:</b> <code>{task['function_name']}</code> · Public examples: "
                 f"{', '.join(str(t['input']) for t in task['public_tests'])}</div>",
                 unsafe_allow_html=True,
             )
