@@ -3,6 +3,7 @@ from __future__ import annotations
 import ast
 import base64
 from contextlib import contextmanager
+import html as html_lib
 from pathlib import Path
 import re
 import signal
@@ -747,44 +748,44 @@ def agent_reply(intent: str, task: Dict[str, Any], code: str, mode: str, role: s
 
     if intent == "Check my math logic":
         plan_note = (
-            f"Your Think plan notes state update: `{think_step}` and stopping rule: `{think_stop}`."
+            f"Your Think plan notes state update: <code>{html_lib.escape(think_step)}</code> and stopping rule: <code>{html_lib.escape(think_stop)}</code>."
             if (think_step or think_stop)
-            else f"Your Think plan lists inputs `{think_inputs or 'not specified yet'}`."
+            else f"Your Think plan lists inputs <code>{html_lib.escape(think_inputs or 'not specified yet')}</code>."
         )
         return (
-            f"**{mode} · Math Logic Check ({role}):** {plan_note} "
-            f"Compare your state update against the boundary input `{task['hidden_tests'][0]['input']}` "
-            f"and remember: {task['watch_out']}\n\n"
-            f"**Check-in question:** What exact value should `{task['function_name']}{task['hidden_tests'][0]['input']}` return before any loop or division runs?"
+            f"<b>{html_lib.escape(mode)} · Math Logic Check ({html_lib.escape(role)}):</b> {plan_note} "
+            f"Compare your state update against the boundary input <code>{html_lib.escape(str(task['hidden_tests'][0]['input']))}</code> "
+            f"and remember: {html_lib.escape(task['watch_out'])}<br><br>"
+            f"<b>Check-in question:</b> What exact value should <code>{html_lib.escape(task['function_name'])}{html_lib.escape(str(task['hidden_tests'][0]['input']))}</code> return before any loop or division runs?"
         )
 
     if intent == "Give a hint without code":
         hint_idx = st.session_state.cat_hint_cursor.get(task["id"], 0) % len(task["hints"])
         st.session_state.cat_hint_cursor[task["id"]] = hint_idx + 1
         return (
-            f"**{mode} · ZPD Socratic Clue (No Full Code):** {task['hints'][hint_idx]}\n\n"
-            f"**Check-in question:** If you trace `{task['public_tests'][0]['input']}` by hand using that clue, what is the value right before `return`?"
+            f"<b>{html_lib.escape(mode)} · ZPD Socratic Clue (No Full Code):</b> {html_lib.escape(task['hints'][hint_idx])}<br><br>"
+            f"<b>Check-in question:</b> If you trace <code>{html_lib.escape(str(task['public_tests'][0]['input']))}</code> by hand using that clue, what is the value right before <code>return</code>?"
         )
 
     # Intent: "Explain this error"
     if feedback and feedback.get("callout"):
         line1, line2 = feedback["callout"]
         return (
-            f"**{mode} · Diagnostic Scaffold:** {line1} {line2}\n\n"
-            "**Check-in question:** Which line number in your right-hand editor controls that condition or variable update?"
+            f"<b>{html_lib.escape(mode)} · Diagnostic Scaffold:</b> {html_lib.escape(line1)} {html_lib.escape(line2)}<br><br>"
+            "<b>Check-in question:</b> Which line number in your right-hand editor controls that condition or variable update?"
         )
 
     if code.strip() == task["starter_code"].strip():
         return (
-            f"**{mode} · Readiness Check:** You have not run modified code yet, so no runtime error has occurred. "
-            f"Start by translating `{task['simple_rule']}` into Python and click **Run Code**.\n\n"
-            "**Check-in question:** Which decomposed step will you write first inside the function body?"
+            f"<b>{html_lib.escape(mode)} · Readiness Check:</b> You have not run modified code yet, so no runtime error has occurred. "
+            f"Start by translating <code>{html_lib.escape(task['simple_rule'])}</code> into Python and click <b>Run Code &amp; Verify Tests</b>.<br><br>"
+            "<b>Check-in question:</b> Which decomposed step will you write first inside the function body?"
         )
 
     return (
-        f"**{mode} · Sandbox Status:** Your last run had no syntax or runtime errors! "
-        f"Next, verify that `{task['function_name']}` handles `{task['hidden_tests'][1]['input']}` cleanly.\n\n"
-        "**Check-in question:** Can you explain in one sentence why your loop or conditional terminates on every valid input?"
+        f"<b>{html_lib.escape(mode)} · Sandbox Status:</b> Your last run had no syntax or runtime errors! "
+        f"Next, verify that <code>{html_lib.escape(task['function_name'])}</code> handles <code>{html_lib.escape(str(task['hidden_tests'][1]['input']))}</code> cleanly.<br><br>"
+        "<b>Check-in question:</b> Can you explain in one sentence why your loop or conditional terminates on every valid input?"
     )
 
 
@@ -836,322 +837,612 @@ def reset_ram_session() -> None:
 
 
 # =========================================================
-# CALM NEUTRAL THEME, HIGH-CONTRAST READABILITY & HOVER CSS
+# BASE44-INSPIRED TYPOGRAPHY, VS CODE SHELL & CONTRAST CSS
 # =========================================================
 def inject_global_styles() -> None:
     st.markdown(
         """
         <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
         #MainMenu {visibility: hidden;}
         footer {visibility: hidden;}
 
-        /* Explicit Light Canvas & High-Contrast Dark Text (Overrides OS Dark Mode Bleeding) */
+        /* Base44-Inspired Deep Slate Canvas + Crisp Light Typography */
         .stApp {
-            background-color: #F4F6F9 !important;
-            color: #0F172A !important;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at 18% 8%, #131c31 0%, #0b1220 55%, #070b14 100%) !important;
+            color: #f8fafc !important;
+            font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
         }
         .block-container {
             padding-top: 3.35rem !important;
-            padding-bottom: 1.2rem !important;
-            max-width: 1420px !important;
+            padding-bottom: 1.25rem !important;
+            max-width: 1440px !important;
         }
 
-        /* Explicit Markdown, Label & Caption Readability on Light Containers */
-        .stMarkdown, .stMarkdown p, .stMarkdown li, .stMarkdown span,
-        label, [data-testid="stWidgetLabel"] p, [data-testid="stCheckbox"] label span {
-            color: #0F172A !important;
+        /* Default Light Text on Dark App Canvas */
+        .stApp > div .stMarkdown,
+        .stApp > div .stMarkdown p,
+        .stApp > div .stMarkdown li,
+        .stApp > div .stMarkdown span,
+        .stApp > div label,
+        .stApp > div [data-testid="stWidgetLabel"] p,
+        .stApp > div [data-testid="stCheckbox"] label span,
+        .stApp > div [data-testid="stRadio"] label span {
+            color: #f8fafc !important;
         }
-        .stCaption, [data-testid="stCaptionContainer"] p {
-            color: #334155 !important;
-        }
-
-        /* Explicit Light Tables & Headers (Fixes Concrete Everyday Example & Console Tables) */
-        table, [data-testid="stTable"] table {
-            width: 100% !important;
-            background-color: #FFFFFF !important;
-            color: #0F172A !important;
-            border-collapse: collapse !important;
-            border: 1px solid #CBD5E1 !important;
-            border-radius: 8px !important;
-        }
-        th, [data-testid="stTable"] th {
-            background-color: #E2E8F0 !important;
-            color: #0F172A !important;
-            font-weight: 700 !important;
-            border: 1px solid #CBD5E1 !important;
-            padding: 0.45rem 0.65rem !important;
-            text-align: left !important;
-        }
-        td, [data-testid="stTable"] td {
-            background-color: #FFFFFF !important;
-            color: #111827 !important;
-            border: 1px solid #E2E8F0 !important;
-            padding: 0.45rem 0.65rem !important;
+        .stApp > div .stCaption,
+        .stApp > div [data-testid="stCaptionContainer"] p {
+            color: #cbd5e1 !important;
         }
 
-        /* Explicit Light Expanders, Popovers & Dialogs with Dark Text */
-        [data-testid="stExpander"] {
-            background-color: #FFFFFF !important;
-            border: 1px solid #CBD5E1 !important;
-            border-radius: 12px !important;
-            color: #0F172A !important;
-        }
-        [data-testid="stExpander"] summary,
-        [data-testid="stExpander"] summary p,
-        [data-testid="stExpander"] summary span {
-            background-color: #F8FAFC !important;
-            color: #0F172A !important;
-            font-weight: 700 !important;
-        }
-        [data-testid="stExpander"] details > div {
-            background-color: #FFFFFF !important;
-            color: #0F172A !important;
-        }
-        [data-testid="stPopoverBody"],
-        [data-testid="stDialog"] [role="dialog"] {
-            background-color: #FFFFFF !important;
-            color: #0F172A !important;
-            border: 1px solid #CBD5E1 !important;
-        }
-        [data-testid="stPopoverBody"] p,
-        [data-testid="stPopoverBody"] h4,
-        [data-testid="stDialog"] p,
-        [data-testid="stDialog"] h3 {
-            color: #0F172A !important;
-        }
-
-        /* Explicit Light Inputs, Number Inputs & Selectboxes with Dark Text */
-        input,
-        [data-baseweb="input"] input,
-        [data-baseweb="select"] > div {
-            background-color: #FFFFFF !important;
-            color: #0F172A !important;
-            border: 1px solid #CBD5E1 !important;
-        }
-        [data-baseweb="select"] span,
-        [data-baseweb="select"] div {
-            color: #0F172A !important;
-        }
-        input::placeholder {
-            color: #64748B !important;
-            opacity: 1 !important;
-        }
-        ul[role="listbox"], ul[role="listbox"] li {
-            background-color: #FFFFFF !important;
-            color: #0F172A !important;
-        }
-
-        /* Alert Boxes (st.info / st.warning) High-Contrast Text */
-        [data-testid="stAlert"] p, [data-testid="stAlert"] span {
-            color: #0F172A !important;
-        }
-
-        /* Fully visible top zero-data ethics status bar */
+        /* Top Zero-Data Ethics Status Bar (Fully Visible, Never Clipped) */
         .ethics-top-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 8px;
-            padding: 0.55rem 1rem;
-            border-radius: 12px;
-            background: #ECFDF5;
-            border: 1px solid #6EE7B7;
-            color: #065F46;
-            font-size: 0.81rem;
+            padding: 0.55rem 1.05rem;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #a7f3d0 !important;
+            font-size: 0.8rem;
             font-weight: 700;
-            margin-bottom: 0.7rem;
+            margin-bottom: 0.75rem;
+        }
+        .ethics-top-bar span {
+            color: #a7f3d0 !important;
         }
         .ethics-pill {
-            padding: 0.14rem 0.58rem;
+            padding: 0.15rem 0.65rem;
             border-radius: 999px;
-            background: #D1FAE5;
-            border: 1px solid #34D399;
-            color: #064E3B;
+            background: rgba(6, 78, 59, 0.9);
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            color: #6ee7b7 !important;
             font-size: 0.7rem;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
         }
 
-        /* Header Typography Hierarchy */
+        /* Base44-Inspired Display Title & Gradient Emphasis */
         .header-strip {
             display: flex;
-            align-items: baseline;
+            align-items: flex-end;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 0.55rem;
+            gap: 12px;
+            margin-bottom: 0.65rem;
         }
         .lab-main-title {
-            font-size: clamp(2.1rem, 3vw, 2.55rem);
-            font-weight: 900;
-            color: #0F172A;
-            margin: 0;
-            line-height: 1.1;
-            letter-spacing: -0.02em;
+            font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+            font-size: clamp(2.8rem, 3.6vw, 3.4rem) !important;
+            font-weight: 800 !important;
+            color: #ffffff !important;
+            margin: 0 0 0.22rem 0 !important;
+            line-height: 1.06 !important;
+            letter-spacing: -0.03em !important;
+        }
+        .lab-title-gradient {
+            background: linear-gradient(90deg, #60a5fa 0%, #818cf8 50%, #67e8f9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
         .lab-sub-caption {
-            font-size: 0.88rem;
-            color: #334155;
+            font-size: 0.94rem;
+            font-weight: 500;
+            color: #cbd5e1 !important;
             margin: 0;
+            line-height: 1.45;
         }
         .proto-badge {
             display: inline-block;
-            padding: 0.16rem 0.6rem;
+            padding: 0.2rem 0.68rem;
             border-radius: 999px;
-            background: #EFF6FF;
-            border: 1px solid #93C5FD;
-            color: #1D4ED8;
-            font-size: 0.72rem;
-            font-weight: 700;
+            background: rgba(96, 165, 250, 0.16);
+            border: 1px solid rgba(129, 140, 248, 0.5);
+            color: #93c5fd !important;
+            font-size: 0.71rem;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
         }
 
         /* Top 56px Stage Rail */
         .stage-rail-wrap {
-            background: #FFFFFF;
-            border: 1px solid #CBD5E1;
+            background: rgba(17, 24, 39, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.24);
             border-radius: 14px;
             padding: 0.45rem 0.8rem;
             margin-bottom: 0.75rem;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.4);
         }
 
-        /* Serif Math Typography for st.latex */
-        .katex, .katex-display {
-            font-family: "Georgia", "Times New Roman", Times, serif !important;
-            color: #0F172A !important;
+        /* Scrollable Workbench Containers */
+        [data-testid="stVerticalBlockBorderWrapper"] {
+            background: rgba(17, 24, 39, 0.72) !important;
+            border: 1px solid rgba(148, 163, 184, 0.22) !important;
+            border-radius: 16px !important;
         }
 
-        /* Dark Code Sandbox & Dark Textareas with Guaranteed Light Text */
-        div[data-testid="stTextArea"] textarea {
-            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
-            font-size: 0.88rem !important;
-            line-height: 1.48 !important;
-            background-color: #0F172A !important;
-            color: #F8FAFC !important;
-            caret-color: #FFFFFF !important;
-            border: 1px solid #334155 !important;
-            border-radius: 0 0 10px 10px !important;
-        }
-        div[data-testid="stTextArea"] textarea::placeholder {
-            color: #94A3B8 !important;
-            opacity: 1 !important;
-        }
-        .vscode-header-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.42rem 0.85rem;
-            border-radius: 10px 10px 0 0;
-            background: #1E293B;
-            color: #F8FAFC !important;
-            font-size: 0.77rem;
-            border: 1px solid #334155;
-            border-bottom: none;
-        }
-        .vscode-header-bar code, .vscode-header-bar span {
-            color: #F8FAFC !important;
-            background: transparent !important;
-        }
-        .trace-box {
-            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
-            font-size: 0.8rem;
-            background: #F8FAFC;
-            border: 1px solid #CBD5E1;
-            border-radius: 8px;
-            padding: 0.55rem 0.75rem;
-            color: #0F172A !important;
-            margin-top: 0.45rem;
-        }
-        .trace-box code, .trace-box b {
-            color: #0F172A !important;
-        }
-
-        /* Soft Cards, Bubbles & Hover Micro-Interactions */
+        /* Light Cards, Tables, Expanders, Popovers & Dialogs -> Explicit Dark Text (#0f172a) */
         .scaffold-card {
-            background: #FFFFFF !important;
-            color: #0F172A !important;
-            border: 1px solid #CBD5E1;
-            border-radius: 14px;
-            padding: 0.85rem 1rem;
-            margin-bottom: 0.65rem;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 14px !important;
+            padding: 0.85rem 1rem !important;
+            margin-bottom: 0.65rem !important;
+            box-shadow: 0 4px 12px rgba(2, 6, 23, 0.18) !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
         }
-        .scaffold-card p, .scaffold-card div, .scaffold-card span {
-            color: #0F172A;
+        .scaffold-card p, .scaffold-card div, .scaffold-card span, .scaffold-card b, .scaffold-card code {
+            color: #0f172a !important;
+        }
+        .scaffold-card code {
+            background: #f1f5f9 !important;
+            padding: 0.1rem 0.32rem !important;
+            border-radius: 4px !important;
         }
         .scaffold-card:hover {
-            transform: translateY(-3px) scale(1.015);
-            border-color: #2563EB;
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+            transform: translateY(-2px);
+            border-color: #60a5fa !important;
+            box-shadow: 0 10px 22px rgba(59, 130, 246, 0.22) !important;
         }
         .mismatch-tag {
             display: inline-block;
-            padding: 0.14rem 0.55rem;
+            padding: 0.15rem 0.55rem;
             border-radius: 999px;
-            background: #FEF3C7;
-            border: 1px solid #F59E0B;
-            color: #78350F !important;
+            background: #fef3c7 !important;
+            border: 1px solid #f59e0b !important;
+            color: #78350f !important;
             font-size: 0.72rem;
             font-weight: 700;
             margin-right: 0.35rem;
             margin-top: 0.25rem;
         }
 
+        /* Light Tables (Concrete Everyday Example & Test Result Tables) -> Dark Text */
+        table, [data-testid="stTable"] table {
+            width: 100% !important;
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-collapse: collapse !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+            overflow: hidden !important;
+        }
+        th, [data-testid="stTable"] th {
+            background-color: #e2e8f0 !important;
+            color: #0f172a !important;
+            font-weight: 800 !important;
+            border: 1px solid #cbd5e1 !important;
+            padding: 0.45rem 0.65rem !important;
+            text-align: left !important;
+        }
+        td, [data-testid="stTable"] td {
+            background-color: #ffffff !important;
+            color: #111827 !important;
+            border: 1px solid #e2e8f0 !important;
+            padding: 0.45rem 0.65rem !important;
+        }
+
+        /* Expanders, Popovers & Dialogs -> Light Surface + Dark Text */
+        [data-testid="stExpander"] {
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 12px !important;
+            color: #0f172a !important;
+        }
+        [data-testid="stExpander"] summary,
+        [data-testid="stExpander"] summary p,
+        [data-testid="stExpander"] summary span {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            font-weight: 700 !important;
+        }
+        [data-testid="stExpander"] details > div,
+        [data-testid="stExpander"] details > div p,
+        [data-testid="stExpander"] details > div span,
+        [data-testid="stExpander"] details > div li {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+        }
+        [data-testid="stPopoverBody"],
+        [data-testid="stDialog"] [role="dialog"] {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        [data-testid="stPopoverBody"] p,
+        [data-testid="stPopoverBody"] h4,
+        [data-testid="stPopoverBody"] span,
+        [data-testid="stDialog"] p,
+        [data-testid="stDialog"] h3,
+        [data-testid="stDialog"] span {
+            color: #0f172a !important;
+        }
+
+        /* Alert Boxes (st.info / st.warning) -> High Contrast */
+        [data-testid="stAlert"] {
+            background-color: #f8fafc !important;
+            border: 1px solid #93c5fd !important;
+        }
+        [data-testid="stAlert"] p, [data-testid="stAlert"] span, [data-testid="stAlert"] code {
+            color: #0f172a !important;
+        }
+
+        /* Inputs, Number Inputs & Selectboxes -> Explicit Light Surface + Dark Text */
+        input,
+        [data-baseweb="input"] input,
+        [data-baseweb="select"] > div {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #94a3b8 !important;
+        }
+        [data-baseweb="select"] span,
+        [data-baseweb="select"] div {
+            color: #0f172a !important;
+        }
+        input::placeholder {
+            color: #64748b !important;
+            opacity: 1 !important;
+        }
+        ul[role="listbox"], ul[role="listbox"] li {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+        }
+
+        /* All Buttons (Default, Hover, Active, Disabled, Popover) -> High Contrast */
+        .stButton > button,
+        [data-testid="stPopover"] > button {
+            border-radius: 10px !important;
+            font-weight: 700 !important;
+            background-color: #1e293b !important;
+            color: #f8fafc !important;
+            border: 1px solid #475569 !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease !important;
+        }
+        .stButton > button p,
+        .stButton > button span,
+        [data-testid="stPopover"] > button p,
+        [data-testid="stPopover"] > button span {
+            color: #f8fafc !important;
+        }
+        .stButton > button:hover,
+        [data-testid="stPopover"] > button:hover {
+            transform: translateY(-2px) scale(1.02) !important;
+            box-shadow: 0 8px 20px rgba(96, 165, 250, 0.24) !important;
+            background-color: #334155 !important;
+            border-color: #60a5fa !important;
+            color: #ffffff !important;
+        }
+        .stButton > button:hover p,
+        .stButton > button:hover span,
+        [data-testid="stPopover"] > button:hover p,
+        [data-testid="stPopover"] > button:hover span {
+            color: #ffffff !important;
+        }
+        .stButton > button:active,
+        [data-testid="stPopover"] > button:active {
+            background-color: #0f172a !important;
+            color: #ffffff !important;
+        }
+        .stButton > button:disabled {
+            background-color: #334155 !important;
+            color: #94a3b8 !important;
+            border-color: #475569 !important;
+            opacity: 0.75 !important;
+        }
+        .stButton > button:disabled p,
+        .stButton > button:disabled span {
+            color: #94a3b8 !important;
+        }
+
+        /* Primary Accent Button (#2563eb with Crisp White Text) */
+        .stButton > button[kind="primary"] {
+            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%) !important;
+            border-color: #60a5fa !important;
+            color: #ffffff !important;
+        }
+        .stButton > button[kind="primary"] p,
+        .stButton > button[kind="primary"] span {
+            color: #ffffff !important;
+        }
+        .stButton > button[kind="primary"]:hover {
+            background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 100%) !important;
+            border-color: #93c5fd !important;
+            color: #ffffff !important;
+        }
+
+        /* =========================================================
+           REALISTIC VS CODE EDITOR SHELL (BASE44 REFERENCE QUALITY)
+           ========================================================= */
+        .vscode-window-shell {
+            background: #1e1e1e;
+            border: 1px solid #333333;
+            border-radius: 12px 12px 0 0;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        }
+        .vscode-titlebar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #181818;
+            border-bottom: 1px solid #2b2b2b;
+            padding: 0.36rem 0.75rem;
+            font-size: 0.75rem;
+            color: #cccccc !important;
+        }
+        .vscode-traffic {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .vscode-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .vscode-win-controls {
+            display: inline-flex;
+            gap: 10px;
+            color: #9ca3af !important;
+            font-family: monospace;
+            font-size: 0.76rem;
+        }
+        .vscode-menubar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #181818;
+            border-bottom: 1px solid #2b2b2b;
+            padding: 0.24rem 0.85rem;
+            font-size: 0.73rem;
+            color: #b3b3b3 !important;
+        }
+        .vscode-menubar span {
+            color: #b3b3b3 !important;
+        }
+        .vscode-tabbar {
+            display: flex;
+            align-items: center;
+            background: #181818;
+            border-bottom: 1px solid #2b2b2b;
+            font-size: 0.76rem;
+        }
+        .vscode-tab-active {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #1e1e1e;
+            border-top: 2px solid #3794ff;
+            border-right: 1px solid #2b2b2b;
+            padding: 0.34rem 0.9rem;
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+        .py-badge-icon {
+            display: inline-block;
+            padding: 0.05rem 0.3rem;
+            border-radius: 3px;
+            background: #3776ab;
+            color: #ffd43b !important;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.65rem;
+            font-weight: 800;
+        }
+        .vscode-unsaved-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #67e8f9;
+            display: inline-block;
+        }
+        .vscode-breadcrumb {
+            background: #1e1e1e;
+            border-bottom: 1px solid #2a2a2a;
+            padding: 0.22rem 0.85rem;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.71rem;
+            color: #9ca3af !important;
+        }
+
+        /* VS Code Left Activity Bar + Line Number Gutter */
+        .vscode-activity-bar {
+            background: #181818;
+            border: 1px solid #2b2b2b;
+            border-right: none;
+            border-radius: 0 0 0 0;
+            height: 278px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0;
+            color: #858585 !important;
+        }
+        .vscode-act-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .vscode-act-active {
+            color: #ffffff !important;
+            border-left: 2px solid #ffffff;
+            padding-left: 6px;
+            margin-left: -8px;
+        }
+        .vscode-gutter-box {
+            background: #1e1e1e;
+            border-top: 1px solid #2b2b2b;
+            border-bottom: 1px solid #2b2b2b;
+            height: 278px;
+            padding: 0.62rem 0.45rem 0.62rem 0.2rem;
+            text-align: right;
+            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
+            font-size: 0.84rem !important;
+            line-height: 1.55 !important;
+            color: #6e7681 !important;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        /* Editable Python Textarea Blended Seamlessly into Dark VS Code Editor */
+        div[data-testid="stTextArea"] textarea {
+            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
+            font-size: 0.84rem !important;
+            line-height: 1.55 !important;
+            background-color: #1e1e1e !important;
+            color: #e5e7eb !important;
+            caret-color: #67e8f9 !important;
+            border: 1px solid #2b2b2b !important;
+            border-left: none !important;
+            border-radius: 0 !important;
+            padding: 0.62rem 0.75rem !important;
+        }
+        div[data-testid="stTextArea"] textarea::placeholder {
+            color: #9ca3af !important;
+            opacity: 1 !important;
+        }
+
+        /* VS Code Bottom Terminal Header & Status Bar */
+        .vscode-terminal-tabs {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #181818;
+            border: 1px solid #2b2b2b;
+            border-bottom: none;
+            padding: 0.26rem 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: #9ca3af !important;
+            margin-top: 0.35rem;
+        }
+        .vscode-term-tab-active {
+            color: #ffffff !important;
+            border-bottom: 1.5px solid #3794ff;
+            padding-bottom: 2px;
+        }
+        .vscode-terminal-prompt {
+            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+            font-size: 0.78rem;
+            background: #181818;
+            border: 1px solid #2b2b2b;
+            border-radius: 6px;
+            padding: 0.5rem 0.7rem;
+            color: #e5e7eb !important;
+            margin-bottom: 0.45rem;
+        }
+        .vscode-terminal-prompt span.ps-prefix {
+            color: #67e8f9 !important;
+            font-weight: 600;
+        }
+        .vscode-statusbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #007acc;
+            color: #ffffff !important;
+            padding: 0.22rem 0.75rem;
+            border-radius: 0 0 10px 10px;
+            font-family: "JetBrains Mono", "Inter", sans-serif;
+            font-size: 0.71rem;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+        .vscode-statusbar span {
+            color: #ffffff !important;
+        }
+
+        /* Subtle Non-Interactive Desktop Dock Strip Underneath VS Code Window */
+        .desktop-dock-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 10px;
+            padding: 0.26rem 0.85rem;
+            margin-top: 0.32rem;
+            font-size: 0.72rem;
+            color: #94a3b8 !important;
+            user-select: none;
+        }
+        .dock-icons {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .dock-pill-vs {
+            background: #1e293b;
+            border: 1px solid #38bdf8;
+            color: #7dd3fc !important;
+            padding: 0.05rem 0.4rem;
+            border-radius: 5px;
+            font-family: "JetBrains Mono", monospace;
+            font-weight: 700;
+            font-size: 0.68rem;
+        }
+
         /* Amber Plain-English + Math-to-Code Callout Banner */
         .amber-callout {
-            background: #FFFBEB;
-            border: 1px solid #F59E0B;
-            border-left: 5px solid #D97706;
+            background: #fffbeb !important;
+            border: 1px solid #f59e0b !important;
+            border-left: 5px solid #d97706 !important;
             border-radius: 10px;
             padding: 0.65rem 0.85rem;
-            color: #78350F !important;
+            color: #78350f !important;
             font-size: 0.84rem;
             line-height: 1.45;
             margin-bottom: 0.55rem;
         }
         .amber-callout b {
-            color: #78350F !important;
+            color: #78350f !important;
         }
         .ok-callout {
-            background: #ECFDF5;
-            border: 1px solid #10B981;
-            border-left: 5px solid #059669;
+            background: #ecfdf5 !important;
+            border: 1px solid #10b981 !important;
+            border-left: 5px solid #059669 !important;
             border-radius: 10px;
             padding: 0.65rem 0.85rem;
-            color: #065F46 !important;
+            color: #065f46 !important;
             font-size: 0.84rem;
-            font-weight: 600;
+            font-weight: 700;
             margin-bottom: 0.55rem;
         }
 
         /* Dedicated Standing Orange Cat AI Agent Panel */
         .cat-card {
-            background: linear-gradient(165deg, #FFF7ED 0%, #FFFFFF 100%);
-            border: 1px solid #FDBA74;
+            background: linear-gradient(165deg, #fff7ed 0%, #ffffff 100%) !important;
+            border: 1px solid #fdba74 !important;
             border-radius: 16px;
             padding: 0.85rem;
             text-align: center;
             margin-bottom: 0.65rem;
-            box-shadow: 0 4px 14px rgba(234, 88, 12, 0.08);
+            box-shadow: 0 6px 18px rgba(234, 88, 12, 0.14);
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .cat-card:hover {
-            transform: translateY(-3px) scale(1.015);
-            border-color: #EA580C;
-            box-shadow: 0 8px 20px rgba(234, 88, 12, 0.16);
+            transform: translateY(-2px);
+            border-color: #ea580c !important;
         }
         .cat-photo-frame {
             display: inline-block;
             padding: 6px;
             border-radius: 16px;
-            background: #FFFFFF;
-            border: 1.5px solid #FDBA74;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            background: #ffffff;
+            border: 1.5px solid #fdba74;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
             animation: catGentleFloat 2.8s ease-in-out infinite alternate;
             margin-bottom: 0.4rem;
         }
@@ -1169,8 +1460,8 @@ def inject_global_styles() -> None:
             width: 88px;
             height: 88px;
             border-radius: 14px;
-            background: #EA580C;
-            color: #FFFFFF !important;
+            background: #ea580c;
+            color: #ffffff !important;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1181,79 +1472,13 @@ def inject_global_styles() -> None:
             display: inline-block;
             padding: 0.15rem 0.6rem;
             border-radius: 999px;
-            background: #FFEDD5;
-            border: 1px solid #FB923C;
-            color: #9A3412 !important;
+            background: #ffedd5 !important;
+            border: 1px solid #fb923c !important;
+            color: #9a3412 !important;
             font-size: 0.7rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-        }
-
-        /* Explicit High-Contrast Buttons (Default, Hover, Active, Disabled, Popover) */
-        .stButton > button,
-        [data-testid="stPopover"] > button {
-            border-radius: 10px !important;
-            font-weight: 600 !important;
-            background-color: #FFFFFF !important;
-            color: #0F172A !important;
-            border: 1px solid #CBD5E1 !important;
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease !important;
-        }
-        .stButton > button p,
-        .stButton > button span,
-        [data-testid="stPopover"] > button p,
-        [data-testid="stPopover"] > button span {
-            color: #0F172A !important;
-        }
-        .stButton > button:hover,
-        [data-testid="stPopover"] > button:hover {
-            transform: translateY(-3px) scale(1.04) !important;
-            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.18) !important;
-            background-color: #EFF6FF !important;
-            border-color: #2563EB !important;
-            color: #1D4ED8 !important;
-        }
-        .stButton > button:hover p,
-        .stButton > button:hover span,
-        [data-testid="stPopover"] > button:hover p,
-        [data-testid="stPopover"] > button:hover span {
-            color: #1D4ED8 !important;
-        }
-        .stButton > button:active,
-        [data-testid="stPopover"] > button:active {
-            background-color: #DBEAFE !important;
-            color: #1E3A8A !important;
-        }
-        .stButton > button:disabled {
-            background-color: #E2E8F0 !important;
-            color: #64748B !important;
-            border-color: #CBD5E1 !important;
-            opacity: 0.85 !important;
-        }
-        .stButton > button:disabled p,
-        .stButton > button:disabled span {
-            color: #64748B !important;
-        }
-
-        /* Primary Accent Button (#2563EB with Guaranteed White Text) */
-        .stButton > button[kind="primary"] {
-            background-color: #2563EB !important;
-            border-color: #2563EB !important;
-            color: #FFFFFF !important;
-        }
-        .stButton > button[kind="primary"] p,
-        .stButton > button[kind="primary"] span {
-            color: #FFFFFF !important;
-        }
-        .stButton > button[kind="primary"]:hover {
-            background-color: #1D4ED8 !important;
-            border-color: #1D4ED8 !important;
-            color: #FFFFFF !important;
-        }
-        .stButton > button[kind="primary"]:hover p,
-        .stButton > button[kind="primary"]:hover span {
-            color: #FFFFFF !important;
         }
 
         /* Simulated Classroom Segmented Bar */
@@ -1262,14 +1487,14 @@ def inject_global_styles() -> None:
             height: 28px;
             border-radius: 10px;
             overflow: hidden;
-            border: 1px solid #CBD5E1;
+            border: 1px solid #475569;
             margin: 0.45rem 0 0.75rem 0;
             font-size: 0.75rem;
             font-weight: 700;
-            color: #FFFFFF !important;
+            color: #ffffff !important;
         }
         .seg-bar div {
-            color: #FFFFFF !important;
+            color: #ffffff !important;
         }
         </style>
         """,
@@ -1295,7 +1520,7 @@ def render_top_header() -> None:
         f"""
         <div class='header-strip'>
             <div>
-                <h1 class='lab-main-title'>Logic Bridge Lab</h1>
+                <h1 class='lab-main-title'>Logic <span class='lab-title-gradient'>Bridge Lab</span></h1>
                 <p class='lab-sub-caption'>{PROJECT_TITLE}</p>
             </div>
             <div>
@@ -1471,35 +1696,35 @@ def render_student_pair_stage(task: Dict[str, Any]) -> None:
         st.warning("Instructor Demo Toggle: Pair stage is currently locked for whole-class discussion.")
         return
 
-    my_in = st.session_state.think_inputs[task["id"]].strip() or "(Not entered yet — fill in Think stage)"
-    my_step = st.session_state.think_step[task["id"]].strip() or "(Not entered yet)"
-    my_stop = st.session_state.think_stop[task["id"]].strip() or "(Not entered yet)"
+    my_in = html_lib.escape(st.session_state.think_inputs[task["id"]].strip() or "(Not entered yet — fill in Think stage)")
+    my_step = html_lib.escape(st.session_state.think_step[task["id"]].strip() or "(Not entered yet)")
+    my_stop = html_lib.escape(st.session_state.think_stop[task["id"]].strip() or "(Not entered yet)")
 
     st.markdown(
         f"""
         <div class='scaffold-card'>
-            <div style='font-size:0.76rem; font-weight:800; color:#2563EB; text-transform:uppercase;'>
+            <div style='font-size:0.76rem; font-weight:800; color:#2563eb; text-transform:uppercase;'>
                 Your Plan (Volatile RAM Only)
             </div>
-            <p style='margin:0.35rem 0 0.2rem 0; font-size:0.86rem; color:#0F172A;'><b>Inputs:</b> {my_in}</p>
-            <p style='margin:0.2rem 0; font-size:0.86rem; color:#0F172A;'><b>State update per step:</b> {my_step}</p>
-            <p style='margin:0.2rem 0 0 0; font-size:0.86rem; color:#0F172A;'><b>Stopping condition:</b> {my_stop}</p>
+            <p style='margin:0.35rem 0 0.2rem 0; font-size:0.86rem;'><b>Inputs:</b> {my_in}</p>
+            <p style='margin:0.2rem 0; font-size:0.86rem;'><b>State update per step:</b> {my_step}</p>
+            <p style='margin:0.2rem 0 0 0; font-size:0.86rem;'><b>Stopping condition:</b> {my_stop}</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
     peer = task["simulated_peer"]
-    tags_html = "".join(f"<span class='mismatch-tag'>{t}</span>" for t in peer["tags"])
+    tags_html = "".join(f"<span class='mismatch-tag'>{html_lib.escape(t)}</span>" for t in peer["tags"])
     st.markdown(
         f"""
-        <div class='scaffold-card' style='background:#F8FAFC;'>
-            <div style='font-size:0.74rem; font-weight:800; color:#B45309; text-transform:uppercase;'>
+        <div class='scaffold-card' style='background:#f8fafc;'>
+            <div style='font-size:0.74rem; font-weight:800; color:#b45309; text-transform:uppercase;'>
                 Sample Peer Plan (Simulated Scaffold — not collected peer data)
             </div>
-            <p style='margin:0.35rem 0 0.2rem 0; font-size:0.86rem; color:#0F172A;'><b>Inputs:</b> {peer['inputs']}</p>
-            <p style='margin:0.2rem 0; font-size:0.86rem; color:#0F172A;'><b>State update per step:</b> {peer['state_update']}</p>
-            <p style='margin:0.2rem 0 0.35rem 0; font-size:0.86rem; color:#0F172A;'><b>Stopping condition:</b> {peer['stopping_condition']}</p>
+            <p style='margin:0.35rem 0 0.2rem 0; font-size:0.86rem;'><b>Inputs:</b> {html_lib.escape(peer['inputs'])}</p>
+            <p style='margin:0.2rem 0; font-size:0.86rem;'><b>State update per step:</b> {html_lib.escape(peer['state_update'])}</p>
+            <p style='margin:0.2rem 0 0.35rem 0; font-size:0.86rem;'><b>Stopping condition:</b> {html_lib.escape(peer['stopping_condition'])}</p>
             <div>{tags_html}</div>
         </div>
         """,
@@ -1543,8 +1768,8 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
         f"""
         <div class='cat-card'>
             <div class='cat-photo-frame'>{cat_img}</div><br>
-            <span class='cat-status-pill'>{status_badge}</span>
-            <div style='font-size:0.86rem; font-weight:700; color:#0F172A; margin-top:0.25rem;'>
+            <span class='cat-status-pill'>{html_lib.escape(status_badge)}</span>
+            <div style='font-size:0.86rem; font-weight:700; color:#0f172a; margin-top:0.25rem;'>
                 Orange Cat Socratic Tutor (ZPD Scaffold)
             </div>
             <div style='font-size:0.75rem; color:#334155; margin-top:0.2rem;'>
@@ -1601,11 +1826,11 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
         for item in reversed(responses[-3:]):
             st.markdown(
                 f"""
-                <div class='scaffold-card' style='border-left:4px solid #EA580C;'>
-                    <div style='font-size:0.72rem; font-weight:800; color:#C2410C; text-transform:uppercase; margin-bottom:0.25rem;'>
-                        Intent: {item['intent']} · {item['mode']}
+                <div class='scaffold-card' style='border-left:4px solid #ea580c;'>
+                    <div style='font-size:0.72rem; font-weight:800; color:#c2410c; text-transform:uppercase; margin-bottom:0.25rem;'>
+                        Intent: {html_lib.escape(item['intent'])} · {html_lib.escape(item['mode'])}
                     </div>
-                    <div style='font-size:0.85rem; color:#0F172A; line-height:1.45;'>{item['body']}</div>
+                    <div style='font-size:0.85rem; color:#0f172a; line-height:1.45;'>{item['body']}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -1616,11 +1841,11 @@ def render_student_audit_stage(task: Dict[str, Any]) -> None:
     st.markdown("#### Audit · Third-Eye Verification")
     st.markdown(
         """
-        <div class='scaffold-card' style='background:#FFFBEB; border-color:#FCD34D;'>
-            <div style='font-size:0.76rem; font-weight:800; color:#92400E; text-transform:uppercase;'>
+        <div class='scaffold-card' style='background:#fffbeb; border-color:#fcd34d;'>
+            <div style='font-size:0.76rem; font-weight:800; color:#92400e; text-transform:uppercase;'>
                 Auditor / Third-Eye Reminder
             </div>
-            <p style='margin:0.25rem 0 0 0; font-size:0.85rem; color:#78350F;'>
+            <p style='margin:0.25rem 0 0 0; font-size:0.85rem; color:#78350f;'>
                 As an Active Co-creator, audit every line before trusting it. Unmarked AI-generated code carries
                 a 20% penalty under the SRL Contract.
             </p>
@@ -1658,17 +1883,17 @@ def render_student_audit_stage(task: Dict[str, Any]) -> None:
 def render_student_reflect_stage(task: Dict[str, Any]) -> None:
     st.markdown("#### Reflect · GenAI Reflection & Prototype vs. Validated Status")
 
-    my_step = st.session_state.think_step.get(task["id"], "").strip() or "(No Think note recorded yet)"
+    my_step = html_lib.escape(st.session_state.think_step.get(task["id"], "").strip() or "(No Think note recorded yet)")
     current_code = st.session_state.code_buffers.get(task["id"], task["starter_code"])
     passed_flag = task["id"] in st.session_state.completed_tasks
 
     st.markdown(
         f"""
         <div class='scaffold-card'>
-            <div style='font-size:0.75rem; font-weight:800; color:#2563EB; text-transform:uppercase;'>
+            <div style='font-size:0.75rem; font-weight:800; color:#2563eb; text-transform:uppercase;'>
                 Your Initial Think Note
             </div>
-            <p style='margin:0.25rem 0 0 0; font-size:0.86rem; color:#0F172A;'>{my_step}</p>
+            <p style='margin:0.25rem 0 0 0; font-size:0.86rem; color:#0f172a;'>{my_step}</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1742,11 +1967,11 @@ def render_instructor_left_pane() -> None:
     st.markdown(
         """
         <div class='seg-bar'>
-            <div style='width:22%; background:#1D4ED8; display:flex; align-items:center; justify-content:center;'>Think: 9</div>
-            <div style='width:24%; background:#2563EB; display:flex; align-items:center; justify-content:center;'>Pair: 10</div>
-            <div style='width:26%; background:#3B82F6; display:flex; align-items:center; justify-content:center;'>GenAI: 11</div>
-            <div style='width:16%; background:#0EA5E9; display:flex; align-items:center; justify-content:center;'>Audit: 7</div>
-            <div style='width:12%; background:#0284C7; display:flex; align-items:center; justify-content:center;'>Reflect: 5</div>
+            <div style='width:22%; background:#1d4ed8; display:flex; align-items:center; justify-content:center;'>Think: 9</div>
+            <div style='width:24%; background:#2563eb; display:flex; align-items:center; justify-content:center;'>Pair: 10</div>
+            <div style='width:26%; background:#3b82f6; display:flex; align-items:center; justify-content:center;'>GenAI: 11</div>
+            <div style='width:16%; background:#0ea5e9; display:flex; align-items:center; justify-content:center;'>Audit: 7</div>
+            <div style='width:12%; background:#0284c7; display:flex; align-items:center; justify-content:center;'>Reflect: 5</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1772,13 +1997,13 @@ def render_instructor_left_pane() -> None:
         st.markdown(
             f"""
             <div class='scaffold-card'>
-                <div style='font-size:0.7rem; font-weight:800; color:#B45309; text-transform:uppercase;'>
-                    {bn['badge']}
+                <div style='font-size:0.7rem; font-weight:800; color:#b45309; text-transform:uppercase;'>
+                    {html_lib.escape(bn['badge'])}
                 </div>
-                <div style='font-size:0.92rem; font-weight:700; color:#0F172A; margin:0.2rem 0;'>
-                    {bn['title']}
+                <div style='font-size:0.92rem; font-weight:700; color:#0f172a; margin:0.2rem 0;'>
+                    {html_lib.escape(bn['title'])}
                 </div>
-                <div style='font-size:0.83rem; color:#334155;'>{bn['summary']}</div>
+                <div style='font-size:0.83rem; color:#334155;'>{html_lib.escape(bn['summary'])}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1788,7 +2013,7 @@ def render_instructor_left_pane() -> None:
 
 
 # =========================================================
-# RIGHT IDE & RUN PANE (MOUNTED ACROSS ALL STAGE SWITCHES)
+# RIGHT IDE & RUN PANE (REALISTIC VS CODE SHELL + PERSISTENT BUFFER)
 # =========================================================
 def render_right_ide_pane(task: Dict[str, Any]) -> None:
     # Compact Role & Status Strip
@@ -1808,28 +2033,109 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
             f"**{st.session_state.active_role}:** {TRIO_ROLES[st.session_state.active_role]['focus']}"
         )
 
-    # Top ~65% Editor Container
+    editor_key = f"editor_widget_{task['id']}"
+    if editor_key not in st.session_state:
+        st.session_state[editor_key] = st.session_state.code_buffers[task["id"]]
+
+    current_text = st.session_state.get(editor_key, st.session_state.code_buffers[task["id"]])
+    line_count = max(12, len(current_text.splitlines()))
+    gutter_html = "<br>".join(str(i) for i in range(1, line_count + 1))
+
+    # 1-4) Realistic VS Code Window Title Bar, Menu Bar, Active PY Tab & Breadcrumb
     st.markdown(
         f"""
-        <div class='vscode-header-bar'>
-            <span><code>{task['function_name']}.py</code> · Persistent Python Sandbox</span>
-            <span>Prototype Output · Volatile RAM Only</span>
+        <div class='vscode-window-shell'>
+            <div class='vscode-titlebar'>
+                <div class='vscode-traffic'>
+                    <span class='vscode-dot' style='background:#ff5f56;'></span>
+                    <span class='vscode-dot' style='background:#ffbd2e;'></span>
+                    <span class='vscode-dot' style='background:#27c93f;'></span>
+                    <span style='margin-left:8px; color:#d4d4d4;'>{html_lib.escape(task['function_name'])}.py — logic-bridge — Visual Studio Code</span>
+                </div>
+                <div class='vscode-win-controls'>
+                    <span>—</span><span>□</span><span>✕</span>
+                </div>
+            </div>
+            <div class='vscode-menubar'>
+                <span>File</span><span>Edit</span><span>Selection</span><span>View</span>
+                <span>Go</span><span>Run</span><span>Terminal</span><span>Help</span>
+            </div>
+            <div class='vscode-tabbar'>
+                <div class='vscode-tab-active'>
+                    <span class='py-badge-icon'>PY</span>
+                    <span>{html_lib.escape(task['function_name'])}.py</span>
+                    <span class='vscode-unsaved-dot'></span>
+                </div>
+            </div>
+            <div class='vscode-breadcrumb'>
+                logic-bridge &gt; tasks &gt; {html_lib.escape(task['function_name'])}.py
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    editor_key = f"editor_widget_{task['id']}"
-    if editor_key not in st.session_state:
-        st.session_state[editor_key] = st.session_state.code_buffers[task["id"]]
-
-    edited_code = st.text_area(
-        "Python Code Editor",
-        height=315,
-        key=editor_key,
-        label_visibility="collapsed",
-    )
-    st.session_state.code_buffers[task["id"]] = edited_code
+    # 5-6) Narrow Activity Bar + Line-Number Gutter + Editable Python Sandbox
+    act_col, gut_col, ed_col = st.columns([0.07, 0.06, 0.87], gap="small")
+    with act_col:
+        st.markdown(
+            """
+            <div class='vscode-activity-bar'>
+                <div class='vscode-act-group'>
+                    <div class='vscode-act-active' title='Explorer'>
+                        <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
+                            <path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'></path>
+                            <polyline points='14 2 14 8 20 8'></polyline>
+                        </svg>
+                    </div>
+                    <div title='Search'>
+                        <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
+                            <circle cx='11' cy='11' r='8'></circle>
+                            <line x1='21' y1='21' x2='16.65' y2='16.65'></line>
+                        </svg>
+                    </div>
+                    <div title='Source Control'>
+                        <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
+                            <line x1='6' y1='3' x2='6' y2='15'></line>
+                            <circle cx='18' cy='6' r='3'></circle>
+                            <circle cx='6' cy='18' r='3'></circle>
+                            <path d='M18 9a9 9 0 0 1-9 9'></path>
+                        </svg>
+                    </div>
+                    <div title='Run and Debug'>
+                        <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
+                            <polygon points='5 3 19 12 5 21 5 3'></polygon>
+                        </svg>
+                    </div>
+                    <div title='Extensions'>
+                        <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
+                            <rect x='3' y='3' width='7' height='7'></rect>
+                            <rect x='14' y='3' width='7' height='7'></rect>
+                            <rect x='14' y='14' width='7' height='7'></rect>
+                            <rect x='3' y='14' width='7' height='7'></rect>
+                        </svg>
+                    </div>
+                </div>
+                <div title='Settings'>
+                    <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
+                        <circle cx='12' cy='12' r='3'></circle>
+                        <path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'></path>
+                    </svg>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with gut_col:
+        st.markdown(f"<div class='vscode-gutter-box'>{gutter_html}</div>", unsafe_allow_html=True)
+    with ed_col:
+        edited_code = st.text_area(
+            "Python Code Editor",
+            height=278,
+            key=editor_key,
+            label_visibility="collapsed",
+        )
+        st.session_state.code_buffers[task["id"]] = edited_code
 
     btn_run, btn_reset = st.columns([1.6, 0.8], gap="small")
     with btn_run:
@@ -1846,27 +2152,42 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
             st.session_state.task_feedback.pop(task["id"], None)
             st.rerun()
 
-    # Bottom ~35% Scrollable Console Output / Test Cases / Variable Trace Container
-    console_box = st.container(height=185, border=True)
+    # 7) Bottom Terminal Panel Tabs + Scrollable Console Output
+    st.markdown(
+        """
+        <div class='vscode-terminal-tabs'>
+            <div>
+                <span style='margin-right:14px;'>PROBLEMS</span>
+                <span style='margin-right:14px;'>OUTPUT</span>
+                <span style='margin-right:14px;'>DEBUG CONSOLE</span>
+                <span class='vscode-term-tab-active'>TERMINAL</span>
+            </div>
+            <span>python · ram-sandbox</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    console_box = st.container(height=155, border=True)
     with console_box:
         feedback = st.session_state.task_feedback.get(task["id"])
         if not feedback:
-            st.caption("Console Output · Click Run Code & Verify Tests to execute in RAM.")
             st.markdown(
-                f"<div class='trace-box'><b>Ready:</b> <code>{task['function_name']}</code> · Public examples: "
-                f"{', '.join(str(t['input']) for t in task['public_tests'])}</div>",
+                f"<div class='vscode-terminal-prompt'><span class='ps-prefix'>PS C:\\logic-bridge&gt;</span> python -m pytest {html_lib.escape(task['function_name'])}.py<br>"
+                f"Ready: <code>{html_lib.escape(task['function_name'])}</code> · Public examples: "
+                f"{html_lib.escape(', '.join(str(t['input']) for t in task['public_tests']))} · Click Run Code &amp; Verify Tests</div>",
                 unsafe_allow_html=True,
             )
         else:
             if feedback.get("ok"):
                 st.markdown(
-                    f"<div class='ok-callout'>✓ {feedback['message']} ({feedback['passed']}/{feedback['total']} passed)</div>",
+                    f"<div class='ok-callout'>✓ {html_lib.escape(feedback['message'])} ({feedback['passed']}/{feedback['total']} passed)</div>",
                     unsafe_allow_html=True,
                 )
             elif feedback.get("callout"):
                 l1, l2 = feedback["callout"]
                 st.markdown(
-                    f"<div class='amber-callout'><b>{l1}</b><br>{l2}</div>",
+                    f"<div class='amber-callout'><b>{html_lib.escape(l1)}</b><br>{html_lib.escape(l2)}</div>",
                     unsafe_allow_html=True,
                 )
 
@@ -1889,11 +2210,43 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
 
             if feedback.get("trace"):
                 st.markdown(
-                    "<div class='trace-box'><b>Variable / Call Trace (RAM):</b><br>"
-                    + "<br>".join(feedback["trace"])
+                    "<div class='vscode-terminal-prompt'><span class='ps-prefix'>&gt;&gt;&gt;</span> <b>Variable / Call Trace (RAM):</b><br>"
+                    + "<br>".join(html_lib.escape(line) for line in feedback["trace"])
                     + "</div>",
                     unsafe_allow_html=True,
                 )
+
+    # 8-9) Blue VS Code Status Bar + Subtle Non-Interactive Desktop Dock Strip
+    active_lines = max(1, len(edited_code.splitlines()))
+    st.markdown(
+        f"""
+        <div class='vscode-statusbar'>
+            <div>
+                <span>⎇ main*</span>
+                <span style='margin-left:10px;'>⊗ 0  ⚠ 0</span>
+            </div>
+            <div>
+                <span>Python 3.12</span>
+                <span style='margin-left:10px;'>Spaces: 4</span>
+                <span style='margin-left:10px;'>UTF-8</span>
+                <span style='margin-left:10px;'>LF</span>
+                <span style='margin-left:10px;'>Ln {active_lines}, Col 1</span>
+                <span style='margin-left:10px;'>RAM-Only · Zero Disk Write</span>
+            </div>
+        </div>
+        <div class='desktop-dock-strip'>
+            <div class='dock-icons'>
+                <span>⊞</span>
+                <span>🔍</span>
+                <span class='dock-pill-vs'>VS</span>
+                <span>&gt;_</span>
+                <span>🌐</span>
+            </div>
+            <div>Zero-Data Sandbox · Session RAM Only · 20:52</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 # =========================================================
@@ -1912,7 +2265,7 @@ def main() -> None:
     left_pane, right_pane = st.columns([0.36, 0.64], gap="medium")
 
     with left_pane:
-        scaffold_box = st.container(height=620, border=True)
+        scaffold_box = st.container(height=640, border=True)
         with scaffold_box:
             if st.session_state.view_mode == "Instructor":
                 render_instructor_left_pane()
@@ -1932,7 +2285,7 @@ def main() -> None:
                     render_student_think_stage(task)
 
     with right_pane:
-        ide_box = st.container(height=620, border=True)
+        ide_box = st.container(height=640, border=True)
         with ide_box:
             render_right_ide_pane(task)
 
