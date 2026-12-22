@@ -26,61 +26,68 @@ st.set_page_config(
 
 
 # =========================================================
-# FUTURE SPLASH / TRANSITION ANIMATION HOOK (DO NOT IMPLEMENT NOW)
+# FUTURE SPLASH & TRANSITION ANIMATION HOOK (DO NOT IMPLEMENT NOW)
 # =========================================================
-# Reserved asset paths for future splash/transition integration:
+# Reserved local assets for future opening splash and desktop-to-VS-Code transition:
 # - Sitting mascot asset:  "assets/cat_sit.jpg"
 # - Standing mascot asset: "assets/cat_stand.jpg"
+# Future splash & desktop-to-VS-Code transition animations will hook into
+# `render_splash_or_transition_hook()` right before `render_top_shell()`.
 def render_splash_or_transition_hook() -> None:
-    """Placeholder hook for future splash and stage-transition animations."""
+    """Clean placeholder hook for future splash and desktop-to-VS-Code animations."""
     pass
 
 
 # =========================================================
-# PROJECT METADATA, ETHICS NOTICE & PEDAGOGICAL CONSTANTS
+# LOCKED PROJECT TERMINOLOGY, ETHICS & FRAMEWORK CONSTANTS
 # =========================================================
+PROJECT_FULL_TITLE = (
+    "GenAI-Enabled Math to Programming Transition for HK Department of Mathematics "
+    "and Information Technology Undergraduates"
+)
+
 ETHICS_BANNER_TEXT = (
-    "RSLEIHE 2026-27 · Zero-Data Ethics Mode · RAM-Only · No Participant Data Collected"
+    "Offline Pilot Completed · No Ethics Approval for Data Collection · RAM-Only · Zero Participant Data Collected"
 )
 
 STAGES = [
-    "Stage 1 · Home & Solo Think",
+    "Stage 1 · Home & SRL Contract",
     "Stage 2 · Bridge Workspace",
     "Stage 3 · Audit & Reflection",
 ]
 
-ROLES = {
+TRIO_ROLES = {
     "Algorithm Designer": {
-        "short": "Maps the everyday math rule into plain steps before coding.",
+        "short": "Maps mathematical logic into invariants and decomposed steps before coding.",
         "detail": (
-            "Focuses on mathematical invariants, boundary cases (like 0 or empty inputs), and clear "
-            "pseudocode before any Python syntax is written."
+            "Leads Stage 1 (Mathematical Logic) and Stage 2 (Algorithmic Decomposition) during the "
+            "15-minute solo and pair phases so high cognitive load does not trigger Production Halting Points."
         ),
-        "third_eye": "Checks whether the Coder's loop matches the original math rule.",
+        "third_eye": "Verifies that code structure preserves the underlying mathematical invariant.",
     },
     "Coder": {
-        "short": "Turns the plain-English steps into clean Python code.",
+        "short": "Translates decomposed logic into clean Python and checks types in the sandbox.",
         "detail": (
-            "Translates decomposed steps into readable Python, verifies exact return types, and runs "
-            "the RAM sandbox tests."
+            "Leads Stage 3 (Python Implementation), translating agreed pseudocode into readable Python "
+            "syntax and testing edge cases in volatile RAM."
         ),
-        "third_eye": "Flags Product Halting Points when syntax errors block progress.",
+        "third_eye": "Flags syntax-induced Production Halting Points for targeted Gemini (3.1 Pro) debugging.",
     },
     "Auditor": {
-        "short": "Acts as the 'Third Eye' to test edge cases and check AI hints.",
+        "short": "Acts as the independent 'Third Eye' to audit AI output and boundary counterexamples.",
         "detail": (
-            "Tests zero, one-item, and tricky boundary inputs, and ensures nobody blindly copy-pastes "
-            "from the AI Agent without understanding."
+            "Leads Stage 4 (GenAI Reflection) and academic integrity checks—verifying boundary inputs, "
+            "auditing AI claims within the Zone of Proximal Development (ZPD), and preventing unmarked AI code."
         ),
-        "third_eye": "Challenges assumptions and verifies every AI claim independently.",
+        "third_eye": "Enforces the SRL Contract against blind copy-pasting from GenAI.",
     },
 }
 
-FOUR_BRIDGE_STAGES = [
-    ("1. Mathematical Logic", "State the everyday rule, invariants, and boundary cases in plain English."),
-    ("2. Algorithmic Decomposition", "Break the rule into small step-by-step actions before writing syntax."),
-    ("3. Python Implementation", "Translate each step into clean Python and verify with small examples."),
-    ("4. GenAI Reflection", "Compare your reasoning with Socratic AI clues and note any edge cases caught."),
+FOUR_TASK_STAGES = [
+    ("1. Mathematical Logic", "Define everyday or formal invariants, domain constraints, and boundary conditions."),
+    ("2. Algorithmic Decomposition", "Break the logic into ordered step-by-step actions before writing syntax."),
+    ("3. Python Implementation", "Translate decomposed steps into clean Python control flow and exact return types."),
+    ("4. GenAI Reflection", "Audit Socratic AI feedback, document AI-use reasoning, and verify counterexamples."),
 ]
 
 SAFE_BUILTINS = {
@@ -111,36 +118,32 @@ BLOCKED_NAMES = {
 
 
 # =========================================================
-# 5 BEGINNER-FRIENDLY PROTOTYPE TASKS (EVERYDAY MATH)
+# 5 BEGINNER-FRIENDLY PROTOTYPE BRIDGE TASKS (FROM 20-TASK ROADMAP)
 # =========================================================
 PROTOTYPE_TASKS: List[Dict[str, Any]] = [
     {
-        "id": "pocket_money_savings",
+        "id": "pocket_money_sequence",
         "number": 1,
         "status": "Prototype",
-        "domain": "Loops & Sequences",
-        "title": "Task 1: Weekly Pocket Money Savings",
+        "domain": "SBL · Sequences & Deposit Loop",
+        "title": "Bridge Task 1: Weekly Pocket Money Deposit Loop",
         "goal": (
-            "You start Week 1 with `start` dollars in your piggy bank, and each new week you add `step` "
-            "more dollars than the week before. Return the total money saved after `weeks` weeks."
+            "Scenario (SBL): You save `start` dollars in Week 1, and each following week you add `step` "
+            "more dollars than the week before. Return the total savings after `weeks` weeks."
         ),
-        "math_steps": [
-            "Week 1 deposit = `start`",
-            "Week 2 deposit = `start + step`",
-            "Week k deposit = `start + (k - 1) * step`",
-            "Add up all deposits from Week 1 to Week `weeks`.",
-        ],
+        "simple_formula": "Week k deposit = start + (k - 1) * step  |  Total = sum across k = 1..weeks",
+        "formal_latex": r"d_k = a_0 + (k - 1)\Delta, \quad S_n = \sum_{k=1}^{n} d_k = \frac{n}{2}\left(2a_0 + (n - 1)\Delta\right)",
         "example_table": [
             {"Week": "Week 1", "Deposit Added": "$10", "Running Total": "$10"},
             {"Week": "Week 2", "Deposit Added": "$10 + $5 = $15", "Running Total": "$25"},
             {"Week": "Week 3", "Deposit Added": "$10 + $10 = $20", "Running Total": "$45"},
         ],
-        "watch_out": "Week 1 adds `start + 0 * step` (not `1 * step`), and `weeks == 0` should return `0`.",
-        "function_name": "total_savings",
-        "starter_code": """def total_savings(start, step, weeks):
-    # Example: start=10, step=5, weeks=3 -> 10 + 15 + 20 = 45
+        "watch_out": "Week 1 starts with `0 * step` added, and `weeks == 0` must return `0`.",
+        "function_name": "total_deposits",
+        "starter_code": """def total_deposits(start, step, weeks):
+    # Stage 1 -> 2 -> 3: Start at total = 0, add (start + w * step) for w in 0..weeks-1
     total = 0
-    # TODO: Loop over each week and add that week's deposit to total
+    # TODO: Write your loop below
     return total
 """,
         "public_tests": [
@@ -152,36 +155,33 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
             {"input": (10, 5, 0), "expected": 0},
         ],
         "hints": [
-            "Use `for w in range(weeks):` where `w` starts at `0` for Week 1.",
-            "Inside the loop, Week `w + 1` adds `start + w * step` to `total`.",
-            "If `weeks == 0`, `range(0)` runs zero times and returns `0` automatically.",
+            "Use `for w in range(weeks):` where `w = 0` represents Week 1.",
+            "Inside the loop, add `start + w * step` to `total`.",
+            "When `weeks == 0`, `range(0)` executes zero times and returns `0`.",
         ],
     },
     {
-        "id": "taxi_tiered_fare",
+        "id": "taxi_tiered_pricing",
         "number": 2,
         "status": "Prototype",
-        "domain": "If–Else & Boundaries",
-        "title": "Task 2: Taxi Meter Tiered Pricing",
+        "domain": "SBL · Piecewise Tiered Pricing",
+        "title": "Bridge Task 2: Campus Shuttle / Taxi Tiered Pricing",
         "goal": (
-            "Calculate the taxi fare in HKD for `km` kilometers (`km >= 0`): "
-            "$30 flat fare for the first 2 km (including 0–2 km), plus $8 for each extra km after 2 km."
+            "Scenario (SBL): Compute the fare in HKD for `km` kilometers (`km >= 0`): "
+            "$0 for 0 km, $30 flat rate for the first 2 km (`0 < km <= 2`), plus $8 per extra km above 2 km."
         ),
-        "math_steps": [
-            "If `km <= 0`: fare is `$0` (no ride taken).",
-            "If `0 < km <= 2`: fare is a flat `$30`.",
-            "If `km > 2`: fare is `30 + 8 * (km - 2)`.",
-        ],
+        "simple_formula": "If km <= 0 -> 0 | If km <= 2 -> 30 | If km > 2 -> 30 + 8 * (km - 2)",
+        "formal_latex": r"F(d) = \begin{cases} 0 & d \le 0 \\ 30 & 0 < d \le 2 \\ 30 + 8(d - 2) & d > 2 \end{cases}",
         "example_table": [
-            {"Distance": "0 km", "Rule Applied": "No ride", "Fare": "$0"},
-            {"Distance": "2 km", "Rule Applied": "First 2 km flat rate", "Fare": "$30"},
-            {"Distance": "5 km", "Rule Applied": "$30 + $8 × (5 - 2)", "Fare": "$54"},
+            {"Distance": "0 km", "Bracket": "Zero distance", "Fare": "$0"},
+            {"Distance": "2 km", "Bracket": "Base 2 km flat rate", "Fare": "$30"},
+            {"Distance": "5 km", "Bracket": "$30 + $8 × (5 - 2)", "Fare": "$54"},
         ],
-        "watch_out": "Do not multiply all `5 km` by `$8`—only the extra kilometers above 2 km cost `$8` each.",
-        "function_name": "taxi_fare",
-        "starter_code": """def taxi_fare(km):
-    # Example: km=5 -> 30 + 8 * (5 - 2) = 54
-    # TODO: Handle km <= 0, km <= 2, and km > 2
+        "watch_out": "Only kilometers beyond 2 km are multiplied by `$8`, not the entire trip distance.",
+        "function_name": "tiered_fare",
+        "starter_code": """def tiered_fare(km):
+    # Stage 1 -> 2 -> 3: Check km <= 0, then km <= 2, then marginal rate above 2 km
+    # TODO: Implement piecewise conditions
     pass
 """,
         "public_tests": [
@@ -193,36 +193,33 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
             {"input": (10,), "expected": 94},
         ],
         "hints": [
-            "Check `if km <= 0:` first and return `0`.",
-            "Next check `elif km <= 2:` and return `30`.",
-            "Otherwise return `30 + 8 * (km - 2)`.",
+            "Start with `if km <= 0: return 0`.",
+            "Next use `elif km <= 2: return 30`.",
+            "Finally `return 30 + 8 * (km - 2)`.",
         ],
     },
     {
-        "id": "share_candies_gcd",
+        "id": "sharing_candies_gcd",
         "number": 3,
         "status": "Prototype",
-        "domain": "While Loop & Modulo",
-        "title": "Task 3: Share Candies Equally (GCD)",
+        "domain": "PBL · Euclidean GCD & Modulo",
+        "title": "Bridge Task 3: Sharing Candies Equally (Euclidean GCD)",
         "goal": (
-            "You have `a` strawberry candies and `b` lemon candies. Find the largest equal gift-bag size "
-            "that divides both `a` and `b` with zero leftovers (Greatest Common Divisor)."
+            "Scenario (PBL): You have `a` strawberry candies and `b` lemon candies. Find the largest equal "
+            "gift-pack size that divides both `a` and `b` with zero remainder."
         ),
-        "math_steps": [
-            "The remainder `a % b` shares the exact same common divisors as `(a, b)`.",
-            "Repeat `(a, b) -> (b, a % b)` while `b != 0`.",
-            "When `b` reaches `0`, `a` is the largest equal bag size.",
-        ],
+        "simple_formula": "While b != 0: replace (a, b) with (b, a % b)  |  When b == 0, answer is a",
+        "formal_latex": r"\gcd(a, b) = \gcd(b, a \bmod b), \quad \text{base case: } \gcd(a, 0) = a",
         "example_table": [
-            {"Step": "Start", "a (Strawberry)": "12", "b (Lemon)": "8", "a % b": "4"},
-            {"Step": "Next", "a (Strawberry)": "8", "b (Lemon)": "4", "a % b": "0"},
-            {"Step": "Done", "a (Strawberry)": "4", "b (Lemon)": "0", "a % b": "Answer = 4"},
+            {"Step": "Start", "a": "12", "b": "8", "Remainder (a % b)": "4"},
+            {"Step": "Next", "a": "8", "b": "4", "Remainder (a % b)": "0"},
+            {"Step": "Halt", "a": "4", "b": "0", "Remainder (a % b)": "Return 4"},
         ],
-        "watch_out": "Update both variables together (`a, b = b, a % b`) so `a` is not overwritten too early.",
+        "watch_out": "Use simultaneous assignment `a, b = b, a % b` so `a` is not overwritten before `a % b` runs.",
         "function_name": "share_candies",
         "starter_code": """def share_candies(a, b):
-    # Example: share_candies(12, 8) -> 4
-    # TODO: Use while b != 0 and simultaneous assignment a, b = b, a % b
+    # Stage 1 -> 2 -> 3: Preserve gcd(a, b) == gcd(b, a % b) until b == 0
+    # TODO: Implement while loop and return a
     pass
 """,
         "public_tests": [
@@ -234,37 +231,35 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
             {"input": (0, 6), "expected": 6},
         ],
         "hints": [
-            "Write `while b != 0:` to keep reducing the remainder.",
-            "Inside the loop, write `a, b = b, a % b` on one line.",
-            "After the loop ends, `return a`.",
+            "Loop with `while b != 0:`.",
+            "Update simultaneously: `a, b = b, a % b`.",
+            "After the loop finishes, `return a`.",
         ],
     },
     {
-        "id": "simple_probability_pairs",
+        "id": "simple_probability_counting",
         "number": 4,
         "status": "Prototype",
-        "domain": "Lists & Counting Pairs",
-        "title": "Task 4: Simple Probability & Counting Pairs",
+        "domain": "SBL · Counting Pairs & Probability",
+        "title": "Bridge Task 4: Simple Probability & Counting Pairs",
         "goal": (
-            "Given a small list of ticket numbers `tickets`, count how many distinct pairs `(i, j)` with `i < j` "
-            "have an even sum, and return `even_pairs / total_pairs` rounded to 2 decimals (return `0.0` if fewer than 2 tickets)."
+            "Scenario (SBL): Given a small list of numbered tokens `tokens`, count how many distinct pairs "
+            "`(i, j)` with `i < j` have an even sum, and return `even_pairs / total_pairs` rounded to 2 decimals "
+            "(return `0.0` if fewer than 2 tokens)."
         ),
-        "math_steps": [
-            "If `len(tickets) < 2`, no pairs can be formed -> return `0.0`.",
-            "Check every pair `(tickets[i], tickets[j])` where `i < j`.",
-            "Probability = `(number of even-sum pairs) / (total pairs checked)`.",
-        ],
+        "simple_formula": "If len(tokens) < 2 -> 0.0  |  Otherwise round(even_pairs / total_pairs, 2)",
+        "formal_latex": r"P(\text{even sum}) = \frac{|\{(i, j) : 0 \le i < j < n,\ (t_i + t_j) \bmod 2 = 0\}|}{\binom{n}{2}}",
         "example_table": [
-            {"Tickets": "[1, 2, 3]", "All Pairs (i < j)": "(1,2), (1,3), (2,3)", "Even Sums": "(1,3) -> 1 of 3 = 0.33"},
-            {"Tickets": "[2, 4]", "All Pairs (i < j)": "(2,4)", "Even Sums": "(2,4) -> 1 of 1 = 1.0"},
+            {"Tokens": "[1, 2, 3]", "Distinct Pairs": "(1,2), (1,3), (2,3)", "Probability": "1 / 3 = 0.33"},
+            {"Tokens": "[2, 4]", "Distinct Pairs": "(2,4)", "Probability": "1 / 1 = 1.0"},
         ],
-        "watch_out": "Guard `len(tickets) < 2` first so you never divide by `0`.",
-        "function_name": "even_pair_prob",
-        "starter_code": """def even_pair_prob(tickets):
-    # Example: tickets=[1, 2, 3] -> 1 even-sum pair out of 3 -> 0.33
-    if len(tickets) < 2:
+        "watch_out": "Guard `len(tokens) < 2` at the top so an empty or 1-item list never divides by zero.",
+        "function_name": "even_pair_probability",
+        "starter_code": """def even_pair_probability(tokens):
+    # Stage 1 -> 2 -> 3: Guard len(tokens) < 2, then count pairs with i < j
+    if len(tokens) < 2:
         return 0.0
-    # TODO: Count total pairs and pairs where (tickets[i] + tickets[j]) % 2 == 0
+    # TODO: Count total_pairs and even_pairs
     pass
 """,
         "public_tests": [
@@ -276,36 +271,33 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
             {"input": ([],), "expected": 0.0},
         ],
         "hints": [
-            "Use two nested loops: `for i in range(len(tickets)):` and `for j in range(i + 1, len(tickets)):`.",
-            "Increment `total_pairs += 1`, and if `(tickets[i] + tickets[j]) % 2 == 0`, increment `even_pairs += 1`.",
+            "Use `for i in range(len(tokens)):` and `for j in range(i + 1, len(tokens)):`.",
+            "Check `(tokens[i] + tokens[j]) % 2 == 0` to detect an even sum.",
             "Return `round(even_pairs / total_pairs, 2)`.",
         ],
     },
     {
-        "id": "logic_silly_edge_cases",
+        "id": "logic_truth_counterexamples",
         "number": 5,
         "status": "Prototype",
-        "domain": "Logic Truth & Edge Cases",
-        "title": "Task 5: Logic Truth & Silly Edge Cases",
+        "domain": "PBL · Logic Truth & Counterexamples",
+        "title": "Bridge Task 5: Logic Truth & Edge-Case Counterexamples",
         "goal": (
-            "Check if a list of quiz scores `scores` passes the rule: 'If the list is non-empty (`P`), then the "
-            "average score must be at least 50 (`Q`).' Return `True` if the rule holds, or `False` if it fails."
+            "Scenario (PBL): Audit a grading rule on `scores`: 'If the list is non-empty (`P`), then the "
+            "average score must be at least 50 (`Q`).' Return `True` if satisfied, or `False` if `scores` is a counterexample."
         ),
-        "math_steps": [
-            "In logic, 'If P then Q' (`P -> Q`) is `True` whenever `P` is `False` (an empty list `[]` has no failing scores!).",
-            "When `scores` is non-empty, compute `sum(scores) / len(scores) >= 50`.",
-            "Empty list `[]` -> `True`; `[40, 40]` -> `False`; `[60, 40]` -> `True`.",
-        ],
+        "simple_formula": "If len(scores) == 0 -> True (vacuous truth)  |  Else sum(scores) / len(scores) >= 50",
+        "formal_latex": r"\Phi(S) \equiv (|S| > 0) \implies \left(\frac{1}{|S|}\sum_{x \in S} x \ge 50\right)",
         "example_table": [
-            {"Scores List": "[] (Empty)", "Logic Rule (If non-empty -> avg >= 50)": "Premise is False (vacuously True)", "Result": "True"},
-            {"Scores List": "[60, 40]", "Logic Rule (If non-empty -> avg >= 50)": "Average = 50.0 >= 50", "Result": "True"},
-            {"Scores List": "[30, 40]", "Logic Rule (If non-empty -> avg >= 50)": "Average = 35.0 < 50", "Result": "False"},
+            {"Scores": "[] (Empty)", "Logic Evaluation": "Premise false -> vacuously True", "Output": "True"},
+            {"Scores": "[60, 40]", "Logic Evaluation": "Average 50.0 >= 50", "Output": "True"},
+            {"Scores": "[30, 40]", "Logic Evaluation": "Average 35.0 < 50 (Counterexample)", "Output": "False"},
         ],
-        "watch_out": "An empty list `[]` must return `True` without crashing on `sum(scores) / len(scores)`!",
-        "function_name": "passes_class_rule",
-        "starter_code": """def passes_class_rule(scores):
-    # Example: [] -> True, [60, 40] -> True, [30, 40] -> False
-    # TODO: Check empty edge case first, then check average >= 50
+        "watch_out": "An empty list `[]` must return `True` without triggering a `ZeroDivisionError`.",
+        "function_name": "audit_score_rule",
+        "starter_code": """def audit_score_rule(scores):
+    # Stage 1 -> 2 -> 3: Empty list is vacuously True; otherwise check average >= 50
+    # TODO: Implement empty guard and average threshold check
     pass
 """,
         "public_tests": [
@@ -317,8 +309,8 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
             {"input": ([50],), "expected": True},
         ],
         "hints": [
-            "First handle the silly/empty edge case: `if len(scores) == 0: return True`.",
-            "Next compute `avg = sum(scores) / len(scores)`.",
+            "Check `if len(scores) == 0: return True` first.",
+            "Compute `avg = sum(scores) / len(scores)`.",
             "Return `avg >= 50`.",
         ],
     },
@@ -326,51 +318,51 @@ PROTOTYPE_TASKS: List[Dict[str, Any]] = [
 
 PROMPT_LIBRARY = [
     {
-        "tool": "ChatGPT · Logic Mode",
-        "label": "Check My Math Steps First",
+        "tool": "ChatGPT (5.4) · Logic Mode",
+        "label": "Invariant & Decomposition Scaffold",
         "prompt": (
-            "I finished my 15-minute solo Think phase. Do NOT write full Python code. "
-            "Check whether my plain-English steps cover zero and empty edge cases."
+            "I completed my 15-minute solo Think phase under our SRL Contract. Do NOT write full Python code. "
+            "Check whether my mathematical invariant and boundary cases cover zero and empty inputs."
         ),
     },
     {
-        "tool": "Gemini · Debug Mode",
-        "label": "Trace One Small Example",
+        "tool": "Gemini (3.1 Pro) · Debug Mode",
+        "label": "Trace & Syntax Halting-Point Helper",
         "prompt": (
-            "My code fails on a small test case. Walk me through how the variables change "
-            "for one example and ask me a question so I can fix the bug myself."
+            "My Python function fails on a boundary case. Walk me through a variable trace for one small example "
+            "and ask one guiding question so I can resolve this Production Halting Point myself."
         ),
     },
     {
         "tool": "Auditor · Third-Eye Mode",
-        "label": "Try to Break My Solution",
+        "label": "Counterexample & Hallucination Audit",
         "prompt": (
-            "Act as a friendly code auditor. Suggest one tricky edge case (like 0, 1, or an empty list) "
-            "that might break a beginner's solution, without giving away the answer."
+            "Act as an Auditor in our Trio Partnership. Suggest one adversarial boundary input (such as 0, 1, or []) "
+            "that could break a naive solution, without revealing the implementation."
         ),
     },
 ]
 
 EVALUATION_RUBRIC = [
     {
-        "criterion": "1. Everyday Math Clarity",
-        "prototype": "Steps and boundary cases (0, 1, empty) are stated before writing code.",
-        "self_check": "Can I explain the math rule with a tiny 3-number example?",
+        "criterion": "1. Mathematical Logic Alignment",
+        "prototype": "Everyday and formal invariants are articulated before coding.",
+        "self_check": "Can I state the mathematical rule and boundary cases in plain English?",
     },
     {
-        "criterion": "2. Step-by-Step Decomposition",
-        "prototype": "Code follows clear guard -> loop/calculation -> return structure.",
-        "self_check": "Does every line in my function match one step of my plan?",
+        "criterion": "2. Algorithmic Decomposition",
+        "prototype": "Steps separate input guards, loop/branch updates, and return values.",
+        "self_check": "Does each Python block correspond to one decomposed step?",
     },
     {
-        "criterion": "3. Edge-Case Verification",
-        "prototype": "Passes public examples and hidden boundary tests in RAM.",
-        "self_check": "Did I test 0, 1 item, or an empty list?",
+        "criterion": "3. Python Implementation & Edge Cases",
+        "prototype": "Passes public examples and hidden boundary counterexamples in RAM.",
+        "self_check": "Did I verify zero, single-element, and vacuous-truth inputs?",
     },
     {
-        "criterion": "4. Independent AI Ownership",
-        "prototype": "Uses Socratic AI hints to learn rather than blind copy-pasting.",
-        "self_check": "Could I rewrite this function from scratch without AI?",
+        "criterion": "4. GenAI Reflection & Academic Integrity",
+        "prototype": "Socratic AI clues are audited; zero unmarked AI code is submitted.",
+        "self_check": "Can I explain every line independently under the SRL Contract?",
     },
 ]
 
@@ -413,7 +405,7 @@ class TimeoutException(BaseException):
 @contextmanager
 def time_limit(seconds: int = 2):
     def signal_handler(signum, frame):
-        raise TimeoutException("Execution timed out (check for an infinite loop).")
+        raise TimeoutException("Execution timed out (possible infinite loop).")
 
     can_alarm = (
         hasattr(signal, "SIGALRM")
@@ -435,9 +427,9 @@ def validate_ast(tree: ast.AST) -> List[str]:
     errors = []
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
-            errors.append("Import statements are disabled in this beginner sandbox.")
+            errors.append("Import statements are disabled in this introductory sandbox.")
         if isinstance(node, ast.Attribute):
-            errors.append("Attribute access is disabled in this beginner sandbox.")
+            errors.append("Attribute access is disabled in this introductory sandbox.")
         if isinstance(
             node,
             (
@@ -454,7 +446,7 @@ def validate_ast(tree: ast.AST) -> List[str]:
                 ast.YieldFrom,
             ),
         ):
-            errors.append(f"{type(node).__name__} is not needed for these beginner tasks.")
+            errors.append(f"{type(node).__name__} is not needed for these bridge tasks.")
         if isinstance(node, ast.Call):
             if isinstance(node.func, ast.Name) and node.func.id in BLOCKED_NAMES:
                 errors.append(f"Calling `{node.func.id}` is blocked for safety.")
@@ -466,18 +458,18 @@ def validate_ast(tree: ast.AST) -> List[str]:
 
 def check_result_match(result: Any, expected: Any) -> Tuple[bool, str]:
     if result is None:
-        return False, "Your function returned `None` (remember to use `return`)."
+        return False, "Function returned `None` (remember to include a `return` statement)."
     if isinstance(expected, bool) and not isinstance(result, bool):
-        return False, f"Expected `True` or `False`, got `{type(result).__name__}`."
+        return False, f"Expected boolean (`True` or `False`), got `{type(result).__name__}`."
     if isinstance(expected, int) and not isinstance(expected, bool) and isinstance(result, float):
-        return False, "Expected a whole number (`int`), but got a decimal (`float`)."
+        return False, "Expected an exact integer (`int`), got a decimal (`float`)."
     if isinstance(expected, float) and isinstance(result, (int, float)):
         return abs(float(result) - expected) < 1e-4, ""
     return (result == expected), ""
 
 
 def evaluate_task_in_ram(code: str, task: Dict[str, Any]) -> Dict[str, Any]:
-    """Execute student code strictly in volatile RAM without writing any files or logs."""
+    """Run student code strictly in volatile RAM without writing files or logs."""
     total_tests = len(task["public_tests"]) + len(task["hidden_tests"])
 
     if len(code) > 2500:
@@ -541,7 +533,7 @@ def evaluate_task_in_ram(code: str, task: Dict[str, Any]) -> Dict[str, Any]:
         return {
             "ok": False,
             "level": "error",
-            "message": f"Could not find function `{task['function_name']}`.",
+            "message": f"Function `{task['function_name']}` was not found.",
             "passed": 0,
             "total": total_tests,
             "details": [],
@@ -566,11 +558,11 @@ def evaluate_task_in_ram(code: str, task: Dict[str, Any]) -> Dict[str, Any]:
         except TimeoutException:
             actual = "Timed out"
             ok = False
-            note = "Loop did not stop within 2 seconds."
+            note = "Loop did not terminate within 2 seconds."
         except ZeroDivisionError:
             actual = "ZeroDivisionError"
             ok = False
-            note = "Tried dividing by zero on an edge case."
+            note = "Division by zero on a boundary input."
         except Exception as exc:
             actual = f"Error: {exc}"
             ok = False
@@ -582,7 +574,7 @@ def evaluate_task_in_ram(code: str, task: Dict[str, Any]) -> Dict[str, Any]:
 
         details.append(
             {
-                "Case": "Example" if t["public"] else "Edge Case",
+                "Case": "Example" if t["public"] else "Boundary Edge Case",
                 "Input": str(args),
                 "Expected": str(expected),
                 "Your Output": str(actual),
@@ -594,15 +586,15 @@ def evaluate_task_in_ram(code: str, task: Dict[str, Any]) -> Dict[str, Any]:
 
     success = passed == total_tests
     if success:
-        msg = "Nice work! All example checks and hidden edge cases passed in RAM."
+        msg = "Prototype Output Verified in RAM: all public examples and boundary edge cases passed."
         level = "correct"
     else:
         failed_pub = [d for d in details if d["public"] and not d["ok"]]
         if failed_pub:
             f = failed_pub[0]
-            msg = f"Almost there! On input {f['Input']}, expected {f['Expected']} but got {f['Your Output']}."
+            msg = f"Production Halting Point on input {f['Input']}: expected {f['Expected']}, got {f['Your Output']}."
         else:
-            msg = "Your examples passed, but one hidden edge case (like 0 or empty) failed."
+            msg = "Public examples passed, but a hidden boundary edge case failed."
         if first_note:
             msg = f"{msg} Clue: {first_note}"
         level = "partial"
@@ -658,7 +650,7 @@ def try_eval_arithmetic(user_input: str) -> str | None:
         val = _eval(ast.parse(expr, mode="eval"))
         if isinstance(val, float) and val.is_integer():
             val = int(val)
-        return f"**Quick Math Check:** `{cleaned} = {val}`"
+        return f"**Arithmetic Check:** `{cleaned} = {val}`"
     except Exception:
         return None
 
@@ -703,7 +695,7 @@ def inspect_code_diagnostics(code: str, task: Dict[str, Any]) -> Dict[str, Any]:
 def agent_reply(user_input: str) -> str:
     """
     Socratic Orange Cat AI Agent placeholder.
-    Provides friendly guiding questions and clues without dumping full solutions.
+    Provides ZPD-aligned guiding clues without dumping complete answers.
     """
     task = get_task_by_id(st.session_state.get("selected_task_id", PROTOTYPE_TASKS[0]["id"]))
     code = st.session_state.code_buffers.get(task["id"], task["starter_code"])
@@ -724,73 +716,72 @@ def agent_reply(user_input: str) -> str:
         ql,
     ):
         return (
-            f"🐱 **Socratic Cat Rule ({mode}):** I won't hand over the full code, because figuring out the bridge "
-            "yourself makes it stick!\n\n"
-            f"- **Clue:** {task['hints'][0]}\n"
-            f"- **Question for you ({role}):** What should `{task['function_name']}` return for `{task['hidden_tests'][0]['input']}`?"
+            f"🐱 **Socratic Cognitive Scaffold ({mode}):** Under our SRL Contract, I will not dump full code—"
+            "building the Cognitive Bridge yourself prevents passive copying.\n\n"
+            f"- **ZPD Clue:** {task['hints'][0]}\n"
+            f"- **Question for {role}:** What should `{task['function_name']}` return on `{task['hidden_tests'][0]['input']}`?"
         )
 
     if "audit" in ql or mode == "Auditor Mode":
         edge_in = task["hidden_tests"][0]["input"]
         return (
-            f"🐱 **Auditor Mode · Third-Eye Check:**\n"
-            f"- Try tracing `{task['function_name']}{edge_in}` by hand.\n"
-            f"- Watch out for this common trap: {task['watch_out']}\n"
-            "- Does your current code handle that case before doing any division or loops?"
+            f"🐱 **Auditor Mode · Third-Eye Review:**\n"
+            f"- Trace `{task['function_name']}{edge_in}` by hand before trusting any AI output.\n"
+            f"- **Boundary Pitfall:** {task['watch_out']}\n"
+            "- Confirm that you can explain every line without external assistance."
         )
 
     if "pseudocode" in ql or "translate" in ql:
         return (
-            f"🐱 **Plain-English Steps ({mode}):**\n"
-            "1. **Guard:** Check edge cases first (like `0` or an empty list).\n"
-            "2. **Step:** Compute or loop through the everyday math rule.\n"
-            "3. **Return:** Send back the final result.\n\n"
-            "Which step would you like to check together?"
+            f"🐱 **Algorithmic Decomposition Clue ({mode}):**\n"
+            "1. **Guard:** Handle boundary inputs (`0`, `1`, or `[]`) at the top.\n"
+            "2. **Core Logic:** Translate the one-line math rule into a loop or conditional.\n"
+            "3. **Return:** Output the exact expected Python type.\n\n"
+            "Which of those three stages would you like to verify next?"
         )
 
     if "edge" in ql or "check" in ql:
         edge_in = task["hidden_tests"][0]["input"]
         return (
-            f"🐱 **Edge-Case Check ({mode}):**\n"
-            f"What happens if someone calls `{task['function_name']}{edge_in}`? "
-            "Trace your first `if` or `for` line with that input and tell me what it produces!"
+            f"🐱 **Boundary Counterexample Check ({mode}):**\n"
+            f"Trace `{task['function_name']}{edge_in}` line by line. Does your current condition handle "
+            "that boundary before performing division or loop accumulation?"
         )
 
     if diag["syntax_error"]:
         return (
-            f"🐱 **Gemini Debug Clue:** Python spotted a syntax issue on `{diag['syntax_error']}`. "
-            "Check for a missing colon `:` at the end of `def`, `if`, or `for`, and check 4-space indentation."
+            f"🐱 **Gemini (3.1 Pro) Debug Clue:** Python reported a syntax issue at `{diag['syntax_error']}`. "
+            "Check colons (`:`), matching parentheses, and 4-space indentation."
         )
 
     if diag["has_print"] and not diag["has_return"]:
         return (
-            "🐱 **Gemini Debug Clue:** You used `print(...)`, which displays text on screen, "
-            "but the test checker needs `return ...` to receive your answer."
+            "🐱 **Gemini (3.1 Pro) Debug Clue:** `print(...)` writes text to the console, "
+            "whereas the sandbox verifier requires `return ...` to inspect your function's value."
         )
 
-    if task["id"] == "share_candies_gcd" and diag["sequential_overwrite"]:
+    if task["id"] == "sharing_candies_gcd" and diag["sequential_overwrite"]:
         return (
-            "🐱 **Gemini Debug Clue:** Writing `a = b` before `b = a % b` erases the old value of `a`. "
-            "Try updating both in one line: `a, b = b, a % b`."
+            "🐱 **Gemini (3.1 Pro) Debug Clue:** Assigning `a = b` before `b = a % b` erases the original `a`. "
+            "Use simultaneous tuple unpacking: `a, b = b, a % b`."
         )
 
     if "stuck" in ql or "hint" in ql:
         return (
-            f"🐱 **Friendly Hint ({mode}):**\n"
+            f"🐱 **ZPD Hint ({mode}):**\n"
             f"- {task['hints'][0]}\n"
-            f"- Try testing your idea on `{task['public_tests'][0]['input']}` first!"
+            f"- Try tracing `{task['public_tests'][0]['input']}` step by step first."
         )
 
     if feedback and not feedback.get("ok"):
         return (
-            f"🐱 **Clue from Your Last Run:** {feedback['message']}\n\n"
-            "Compare your code with the **Example** table on the left—where does your calculation differ?"
+            f"🐱 **Halting-Point Clue ({mode}):** {feedback['message']}\n\n"
+            "Compare your code against the Example table on the left to spot where the logic diverges."
         )
 
     return (
-        f"🐱 **Cat Tutor ({mode}):**\n"
-        f"Let's work on **{task['title']}** together! Tell me what your plan is in one sentence, "
-        "or click one of the quick buttons above."
+        f"🐱 **Cat Tutor ({mode} · {role}):**\n"
+        f"Ready to scaffold **{task['title']}**. Share your decomposed plan or select a quick prompt above."
     )
 
 
@@ -813,10 +804,10 @@ def init_session_state() -> None:
         "agent_mode": "ChatGPT Logic Mode",
         "agent_chat": [],
         "audit_checks": {
-            "explain_loop": False,
-            "tested_edges": False,
+            "invariant_holds": False,
+            "boundary_tested": False,
             "no_blind_copy": False,
-            "checked_counterexample": False,
+            "third_eye_done": False,
         },
         "reflect_q1": "",
         "reflect_q2": "",
@@ -842,10 +833,10 @@ def clear_ram_session() -> None:
     st.session_state.agent_mode = "ChatGPT Logic Mode"
     st.session_state.agent_chat = []
     st.session_state.audit_checks = {
-        "explain_loop": False,
-        "tested_edges": False,
+        "invariant_holds": False,
+        "boundary_tested": False,
         "no_blind_copy": False,
-        "checked_counterexample": False,
+        "third_eye_done": False,
     }
     st.session_state.reflect_q1 = ""
     st.session_state.reflect_q2 = ""
@@ -862,59 +853,59 @@ def inject_global_styles() -> None:
         #MainMenu {visibility: hidden;}
         footer {visibility: hidden;}
 
-        /* Friendly dark-navy canvas with generous top breathing room so banner never clips */
         .stApp {
             background: radial-gradient(circle at 20% 10%, #162038 0%, #0D1426 55%, #090E1A 100%);
             color: #E2E8F0;
         }
+        /* Sufficient top padding in normal flow so top ethics banner is never clipped */
         .block-container {
-            padding-top: 3.3rem !important;
+            padding-top: 3.6rem !important;
             padding-bottom: 2.5rem !important;
             max-width: 1380px !important;
         }
 
-        /* Compact, Unclipped Top Ethics Status Bar */
+        /* Fully Visible Top Ethics & Zero-Data Status Bar */
         .top-ethics-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 8px;
-            padding: 0.65rem 1.15rem;
+            padding: 0.7rem 1.2rem;
             border-radius: 999px;
-            background: rgba(16, 185, 129, 0.14);
-            border: 1px solid rgba(52, 211, 153, 0.45);
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(52, 211, 153, 0.5);
             color: #A7F3D0;
             font-size: 0.82rem;
             font-weight: 700;
             margin-bottom: 1.15rem;
         }
         .top-ethics-pill {
-            padding: 0.16rem 0.62rem;
+            padding: 0.18rem 0.65rem;
             border-radius: 999px;
-            background: rgba(6, 78, 59, 0.85);
-            border: 1px solid rgba(52, 211, 153, 0.55);
+            background: rgba(6, 78, 59, 0.88);
+            border: 1px solid rgba(52, 211, 153, 0.6);
             color: #6EE7B7;
             font-size: 0.72rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
 
-        /* Hero Bubble Card & Typography Hierarchy */
+        /* Hero Bubble & Typography Hierarchy */
         .hero-bubble {
             padding: 1.65rem 1.9rem;
             border-radius: 24px;
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.82) 0%, rgba(15, 23, 42, 0.9) 100%);
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.84) 0%, rgba(15, 23, 42, 0.92) 100%);
             backdrop-filter: blur(14px);
-            border: 1px solid rgba(99, 102, 241, 0.35);
+            border: 1px solid rgba(99, 102, 241, 0.36);
             box-shadow: 0 14px 36px rgba(2, 6, 23, 0.48);
-            margin-bottom: 1.15rem;
+            margin-bottom: 1.1rem;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .hero-bubble:hover {
-            transform: translateY(-2px);
+            transform: translateY(-3px) scale(1.01);
             border-color: rgba(56, 189, 248, 0.55);
-            box-shadow: 0 18px 40px rgba(56, 189, 248, 0.14);
+            box-shadow: 0 18px 40px rgba(56, 189, 248, 0.15);
         }
         .small-badge {
             display: inline-block;
@@ -947,30 +938,24 @@ def inject_global_styles() -> None:
             font-size: clamp(2.4rem, 3.8vw, 3rem);
             font-weight: 900;
             line-height: 1.12;
-            margin: 0 0 0.35rem 0;
+            margin: 0 0 0.45rem 0;
             background: linear-gradient(90deg, #F8FAFC 0%, #38BDF8 50%, #A78BFA 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             letter-spacing: -0.02em;
         }
-        .hero-welcome-h2 {
-            font-size: 1.32rem;
-            font-weight: 700;
-            color: #F1F5F9;
-            margin: 0 0 0.3rem 0;
-        }
         .hero-one-liner {
-            font-size: 1.02rem;
+            font-size: 1.04rem;
             color: #CBD5E1;
             margin: 0;
-            line-height: 1.5;
+            line-height: 1.55;
         }
 
-        /* Soft Bubble Cards & Expanders with Hover Lift */
+        /* Soft Bubble Cards & Expandable Bubbles with Hover Lift */
         .soft-bubble {
             padding: 1.05rem 1.25rem;
             border-radius: 20px;
-            background: rgba(30, 41, 59, 0.62);
+            background: rgba(30, 41, 59, 0.64);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(148, 163, 184, 0.24);
             box-shadow: 0 8px 22px rgba(2, 6, 23, 0.32);
@@ -978,22 +963,21 @@ def inject_global_styles() -> None:
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .soft-bubble:hover {
-            transform: translateY(-3px) scale(1.015);
+            transform: translateY(-3px) scale(1.02);
             border-color: rgba(56, 189, 248, 0.55);
-            box-shadow: 0 12px 28px rgba(56, 189, 248, 0.14);
+            box-shadow: 0 12px 28px rgba(56, 189, 248, 0.16);
         }
 
-        /* Style Streamlit Expanders as Clickable Rounded Bubbles */
         div[data-testid="stExpander"] {
             border-radius: 20px !important;
-            background: rgba(30, 41, 59, 0.65) !important;
+            background: rgba(30, 41, 59, 0.66) !important;
             border: 1px solid rgba(148, 163, 184, 0.26) !important;
             box-shadow: 0 8px 20px rgba(2, 6, 23, 0.28) !important;
             margin-bottom: 0.75rem !important;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
         }
         div[data-testid="stExpander"]:hover {
-            transform: translateY(-3px) scale(1.01) !important;
+            transform: translateY(-3px) scale(1.02) !important;
             border-color: rgba(56, 189, 248, 0.6) !important;
             box-shadow: 0 12px 26px rgba(56, 189, 248, 0.16) !important;
         }
@@ -1004,14 +988,14 @@ def inject_global_styles() -> None:
             padding: 0.45rem 0.6rem !important;
         }
 
-        /* Unified Pill Buttons & Primary CTA */
+        /* Unified Pill Buttons & Dominant Primary CTA */
         .stButton > button {
             border-radius: 14px !important;
             font-weight: 700 !important;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
         }
         .stButton > button:hover {
-            transform: translateY(-3px) scale(1.03) !important;
+            transform: translateY(-3px) scale(1.04) !important;
             box-shadow: 0 10px 24px rgba(56, 189, 248, 0.26) !important;
             border-color: #38BDF8 !important;
         }
@@ -1025,8 +1009,8 @@ def inject_global_styles() -> None:
         .pane-pill-header {
             padding: 0.48rem 0.9rem;
             border-radius: 999px;
-            background: rgba(30, 41, 59, 0.85);
-            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: rgba(30, 41, 59, 0.86);
+            border: 1px solid rgba(56, 189, 248, 0.36);
             color: #E0F2FE;
             font-size: 0.8rem;
             font-weight: 800;
@@ -1068,7 +1052,7 @@ def inject_global_styles() -> None:
             border-radius: 0 0 14px 14px !important;
         }
 
-        /* Friendly Status Bubbles */
+        /* Friendly Feedback Bubbles */
         .feedback-ok {
             padding: 0.75rem 1rem;
             border-radius: 16px;
@@ -1109,7 +1093,7 @@ def inject_global_styles() -> None:
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .cat-agent-card:hover {
-            transform: translateY(-3px) scale(1.015);
+            transform: translateY(-3px) scale(1.02);
             border-color: #FB923C;
             box-shadow: 0 14px 32px rgba(251, 146, 60, 0.2);
         }
@@ -1179,7 +1163,7 @@ def render_top_shell() -> None:
         f"""
         <div class='top-ethics-bar'>
             <span>🛡️ {ETHICS_BANNER_TEXT}</span>
-            <span class='top-ethics-pill'>Offline Pilot Completed · Session State Only</span>
+            <span class='top-ethics-pill'>RSLEIHE 2026–27 · Session State Only</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1187,61 +1171,49 @@ def render_top_shell() -> None:
 
     nav1, nav2, nav3, nav4 = st.columns([1.35, 1.35, 1.35, 0.75], gap="small")
     with nav1:
-        if st.button(
-            "🏠 Stage 1 · Home",
-            type="secondary",
-            use_container_width=True,
-        ):
+        if st.button("🏠 Stage 1 · Home", type="secondary", use_container_width=True):
             st.session_state.active_stage = STAGES[0]
             st.rerun()
     with nav2:
-        if st.button(
-            "💻 Stage 2 · Workspace",
-            type="secondary",
-            use_container_width=True,
-        ):
+        if st.button("💻 Stage 2 · Workspace", type="secondary", use_container_width=True):
             st.session_state.active_stage = STAGES[1]
             st.rerun()
     with nav3:
-        if st.button(
-            "🔍 Stage 3 · Audit & Reflect",
-            type="secondary",
-            use_container_width=True,
-        ):
+        if st.button("🔍 Stage 3 · Audit & Reflect", type="secondary", use_container_width=True):
             st.session_state.active_stage = STAGES[2]
             st.rerun()
     with nav4:
-        if st.button("↺ Reset", help="Clear all session state in RAM", use_container_width=True):
+        if st.button("↺ Reset", help="Clear all volatile RAM state", use_container_width=True):
             clear_ram_session()
             st.rerun()
 
     st.caption(
-        f"Current View: **{st.session_state.active_stage}** · "
-        f"Active Role: **{st.session_state.active_role}** · "
-        f"Tasks Completed in RAM: **{len(st.session_state.completed_tasks)}/{len(PROTOTYPE_TASKS)}**"
+        f"View: **{st.session_state.active_stage}** · "
+        f"Trio Role: **{st.session_state.active_role}** · "
+        f"Prototype Tasks Verified in RAM: **{len(st.session_state.completed_tasks)}/{len(PROTOTYPE_TASKS)}**"
     )
 
 
 # =========================================================
-# STAGE 1: BEGINNER-FRIENDLY HOME & CLICKABLE BUBBLES
+# STAGE 1: HOME & CLICKABLE BUBBLES (OBVIOUS NEXT ACTION)
 # =========================================================
 def render_stage_one_home() -> None:
     st.markdown(
-        """
+        f"""
         <div class='hero-bubble'>
-            <span class='small-badge'>HK Dept. of Mathematics &amp; Information Technology · Prototype</span>
+            <span class='small-badge'>{PROJECT_FULL_TITLE}</span>
             <h1 class='brand-gradient-title'>Logic Bridge Lab</h1>
-            <h2 class='hero-welcome-h2'>Welcome to Logic Bridge Lab</h2>
             <p class='hero-one-liner'>
-                Bridge high-school math to Python by thinking first, pairing, then asking the Socratic cat.
+                A Cognitive Bridge for the GenAI-Enabled Math-to-Programming Transition—closing the
+                Logic-Syntax Gap through Think–Pair–GenAI, Role Rotation, and Socratic scaffolding.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Single dominant primary CTA so a beginner knows in 3 seconds what to click
-    if st.button("Start 15-Minute Solo Think →", type="primary", use_container_width=True):
+    # Single dominant primary CTA
+    if st.button("Start Bridge Task 1 →", type="primary", use_container_width=True):
         if st.session_state.think_timer_start is None:
             st.session_state.think_timer_start = time.time()
         st.session_state.selected_task_id = PROTOTYPE_TASKS[0]["id"]
@@ -1250,64 +1222,85 @@ def render_stage_one_home() -> None:
 
     st.markdown("<div style='height:0.65rem;'></div>", unsafe_allow_html=True)
 
-    # Clean vertical flow of clickable bubbles (secondary explanations collapsed by default)
-    with st.expander(f"🧭 My Role ({st.session_state.active_role})", expanded=True):
+    # Compact clickable bubbles (collapsed by default)
+    with st.expander(f"🧭 Trio Role Selector (Current: {st.session_state.active_role})", expanded=False):
         chosen_role = st.radio(
-            "Choose your rotation role:",
-            options=list(ROLES.keys()),
-            index=list(ROLES.keys()).index(st.session_state.active_role),
+            "Select your active role in the Trio Partnership:",
+            options=list(TRIO_ROLES.keys()),
+            index=list(TRIO_ROLES.keys()).index(st.session_state.active_role),
             horizontal=True,
         )
         if chosen_role != st.session_state.active_role:
             st.session_state.active_role = chosen_role
             st.rerun()
-        st.caption(f"**{st.session_state.active_role}:** {ROLES[st.session_state.active_role]['short']}")
+        role_data = TRIO_ROLES[st.session_state.active_role]
+        st.write(f"**{st.session_state.active_role}:** {role_data['detail']}")
+        st.caption(f"Third-Eye Responsibility: {role_data['third_eye']}")
 
-    with st.expander("📜 15-Minute Think-First Rule (SRL Contract)", expanded=False):
+    with st.expander("📜 SRL Contract (15-Min Solo Think + 20% Penalty Notice)", expanded=False):
+        st.write(
+            "Under the Self-Regulated Learning (SRL) Contract, commit to 15 minutes of solo work before "
+            "requesting AI assistance. Submitting unmarked AI-generated code incurs a 20% penalty."
+        )
         st.session_state.srl_solo_goal = st.text_input(
-            "One-line solo math plan (stored in RAM only):",
+            "My 15-minute solo math hypothesis (RAM-only):",
             value=st.session_state.srl_solo_goal,
-            placeholder="e.g., Write down the weekly savings steps before asking the Cat Agent.",
+            placeholder="e.g., Write down the loop invariant and boundary cases before consulting the Cat Agent.",
         )
         st.session_state.srl_contract_signed = st.checkbox(
-            "I will think on my own first before asking GenAI for hints.",
+            "I accept the 15-minute solo Think rule and the 20% penalty notice for unmarked AI code.",
             value=st.session_state.srl_contract_signed,
         )
-        t_col1, t_col2 = st.columns([1.0, 1.4])
-        with t_col1:
+        t_c1, t_c2 = st.columns([1.0, 1.4])
+        with t_c1:
             if st.button("⏱️ Start / Restart 15-Min Timer", use_container_width=True):
                 st.session_state.think_timer_start = time.time()
                 st.rerun()
-        with t_col2:
+        with t_c2:
             if st.session_state.think_timer_start is not None:
                 elapsed = int(time.time() - st.session_state.think_timer_start)
                 rem = max(0, 15 * 60 - elapsed)
                 mins, secs = divmod(rem, 60)
-                st.caption(f"Solo Think timer running: **{mins:02d}:{secs:02d}** left in RAM.")
+                st.caption(f"Solo Think timer active in RAM: **{mins:02d}:{secs:02d}** remaining.")
             else:
-                st.caption("Optional 15-minute pacing timer (RAM-only).")
+                st.caption("Optional 15-minute solo pacing timer (volatile RAM only).")
 
-    with st.expander("🐱 Meet the Cat AI Agent", expanded=False):
+    with st.expander("🐱 Meet the Orange Cat AI Agent (Session-only)", expanded=False):
         st.write(
-            "In Stage 2, the standing Orange Cat sits in the right panel as your Socratic tutor. "
-            "It gives guiding questions and small clues—never full copy-paste answers—and your conversation "
-            "remains strictly session-only in RAM."
+            "Anchored in the right panel of Stage 2, the standing Orange Cat acts as a Socratic Cognitive "
+            "Scaffold within your Zone of Proximal Development (ZPD). Switch between ChatGPT (5.4) Logic Mode, "
+            "Gemini (3.1 Pro) Debug Mode, and Auditor Mode. Conversations remain strictly session-only in RAM."
         )
 
-    with st.expander("🎓 Pilot Context & Teacher Guidance", expanded=False):
+    with st.expander("🎓 Pilot Context & Teacher Guidance (MIT Python Intro, Sep–Dec 2026)", expanded=False):
         st.write(
-            "Designed for introductory Python courses in the Department of Mathematics and Information Technology "
-            "(Sep–Dec 2026 pilot context). Teachers act as Learning Designers and Ethical Mentors, pacing the "
-            "Think–Pair–GenAI cycle and helping students bridge teaching–learning, pedagogical–technology, and "
-            "learning–technology gaps. Because no ethics approval covers participant data collection, zero data "
-            "is logged or saved."
+            "Developed for introductory Python courses at MIT within an AI and Educational Technology context "
+            "(Phase 1 toolkit preparation: Mar–Aug 2026; execution phase: Sep–Dec 2026). Teachers serve as "
+            "Learning Designers and Ethical Mentors—curating curriculum-compliant Scenario-Based Learning (SBL) "
+            "and Project-Based Learning (PBL) materials, defining academic integrity and AI boundaries, guiding "
+            "student co-design, mentoring pedagogical design, and ensuring toolkit quality. Because no institutional "
+            "ethics approval covers data collection, zero participant data or counts are collected."
         )
 
-    with st.expander("🧩 Why Trio Partnership?", expanded=False):
+    with st.expander("🧩 Trio Partnership & Three Gaps", expanded=False):
         st.write(
-            "Students work as Active Co-creators rotating across Algorithm Designer, Coder, and Auditor roles. "
-            "The Auditor acts as an independent 'Third Eye' to catch edge cases, prevent Product Halting Points, "
-            "and verify GenAI clues instead of blindly copying code."
+            "The Trio Partnership Logic Bridge unites three actors: (1) Students as Active Co-creators keeping "
+            "learning logs, manually refining code, and auditing AI output; (2) Teachers as Learning Designers & "
+            "Ethical Mentors; and (3) GenAI Tools as Socratic Cognitive Scaffolds rather than replacements for thought. "
+            "Together, this structure addresses the teaching–learning gap (bridging abstract proofs to syntax), "
+            "the pedagogical–technology gap (keeping AI Socratic), and the learning–technology gap (preventing "
+            "Production Halting Points and decreased self-efficacy)."
+        )
+
+    with st.expander("🧪 Prototype vs Validated Status & Sustainability", expanded=False):
+        st.write(
+            "This workspace demonstrates 5 introductory tasks from our broader Prototype roadmap of 20 GenAI-powered "
+            "bridge tasks and 50 prompt templates. Prototype Outputs (exploratory code and Socratic dialogues in RAM) "
+            "are explicitly distinguished from Validated Outputs (solutions verified against boundary tests and "
+            "curriculum rubrics), and not all roadmap items are validated yet. Any projected learning gains are "
+            "treated as ambitious targets to be validated with clear instruments rather than claimed as achieved "
+            "results. Structurally, departmental teaching teams maintain the Trio materials, open/institutional API "
+            "quotas cover lightweight Socratic usage, and findings are shared via faculty workshops."
         )
 
 
@@ -1332,7 +1325,7 @@ def render_orange_cat_panel(task: Dict[str, Any]) -> None:
             <div class='cat-img-frame'>{cat_visual}</div><br>
             <span class='cat-status-chip'>{status_label}</span>
             <div style='font-size:0.88rem; color:#F1F5F9; font-weight:700; margin-top:0.2rem;'>
-                Socratic Logic &amp; Debug Tutor
+                Socratic Cognitive Scaffold (ZPD)
             </div>
             <div class='cat-privacy-caption'>
                 Agent conversation is session-only and never saved or transmitted.
@@ -1343,7 +1336,7 @@ def render_orange_cat_panel(task: Dict[str, Any]) -> None:
     )
 
     if not is_open:
-        if st.button("🐱 Open AI Agent", type="primary", use_container_width=True):
+        if st.button("🐱 Open AI Agent / Talk to the Cat Agent", type="primary", use_container_width=True):
             st.session_state.cat_agent_open = True
             st.rerun()
         return
@@ -1353,7 +1346,7 @@ def render_orange_cat_panel(task: Dict[str, Any]) -> None:
         st.rerun()
 
     selected_mode = st.selectbox(
-        "Tutor Mode",
+        "Scaffold Mode",
         options=["ChatGPT Logic Mode", "Gemini Debug Mode", "Auditor Mode"],
         index=["ChatGPT Logic Mode", "Gemini Debug Mode", "Auditor Mode"].index(st.session_state.agent_mode),
         key="cat_agent_mode_select",
@@ -1376,19 +1369,19 @@ def render_orange_cat_panel(task: Dict[str, Any]) -> None:
             st.session_state.agent_chat.append({"role": "assistant", "content": reply})
             st.rerun()
 
-    chat_box = st.container(height=250)
+    chat_box = st.container(height=240)
     with chat_box:
         if not st.session_state.agent_chat:
             with st.chat_message("assistant"):
                 st.markdown(
-                    f"Meow! I'm ready in **{st.session_state.agent_mode}**. Ask me for a clue on "
-                    f"`{task['function_name']}`—I'll guide your thinking without giving away the answer."
+                    f"Standing by in **{st.session_state.agent_mode}**. Ask for a Socratic clue on "
+                    f"`{task['function_name']}`—I scaffold your thinking without dumping full code."
                 )
         for msg in st.session_state.agent_chat[-10:]:
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
 
-    prompt_in = st.chat_input("Ask the Cat Agent for a clue...", key=f"cat_input_{task['id']}")
+    prompt_in = st.chat_input("Ask the Cat Agent for a guiding clue...", key=f"cat_input_{task['id']}")
     if prompt_in and prompt_in.strip():
         clean_q = prompt_in.strip()
         reply = agent_reply(clean_q)
@@ -1402,12 +1395,12 @@ def render_stage_two_workspace() -> None:
     with top_task_col:
         task_ids = [t["id"] for t in PROTOTYPE_TASKS]
         chosen_tid = st.selectbox(
-            "Choose a Prototype Task",
+            "Select Prototype Bridge Task",
             options=task_ids,
             index=task_ids.index(st.session_state.selected_task_id),
             format_func=lambda tid: (
                 f"{'✅ ' if tid in st.session_state.completed_tasks else '🎯 '}"
-                f"{get_task_by_id(tid)['title']}  ({get_task_by_id(tid)['status']})"
+                f"{get_task_by_id(tid)['title']}  [{get_task_by_id(tid)['status']}]"
             ),
             label_visibility="collapsed",
         )
@@ -1417,9 +1410,9 @@ def render_stage_two_workspace() -> None:
 
     with top_role_col:
         role_val = st.selectbox(
-            "Current Role",
-            options=list(ROLES.keys()),
-            index=list(ROLES.keys()).index(st.session_state.active_role),
+            "Active Trio Role",
+            options=list(TRIO_ROLES.keys()),
+            index=list(TRIO_ROLES.keys()).index(st.session_state.active_role),
             label_visibility="collapsed",
         )
         if role_val != st.session_state.active_role:
@@ -1432,7 +1425,7 @@ def render_stage_two_workspace() -> None:
     # 3-Column Layout: Left Task & Math Logic | Center Python Sandbox | Right Cat AI Agent
     left_col, center_col, right_col = st.columns([1.25, 1.55, 1.0], gap="medium")
 
-    # LEFT COLUMN: FRIENDLY TASK & EVERYDAY MATH
+    # LEFT COLUMN: BEGINNER-FRIENDLY TASK & MATH LOGIC
     with left_col:
         st.markdown("<div class='pane-pill-header'>🎯 Task &amp; Math Logic</div>", unsafe_allow_html=True)
         st.markdown(
@@ -1449,11 +1442,10 @@ def render_stage_two_workspace() -> None:
             unsafe_allow_html=True,
         )
 
-        st.markdown("**Step-by-Step Math Idea**")
-        for step in task["math_steps"]:
-            st.markdown(f"- {step}")
+        st.markdown("**Simple Rule & Pseudocode Clue**")
+        st.code(task["simple_formula"], language="text")
 
-        st.markdown("**Example**")
+        st.markdown("**Small Concrete Example**")
         st.table(task["example_table"])
 
         st.markdown(
@@ -1465,9 +1457,9 @@ def render_stage_two_workspace() -> None:
             unsafe_allow_html=True,
         )
 
-        with st.expander("💡 Need a gentle hint?", expanded=False):
-            for idx, h in enumerate(task["hints"], start=1):
-                st.markdown(f"**Hint {idx}:** {h}")
+        with st.expander("📐 Formal Mathematical Specification", expanded=False):
+            st.latex(task["formal_latex"])
+            st.caption("Four Bridge Stages: Mathematical Logic → Algorithmic Decomposition → Python Implementation → GenAI Reflection.")
 
     # CENTER COLUMN: VS CODE-STYLE PYTHON SANDBOX
     with center_col:
@@ -1490,7 +1482,7 @@ def render_stage_two_workspace() -> None:
         )
 
         user_code = st.text_area(
-            "Python Code Editor",
+            "Python Sandbox Editor",
             value=st.session_state.code_buffers[task["id"]],
             height=265,
             key=f"editor_{task['id']}",
@@ -1523,9 +1515,9 @@ def render_stage_two_workspace() -> None:
         for i in range(unlocked):
             st.info(f"**Hint {i + 1}:** {task['hints'][i]}")
 
-        st.markdown("**Output & Test Results (RAM Only)**")
+        st.markdown("**RAM Output Terminal**")
         if not feedback:
-            st.caption("Click **▶ Run Code** to check your function on examples and edge cases.")
+            st.caption("Click **▶ Run Code** to verify your solution on examples and boundary counterexamples in RAM.")
         else:
             lvl = feedback.get("level", "partial")
             if lvl == "correct":
@@ -1535,12 +1527,12 @@ def render_stage_two_workspace() -> None:
                 )
             elif lvl == "error":
                 st.markdown(
-                    f"<div class='feedback-err'><b>Check Syntax / Runtime:</b> {feedback['message']}</div>",
+                    f"<div class='feedback-err'><b>Halting Point:</b> {feedback['message']}</div>",
                     unsafe_allow_html=True,
                 )
             else:
                 st.markdown(
-                    f"<div class='feedback-warn'><b>Keep Going ({feedback['passed']}/{feedback['total']}):</b> {feedback['message']}</div>",
+                    f"<div class='feedback-warn'><b>Keep Iterating ({feedback['passed']}/{feedback['total']}):</b> {feedback['message']}</div>",
                     unsafe_allow_html=True,
                 )
 
@@ -1548,7 +1540,7 @@ def render_stage_two_workspace() -> None:
             if details:
                 clean_rows = [
                     {
-                        "Check": d["Case"],
+                        "Scope": d["Case"],
                         "Input": d["Input"],
                         "Expected": d["Expected"],
                         "Your Output": d["Your Output"],
@@ -1558,23 +1550,23 @@ def render_stage_two_workspace() -> None:
                 ]
                 st.table(clean_rows)
 
-    # RIGHT COLUMN: STANDING ORANGE CAT AI PANEL
+    # RIGHT COLUMN: DEDICATED STANDING ORANGE CAT AI AGENT PANEL
     with right_col:
         render_orange_cat_panel(task)
 
 
 # =========================================================
-# STAGE 3: 3 SIMPLE STUDENT ACTIONS (COLLAPSED BACK-OFFICE DOCS)
+# STAGE 3: SIMPLIFIED TO 3 CLICKABLE BUBBLES
 # =========================================================
 def render_stage_three_audit_and_reflection() -> None:
     st.markdown(
         """
         <div class='soft-bubble'>
-            <span class='small-badge'>Stage 3 · Wrap-Up &amp; Self-Check</span>
-            <h3 style='margin:0.2rem 0 0.3rem 0; color:#F8FAFC;'>Audit Your Thinking &amp; Reflect</h3>
+            <span class='small-badge'>Stage 3 · Audit, Reflection &amp; Toolkit</span>
+            <h3 style='margin:0.2rem 0 0.3rem 0; color:#F8FAFC;'>Third-Eye Audit &amp; Volatile SRL Reflection</h3>
             <p style='color:#CBD5E1; font-size:0.94rem; margin:0;'>
-                Complete the quick self-audit and short reflection below. Everything stays strictly in your
-                browser's RAM and clears automatically when you close this tab.
+                Complete your local self-audit and reflection below. All entries exist solely in browser RAM
+                and disappear when this session ends.
             </p>
         </div>
         """,
@@ -1584,59 +1576,59 @@ def render_stage_three_audit_and_reflection() -> None:
     # Bubble 1: Quick Self-Audit
     with st.expander("🔍 Quick Self-Audit", expanded=True):
         checks = st.session_state.audit_checks
-        checks["explain_loop"] = st.checkbox(
-            "I can explain my loop or if–else steps in my own words.",
-            value=checks["explain_loop"],
+        checks["invariant_holds"] = st.checkbox(
+            "The mathematical invariant holds across every step of my code.",
+            value=checks["invariant_holds"],
         )
-        checks["tested_edges"] = st.checkbox(
-            "I tested zero, one-item, or empty edge inputs.",
-            value=checks["tested_edges"],
+        checks["boundary_tested"] = st.checkbox(
+            "Boundary, zero, and edge inputs were tested independently.",
+            value=checks["boundary_tested"],
         )
         checks["no_blind_copy"] = st.checkbox(
-            "I did not blindly copy AI code without understanding every line.",
+            "No unmarked AI code was blindly copied (SRL Contract respected).",
             value=checks["no_blind_copy"],
         )
-        checks["checked_counterexample"] = st.checkbox(
-            "I checked at least one counterexample or tricky boundary case.",
-            value=checks["checked_counterexample"],
+        checks["third_eye_done"] = st.checkbox(
+            "Auditor / Third-Eye review completed on logic and AI claims.",
+            value=checks["third_eye_done"],
         )
         done_cnt = sum(1 for v in checks.values() if v)
-        st.caption(f"Self-Audit Progress: **{done_cnt}/4** items checked (RAM-only).")
+        st.caption(f"Local Self-Audit Checklist: **{done_cnt}/4** verified in RAM.")
 
     # Bubble 2: My Reflection (RAM-only, not saved)
     with st.expander("📝 My Reflection (RAM-only, not saved)", expanded=True):
         st.session_state.reflect_q1 = st.text_input(
-            "1. Which math idea was hardest to turn into Python?",
+            "1. Where did you feel the Logic-Syntax Gap most clearly?",
             value=st.session_state.reflect_q1,
-            placeholder="e.g., Remembering that Week 1 starts with 0 extra steps.",
+            placeholder="e.g., Translating the weekly deposit step into a zero-indexed Python loop.",
         )
         st.session_state.reflect_q2 = st.text_input(
-            "2. What did the Cat AI Agent help you notice?",
+            "2. How did the Orange Cat AI Agent scaffold your reasoning without giving the answer?",
             value=st.session_state.reflect_q2,
-            placeholder="e.g., Tracing a small 3-item example showed where my loop was off by one.",
+            placeholder="e.g., Gemini Debug Mode asked me to trace the boundary case km = 0.",
         )
         st.session_state.reflect_q3 = st.text_input(
-            "3. What edge case did you catch?",
+            "3. What counterexample or edge case did your Auditor check catch?",
             value=st.session_state.reflect_q3,
-            placeholder="e.g., Returning True when the scores list is empty [].",
+            placeholder="e.g., Empty score list [] returning True under vacuous truth.",
         )
-        st.caption("Session-only scratchpad: nothing is saved, exported, or uploaded.")
+        st.caption("Session-only scratchpad: never stored, exported, or uploaded.")
 
-    # Bubble 3: Guides, Templates & Rubric (Collapsed by default)
-    with st.expander("📚 Guides, Templates & Rubric", expanded=False):
-        st.markdown("#### Socratic Prompt Templates")
+    # Bubble 3: Guides, Templates, Rubric & Reflections (Collapsed by default)
+    with st.expander("📚 Guides, Templates, Rubric & Reflections", expanded=False):
+        st.markdown("#### Prompt Templates Library (Prototype Roadmap: 50 Templates Scope)")
         for item in PROMPT_LIBRARY:
             st.markdown(f"- **{item['tool']} — {item['label']}:** `{item['prompt']}`")
 
-        st.markdown("#### 4-Stage Logic Bridge Guide")
-        for stage_title, stage_desc in FOUR_BRIDGE_STAGES:
+        st.markdown("#### 4-Stage Knowledge Guide")
+        for stage_title, stage_desc in FOUR_TASK_STAGES:
             st.markdown(f"- **{stage_title}:** {stage_desc}")
 
         st.markdown("#### Local Self-Check Rubric (Formative Only)")
         st.table(
             [
                 {
-                    "Area": r["criterion"],
+                    "Criterion": r["criterion"],
                     "Prototype Output Indicator": r["prototype"],
                     "Self-Check Question": r["self_check"],
                 }
@@ -1644,21 +1636,32 @@ def render_stage_three_audit_and_reflection() -> None:
             ]
         )
 
-        st.markdown("#### Prototype Output vs. Validated Output")
+        st.markdown("#### Cyclic Refinement Framework (Conceptual / Planned Evaluation Lens)")
         st.write(
-            "**Prototype Output** refers to exploratory code, pseudocode, and Socratic cat clues produced inside "
-            "this RAM-only sandbox during learning. **Validated Output** refers to solutions that pass all "
-            "public and hidden boundary checks and survive independent peer/auditor review. Neither output is "
-            "stored or used as empirical research data."
+            "In planned curriculum evaluations (not administered in this zero-data app), the Cyclic Refinement "
+            "Framework examines four dimensions: Computational Thinking (CT), Programming Proficiency, Affective "
+            "Outcomes (intrinsic motivation, self-efficacy, and programming anxiety), and Metacognitive Monitoring "
+            "(AI-use logs and reflection workbooks), with AIERS and AIMS serving strictly as conceptual lenses. "
+            "Any target improvements are treated as ambitious goals to be validated with clear instruments and "
+            "rubrics rather than claimed as achieved empirical results."
         )
 
-        st.markdown("#### Three Core Gaps & Ethics Reflection")
+        st.markdown("#### Prototype Output vs. Validated Output")
         st.write(
-            "Logic Bridge Lab addresses the **Teaching–Learning Gap** (connecting classroom math steps to Python), "
-            "the **Pedagogical–Technology Gap** (keeping GenAI Socratic rather than answer-dumping), and the "
-            "**Learning–Technology Gap** (encouraging a 15-minute solo Think phase before AI hints). Offline pilot "
-            "activities in MIT introductory Python courses (Sep–Dec 2026) operate without data-collection ethics "
-            "approval, so this app collects zero participant data."
+            "**Prototype Output** refers to exploratory code, pseudocode, and Socratic dialogues created inside "
+            "this RAM-only sandbox (representing 5 initial tasks from our 20-bridge-task and 50-prompt-template "
+            "Prototype roadmap). **Validated Output** refers to artifacts verified against boundary test suites "
+            "and instructor-aligned rubrics. Not all roadmap items are validated yet, and no participant data is logged."
+        )
+
+        st.markdown("#### Three Core Educational Gaps & Structural Sustainability")
+        st.write(
+            "The Trio Partnership Logic Bridge addresses the **teaching–learning gap** (connecting lecture math to "
+            "code), the **pedagogical–technology gap** (constraining ChatGPT 5.4 and Gemini 3.1 Pro to Socratic ZPD "
+            "scaffolding), and the **learning–technology gap** (enforcing the 15-minute solo Think SRL Contract). "
+            "For long-term sustainability, departmental teaching teams maintain the Trio materials, institutional or "
+            "lightweight API allocations cover platform costs, and pedagogical workflows are shared across faculty "
+            "workshops."
         )
 
 
