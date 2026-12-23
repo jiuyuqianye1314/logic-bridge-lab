@@ -952,7 +952,7 @@ def inject_global_styles() -> None:
     st.markdown(
         """
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
         #MainMenu {visibility: hidden;}
         footer {visibility: hidden;}
@@ -966,7 +966,7 @@ def inject_global_styles() -> None:
             font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
         }
         .block-container {
-            padding-top: 3.1rem !important;
+            padding-top: 2.9rem !important;
             padding-bottom: 1.5rem !important;
             max-width: 1440px !important;
         }
@@ -989,7 +989,7 @@ def inject_global_styles() -> None:
         [data-testid="stAppViewContainer"] .stCaption,
         [data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] p {
             color: #cbd5e1 !important;
-            font-size: 0.88rem !important;
+            font-size: 0.9rem !important;
             line-height: 1.5 !important;
         }
         /* Inline `code` on dark canvas */
@@ -1016,7 +1016,7 @@ def inject_global_styles() -> None:
             background: #064e3b !important;
             border: 1px solid #34d399 !important;
             color: #ecfdf5 !important;
-            font-size: 0.83rem;
+            font-size: 0.84rem;
             font-weight: 700;
             margin-bottom: 0.85rem;
         }
@@ -1029,28 +1029,28 @@ def inject_global_styles() -> None:
             background: #022c22 !important;
             border: 1px solid #6ee7b7 !important;
             color: #a7f3d0 !important;
-            font-size: 0.72rem;
+            font-size: 0.73rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.06em;
         }
 
-        /* Header & Display Typography (Base44 Scale) */
+        /* Header & Display Typography */
         .header-strip {
             display: flex;
             align-items: flex-end;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.8rem;
         }
         .lab-main-title {
             font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-            font-size: clamp(2.85rem, 3.8vw, 3.4rem) !important;
+            font-size: clamp(2.9rem, 3.9vw, 3.45rem) !important;
             font-weight: 800 !important;
             color: #ffffff !important;
             margin: 0 0 0.25rem 0 !important;
-            line-height: 1.06 !important;
+            line-height: 1.05 !important;
             letter-spacing: -0.03em !important;
         }
         .lab-title-gradient {
@@ -1067,58 +1067,130 @@ def inject_global_styles() -> None:
         }
         .proto-badge {
             display: inline-block;
-            padding: 0.24rem 0.75rem;
+            padding: 0.28rem 0.82rem;
             border-radius: 999px;
             background: #172554 !important;
-            border: 1px solid #60a5fa !important;
+            border: 1.5px solid #60a5fa !important;
             color: #dbeafe !important;
-            font-size: 0.74rem;
+            font-size: 0.76rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.06em;
         }
 
         /* =========================================================
-           BASE44-STYLE 30-SECOND HOME / OVERVIEW SECTION
+           ULTRA-CLEAR 15-SECOND HOME / OVERVIEW HERO & CARDS
            ========================================================= */
-        .b44-hero-box {
-            background: linear-gradient(145deg, #101726 0%, #0b111e 100%);
-            border: 1px solid #263147;
-            border-radius: 20px;
-            padding: 1.65rem 1.85rem;
-            margin-bottom: 1.15rem;
-            box-shadow: 0 18px 42px rgba(2, 6, 23, 0.55);
+        .b44-fast-hero {
+            background: linear-gradient(145deg, #10182b 0%, #0b1120 100%);
+            border: 1.5px solid #2b3a55;
+            border-radius: 22px;
+            padding: 1.55rem 1.8rem;
+            margin-bottom: 1.05rem;
+            box-shadow: 0 20px 46px rgba(2, 6, 23, 0.58);
         }
         .b44-eyebrow {
             font-family: "JetBrains Mono", monospace;
-            font-size: 0.76rem;
+            font-size: 0.78rem;
             font-weight: 700;
-            letter-spacing: 0.12em;
+            letter-spacing: 0.11em;
             text-transform: uppercase;
-            color: #93c5fd !important;
+            color: #7dd3fc !important;
             margin-bottom: 0.35rem;
         }
+        .b44-hero-headline {
+            font-size: clamp(1.85rem, 2.7vw, 2.35rem) !important;
+            font-weight: 800 !important;
+            color: #ffffff !important;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+            margin: 0 0 0.55rem 0;
+        }
+        .b44-hero-one-liner {
+            font-size: 1.08rem;
+            color: #e2e8f0 !important;
+            line-height: 1.55;
+            margin: 0 0 0.85rem 0;
+            max-width: 920px;
+        }
+        .b44-quick-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .b44-qpill {
+            padding: 0.28rem 0.75rem;
+            border-radius: 999px;
+            background: #172554;
+            border: 1px solid #3b82f6;
+            color: #dbeafe !important;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        /* OVERSIZED HERO TRANSITION BUTTONS */
+        .hero-cta-zone .stButton > button[kind="primary"] {
+            min-height: 4.15rem !important;
+            font-size: 1.28rem !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.01em !important;
+            border-radius: 16px !important;
+            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 50%, #06b6d4 100%) !important;
+            border: 2px solid #93c5fd !important;
+            color: #ffffff !important;
+            box-shadow: 0 12px 32px rgba(37, 99, 235, 0.55), 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+        }
+        .hero-cta-zone .stButton > button[kind="primary"]:hover {
+            transform: translateY(-3px) scale(1.015) !important;
+            background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 50%, #0891b2 100%) !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 16px 38px rgba(6, 182, 212, 0.6) !important;
+        }
+        .hero-secondary-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 4.15rem;
+            padding: 0.75rem 1.2rem;
+            border-radius: 16px;
+            background: #1e293b !important;
+            border: 2px solid #60a5fa !important;
+            color: #ffffff !important;
+            font-size: 1.12rem;
+            font-weight: 800;
+            text-decoration: none !important;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.45);
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .hero-secondary-link:hover {
+            transform: translateY(-3px);
+            background: #283548 !important;
+            border-color: #67e8f9 !important;
+            color: #ffffff !important;
+        }
+
         .b44-section-title {
-            font-size: clamp(1.65rem, 2.3vw, 2.05rem) !important;
+            font-size: clamp(1.55rem, 2.2vw, 1.95rem) !important;
             font-weight: 800 !important;
             color: #ffffff !important;
             letter-spacing: -0.02em;
             line-height: 1.18;
-            margin: 0 0 0.45rem 0;
+            margin: 0 0 0.35rem 0;
         }
         .b44-section-sub {
-            font-size: 1.02rem;
+            font-size: 1rem;
             color: #cbd5e1 !important;
             line-height: 1.55;
             margin: 0;
         }
         .b44-move-card {
             background: #111827 !important;
-            border: 1px solid #293548 !important;
+            border: 1.5px solid #2c3b54 !important;
             border-radius: 16px;
             padding: 1.25rem 1.3rem;
             height: 100%;
-            box-shadow: 0 10px 26px rgba(2, 6, 23, 0.4);
+            box-shadow: 0 10px 26px rgba(2, 6, 23, 0.42);
             transition: transform 0.2s ease, border-color 0.2s ease;
         }
         .b44-move-card:hover {
@@ -1129,46 +1201,46 @@ def inject_global_styles() -> None:
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 0.95rem;
+            margin-bottom: 0.85rem;
         }
         .b44-move-icon {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             border-radius: 10px;
-            background: #1e293b;
-            border: 1px solid #3b4b66;
+            background: #172554;
+            border: 1px solid #3b82f6;
             color: #93c5fd !important;
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: "JetBrains Mono", monospace;
-            font-size: 0.9rem;
-            font-weight: 700;
+            font-size: 0.95rem;
+            font-weight: 800;
         }
         .b44-move-step {
             font-family: "JetBrains Mono", monospace;
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            color: #94a3b8 !important;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: #7dd3fc !important;
         }
         .b44-move-heading {
             font-size: 1.18rem;
             font-weight: 800;
             color: #ffffff !important;
-            margin-bottom: 0.45rem;
+            margin-bottom: 0.4rem;
         }
         .b44-move-body {
             font-size: 0.97rem;
             color: #cbd5e1 !important;
-            line-height: 1.55;
+            line-height: 1.52;
         }
         .b44-chip-strip {
             background: #0f1624 !important;
             border: 1px solid #263147 !important;
             border-radius: 16px;
-            padding: 1rem 1.25rem;
-            margin: 0.95rem 0 1.25rem 0;
+            padding: 0.95rem 1.2rem;
+            margin: 0.95rem 0 1.2rem 0;
         }
         .b44-chip-header {
             display: flex;
@@ -1176,55 +1248,55 @@ def inject_global_styles() -> None:
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 8px;
-            margin-bottom: 0.65rem;
+            margin-bottom: 0.55rem;
         }
         .b44-chip {
             display: inline-block;
             padding: 0.28rem 0.72rem;
             border-radius: 999px;
             background: #172033 !important;
-            border: 1px solid #334155 !important;
+            border: 1px solid #3b4b66 !important;
             color: #e2e8f0 !important;
             font-family: "JetBrains Mono", monospace;
-            font-size: 0.79rem;
+            font-size: 0.8rem;
             font-weight: 600;
             margin: 0.2rem 0.35rem 0.2rem 0;
         }
         .b44-problem-quote {
-            font-size: clamp(1.7rem, 2.5vw, 2.2rem);
+            font-size: clamp(1.65rem, 2.4vw, 2.1rem);
             font-weight: 800;
             color: #ffffff !important;
             line-height: 1.15;
             letter-spacing: -0.02em;
-            margin: 0.35rem 0 0.85rem 0;
+            margin: 0.35rem 0 0.75rem 0;
         }
         .b44-stuck-box {
             background: #111827 !important;
             border: 1px solid #2c3a52 !important;
-            border-left: 4px solid #60a5fa !important;
+            border-left: 4px solid #38bdf8 !important;
             border-radius: 14px;
-            padding: 1rem 1.15rem;
-            margin-top: 0.9rem;
+            padding: 0.95rem 1.1rem;
+            margin-top: 0.85rem;
         }
         .b44-spec-panel {
             background: #111827 !important;
             border: 1px solid #293548 !important;
             border-radius: 18px;
-            padding: 1.15rem 1.25rem;
+            padding: 1.1rem 1.2rem;
         }
         .b44-tri-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 10px;
-            padding-bottom: 0.9rem;
+            padding-bottom: 0.85rem;
             border-bottom: 1px solid #263147;
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.8rem;
         }
         .b44-tri-cell {
             background: #0d1320;
             border: 1px solid #222d42;
             border-radius: 12px;
-            padding: 0.75rem 0.85rem;
+            padding: 0.72rem 0.82rem;
         }
         .b44-tri-label {
             font-family: "JetBrains Mono", monospace;
@@ -1232,14 +1304,14 @@ def inject_global_styles() -> None:
             font-weight: 700;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: #93c5fd !important;
-            margin-bottom: 0.3rem;
+            color: #7dd3fc !important;
+            margin-bottom: 0.28rem;
         }
         .b44-tri-val {
-            font-size: 0.93rem;
+            font-size: 0.92rem;
             font-weight: 600;
             color: #f8fafc !important;
-            line-height: 1.4;
+            line-height: 1.38;
         }
         .b44-ex-row {
             display: flex;
@@ -1250,8 +1322,8 @@ def inject_global_styles() -> None:
             background: #0d1320;
             border: 1px solid #222d42;
             border-radius: 10px;
-            padding: 0.55rem 0.85rem;
-            margin-bottom: 0.45rem;
+            padding: 0.52rem 0.82rem;
+            margin-bottom: 0.42rem;
             font-family: "JetBrains Mono", monospace;
             font-size: 0.84rem;
         }
@@ -1269,50 +1341,51 @@ def inject_global_styles() -> None:
         }
 
         /* =========================================================
-           TOP 5-STAGE RAIL (BOLD, VIBRANT, NEVER TRUNCATED)
+           TOP 5-STAGE RAIL (MUCH LARGER, VIVID, NEVER TRUNCATED)
            ========================================================= */
         .stage-rail-wrap {
             background: #111827 !important;
-            border: 1px solid #334155 !important;
-            border-radius: 16px;
-            padding: 0.6rem 0.85rem;
-            margin-bottom: 0.85rem;
-            box-shadow: 0 10px 26px rgba(2, 6, 23, 0.45);
+            border: 1.5px solid #3b4c6b !important;
+            border-radius: 18px;
+            padding: 0.7rem 0.9rem;
+            margin-bottom: 0.9rem;
+            box-shadow: 0 12px 28px rgba(2, 6, 23, 0.5);
         }
         .rail-helper-label {
             font-family: "JetBrains Mono", monospace;
-            font-size: 0.7rem;
-            font-weight: 700;
+            font-size: 0.72rem;
+            font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            color: #93c5fd !important;
-            margin-bottom: 0.22rem;
+            color: #7dd3fc !important;
+            margin-bottom: 0.28rem;
         }
-        /* Larger, bolder, full-label stage buttons inside the rail */
+        /* Oversized, vivid, full-label stage buttons inside the rail */
         .stage-rail-wrap .stButton > button {
-            min-height: 2.75rem !important;
-            padding: 0.45rem 0.45rem !important;
-            font-size: 0.92rem !important;
+            min-height: 3.35rem !important;
+            padding: 0.55rem 0.5rem !important;
+            font-size: 1.03rem !important;
             font-weight: 800 !important;
             letter-spacing: 0.01em !important;
             white-space: nowrap !important;
-            border-radius: 12px !important;
+            border-radius: 14px !important;
         }
         .stage-rail-wrap .stButton > button[kind="secondary"] {
-            background: #1e293b !important;
-            border: 1.5px solid #475569 !important;
-            color: #f1f5f9 !important;
+            background: linear-gradient(180deg, #1e293b 0%, #172033 100%) !important;
+            border: 2px solid #4f6488 !important;
+            color: #f8fafc !important;
         }
         .stage-rail-wrap .stButton > button[kind="secondary"]:hover {
-            background: #283548 !important;
-            border-color: #60a5fa !important;
+            background: linear-gradient(180deg, #27364f 0%, #1e293b 100%) !important;
+            border-color: #67e8f9 !important;
             color: #ffffff !important;
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3) !important;
         }
         .stage-rail-wrap .stButton > button[kind="primary"] {
-            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 55%, #0891b2 100%) !important;
-            border: 1.5px solid #93c5fd !important;
+            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 52%, #06b6d4 100%) !important;
+            border: 2px solid #bae6fd !important;
             color: #ffffff !important;
-            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45) !important;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.6) !important;
         }
 
         [data-testid="stVerticalBlockBorderWrapper"] {
@@ -1333,7 +1406,7 @@ def inject_global_styles() -> None:
             margin: 0.65rem 0 0.75rem 0 !important;
             box-shadow: 0 6px 18px rgba(2, 6, 23, 0.45) !important;
             color: #f8fafc !important;
-            font-size: 0.92rem !important;
+            font-size: 0.94rem !important;
             line-height: 1.55 !important;
         }
         .rule-callout-navy p,
@@ -1545,18 +1618,19 @@ def inject_global_styles() -> None:
             color: #f8fafc !important;
         }
         [data-testid="stPopoverBody"] .stButton > button {
-            background-color: #1e293b !important;
+            min-height: 2.85rem !important;
+            font-size: 0.96rem !important;
+            background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%) !important;
             color: #ffffff !important;
-            border: 1px solid #0f172a !important;
+            border: 1.5px solid #1e40af !important;
         }
         [data-testid="stPopoverBody"] .stButton > button p,
         [data-testid="stPopoverBody"] .stButton > button span {
             color: #ffffff !important;
         }
         [data-testid="stPopoverBody"] .stButton > button:hover {
-            background-color: #2563eb !important;
+            background: linear-gradient(90deg, #1e40af 0%, #1d4ed8 100%) !important;
             color: #ffffff !important;
-            border-color: #1d4ed8 !important;
         }
 
         /* =========================================================
@@ -1589,7 +1663,6 @@ def inject_global_styles() -> None:
             color: #334155 !important;
             font-weight: 700 !important;
         }
-        /* Inline `code` inside white dialog narrative -> light pill + dark text */
         [data-testid="stDialog"] p code,
         [data-testid="stDialog"] li code,
         div[role="dialog"] p code {
@@ -1601,7 +1674,6 @@ def inject_global_styles() -> None:
             font-family: "JetBrains Mono", monospace !important;
             font-size: 0.84rem !important;
         }
-        /* Left Mathematical Rule light card inside white dialog */
         .dialog-math-box {
             background-color: #f8fafc !important;
             border: 1px solid #cbd5e1 !important;
@@ -1616,7 +1688,6 @@ def inject_global_styles() -> None:
         div[role="dialog"] .katex * {
             color: #0f172a !important;
         }
-        /* Right Buggy Python Pattern dark code block inside dialog -> #111827 bg + #f8fafc text */
         [data-testid="stDialog"] [data-testid="stCode"],
         [data-testid="stDialog"] pre,
         div[role="dialog"] [data-testid="stCode"],
@@ -1638,7 +1709,6 @@ def inject_global_styles() -> None:
             font-size: 0.83rem !important;
             line-height: 1.5 !important;
         }
-        /* Bottom Class Discussion Prompt dark slate box inside dialog -> #0f172a bg + #f8fafc text */
         .dialog-prompt-box {
             background-color: #0f172a !important;
             border: 1px solid #334155 !important;
@@ -1667,7 +1737,6 @@ def inject_global_styles() -> None:
             border-radius: 5px !important;
             font-family: "JetBrains Mono", monospace !important;
         }
-        /* Dialog Close Button */
         [data-testid="stDialog"] button,
         div[role="dialog"] button {
             background-color: #f1f5f9 !important;
@@ -1731,18 +1800,22 @@ def inject_global_styles() -> None:
         }
 
         /* =========================================================
-           9. ALL MAIN APP BUTTONS (DARK SURFACE #1e293b -> LIGHT TEXT #f8fafc)
+           9. ALL MAIN APP BUTTONS (ENLARGED, VIVID & HIGH-CONTRAST)
            ========================================================= */
         .stButton > button,
         [data-testid="stExpander"] .stButton > button,
         [data-testid="stPopover"] > button,
         [data-testid="stFormSubmitButton"] > button {
-            border-radius: 10px !important;
-            font-weight: 700 !important;
-            background-color: #1e293b !important;
-            color: #f8fafc !important;
-            border: 1px solid #475569 !important;
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease !important;
+            min-height: 3.1rem !important;
+            padding: 0.55rem 0.9rem !important;
+            border-radius: 12px !important;
+            font-size: 1.02rem !important;
+            font-weight: 800 !important;
+            background: linear-gradient(180deg, #25344d 0%, #1a2538 100%) !important;
+            color: #ffffff !important;
+            border: 1.5px solid #5b7299 !important;
+            box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35) !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease !important;
         }
         .stButton > button p,
         .stButton > button span,
@@ -1752,7 +1825,9 @@ def inject_global_styles() -> None:
         [data-testid="stPopover"] > button span,
         [data-testid="stFormSubmitButton"] > button p,
         [data-testid="stFormSubmitButton"] > button span {
-            color: #f8fafc !important;
+            color: #ffffff !important;
+            font-size: 1.02rem !important;
+            font-weight: 800 !important;
         }
         .stButton > button:hover,
         .stButton > button:focus,
@@ -1760,9 +1835,9 @@ def inject_global_styles() -> None:
         [data-testid="stPopover"] > button:hover,
         [data-testid="stFormSubmitButton"] > button:hover {
             transform: translateY(-2px) scale(1.01) !important;
-            box-shadow: 0 8px 20px rgba(96, 165, 250, 0.24) !important;
-            background-color: #334155 !important;
-            border-color: #60a5fa !important;
+            box-shadow: 0 10px 24px rgba(56, 189, 248, 0.34) !important;
+            background: linear-gradient(180deg, #314566 0%, #223047 100%) !important;
+            border-color: #67e8f9 !important;
             color: #ffffff !important;
         }
         .stButton > button:hover p,
@@ -1791,12 +1866,13 @@ def inject_global_styles() -> None:
             color: #cbd5e1 !important;
         }
 
-        /* Primary Accent Button (#2563eb -> Crisp White Text #ffffff) */
+        /* Primary Vivid Gradient Button (#2563eb -> #4f46e5 -> #0891b2) */
         .stButton > button[kind="primary"],
         [data-testid="stFormSubmitButton"] > button[kind="primary"] {
-            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%) !important;
-            border-color: #60a5fa !important;
+            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 55%, #0891b2 100%) !important;
+            border: 2px solid #93c5fd !important;
             color: #ffffff !important;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45) !important;
         }
         .stButton > button[kind="primary"] p,
         .stButton > button[kind="primary"] span,
@@ -1805,9 +1881,10 @@ def inject_global_styles() -> None:
         }
         .stButton > button[kind="primary"]:hover,
         [data-testid="stFormSubmitButton"] > button[kind="primary"]:hover {
-            background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 100%) !important;
-            border-color: #93c5fd !important;
+            background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 55%, #0e7490 100%) !important;
+            border-color: #ffffff !important;
             color: #ffffff !important;
+            box-shadow: 0 12px 28px rgba(6, 182, 212, 0.52) !important;
         }
 
         /* =========================================================
@@ -2057,7 +2134,7 @@ def inject_global_styles() -> None:
             background: #1e1e1e !important;
             border-top: 2px solid #3794ff;
             border-right: 1px solid #2b2b2b;
-            padding: 0.32rem 0.85rem;
+            padding: 0.42rem 0.85rem;
             color: #ffffff !important;
             font-weight: 600;
         }
@@ -2391,7 +2468,7 @@ def inject_global_styles() -> None:
 
 
 # =========================================================
-# TOP HEADER & 30-SECOND BASE44-STYLE HOME / OVERVIEW SECTION
+# TOP HEADER & ULTRA-CLEAR 15-SECOND ENTRY OVERVIEW
 # =========================================================
 def render_top_header() -> None:
     st.markdown(
@@ -2421,61 +2498,64 @@ def render_top_header() -> None:
 
 
 def render_overview_landing() -> None:
-    """30-second Base44-inspired overview page so new students immediately understand the lab."""
-    # Hero CTA Strip
+    """15-second crystal-clear onboarding hero + oversized vivid transition CTA."""
     st.markdown(
         """
-        <div class='b44-hero-box'>
-            <div class='b44-eyebrow'>COGNITIVE BRIDGE · THINK–PAIR–GENAI · ZERO-DATA RAM SANDBOX</div>
-            <div class='b44-section-title'>Bridge formal mathematical reasoning into working Python code—without losing human authorship.</div>
-            <p class='b44-section-sub' style='max-width:960px;'>
-                Undergraduates moving from mathematics to Python often encounter the <b>Logic-Syntax Gap</b>,
-                high extraneous cognitive load, and <b>Production Halting Points</b> (Sweller, 2011). Logic Bridge Lab
-                structures each session around a <b>Trio Partnership</b>—Students as Active Co-creators, Teachers as
-                Learning Designers &amp; Ethical Mentors, and GenAI as a Socratic ZPD scaffold.
+        <div class='b44-fast-hero'>
+            <div class='b44-eyebrow'>WHAT YOU DO HERE · NO LOGIN · RAM-ONLY</div>
+            <div class='b44-hero-headline'>Turn math rules into working Python—one guided task at a time.</div>
+            <p class='b44-hero-one-liner'>
+                Pick <b>1 Bridge Task</b> (~25–30 min): write a short solo plan first (15-min SRL rule),
+                test real Python in a VS Code sandbox, and verify every AI clue before trusting it.
             </p>
+            <div class='b44-quick-pills'>
+                <span class='b44-qpill'>1 · Plan solo first</span>
+                <span class='b44-qpill'>2 · Code &amp; run tests in RAM</span>
+                <span class='b44-qpill'>3 · Audit AI hints (no full copy-paste)</span>
+                <span class='b44-qpill'>5 Prototype Tasks available</span>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    cta1, cta2, cta_spacer = st.columns([1.2, 1.1, 2.2], gap="medium")
+    # Oversized, Vivid Primary Transition CTA + Secondary Jump Button
+    st.markdown("<div class='hero-cta-zone'>", unsafe_allow_html=True)
+    cta1, cta2 = st.columns([1.45, 1.0], gap="medium")
     with cta1:
-        if st.button("Start Bridge Session →", type="primary", use_container_width=True):
+        if st.button("🚀 Start Bridge Session (Task 1) →", type="primary", use_container_width=True):
             st.session_state.show_overview = False
             st.session_state.stage = "Think"
             st.rerun()
     with cta2:
         st.markdown(
             """
-            <a href='#problem-in-plain-words' style='display:block; text-align:center; padding:0.55rem 0.9rem;
-               border-radius:10px; background:#1e293b; border:1px solid #475569; color:#f8fafc;
-               font-weight:700; font-size:0.95rem; text-decoration:none;'>
-               See the problem first ↓
+            <a href='#problem-in-plain-words' class='hero-secondary-link'>
+               See a worked example first ↓
             </a>
             """,
             unsafe_allow_html=True,
         )
+    st.markdown("</div>", unsafe_allow_html=True)
 
     st.markdown("<div style='height:1.1rem;'></div>", unsafe_allow_html=True)
 
-    # Section 1: HOW A SESSION RUNS (Base44 "Twenty-five minutes, three moves.")
-    h_left, h_right = st.columns([1.6, 1.1], gap="large")
+    # Section 1: HOW A SESSION RUNS (3 simple moves)
+    h_left, h_right = st.columns([1.55, 1.15], gap="large")
     with h_left:
         st.markdown(
             """
             <div class='b44-eyebrow'>HOW A SESSION RUNS</div>
-            <div class='b44-section-title'>One bridge task, about 25–30 minutes, three moves.</div>
+            <div class='b44-section-title'>One bridge task, ~25–30 minutes, three moves.</div>
             """,
             unsafe_allow_html=True,
         )
     with h_right:
         st.markdown(
             """
-            <p class='b44-section-sub' style='padding-top:0.55rem;'>
-                No setup, no account, nothing to install. Open the lab and Bridge Task 1 is ready in volatile RAM.
-                <b>Five Prototype Tasks</b> are available across multiple sessions (part of a 20-task / 50-prompt
-                Prototype roadmap, not all validated yet).
+            <p class='b44-section-sub' style='padding-top:0.45rem;'>
+                Start with <b>Task 1</b> now. Five Prototype tasks are unlocked across multiple sessions
+                (part of a 20-task / 50-prompt Prototype roadmap, not all validated yet).
             </p>
             """,
             unsafe_allow_html=True,
@@ -2487,13 +2567,12 @@ def render_overview_landing() -> None:
             """
             <div class='b44-move-card'>
                 <div class='b44-move-top'>
-                    <div class='b44-move-icon'>✎</div>
-                    <div class='b44-move-step'>01 · 5 MIN</div>
+                    <div class='b44-move-icon'>01</div>
+                    <div class='b44-move-step'>5 MIN · UNDERSTAND</div>
                 </div>
-                <div class='b44-move-heading'>Understand the problem</div>
+                <div class='b44-move-heading'>Read the math rule</div>
                 <div class='b44-move-body'>
-                    One paragraph in plain words, worked everyday examples, and boundary checks so you know
-                    the exact mathematical specification before writing syntax.
+                    See a plain-English goal, an everyday table, and edge cases before touching syntax.
                 </div>
             </div>
             """,
@@ -2504,13 +2583,12 @@ def render_overview_landing() -> None:
             """
             <div class='b44-move-card'>
                 <div class='b44-move-top'>
-                    <div class='b44-move-icon'>☰</div>
-                    <div class='b44-move-step'>02 · 8 MIN (+15M SRL RULE)</div>
+                    <div class='b44-move-icon'>02</div>
+                    <div class='b44-move-step'>8 MIN (+15M SOLO RULE)</div>
                 </div>
                 <div class='b44-move-heading'>Plan before you type</div>
                 <div class='b44-move-body'>
-                    Decompose inputs, state updates, and stopping rules solo (honoring the 15-min SRL Think rule
-                    before unlocking GenAI), then ask the Socratic tutor for a clue—not the answer.
+                    Write inputs, step updates, and stopping rules solo to unlock Socratic GenAI clues.
                 </div>
             </div>
             """,
@@ -2521,13 +2599,12 @@ def render_overview_landing() -> None:
             """
             <div class='b44-move-card'>
                 <div class='b44-move-top'>
-                    <div class='b44-move-icon'>&lt;/&gt;</div>
-                    <div class='b44-move-step'>03 · 12 MIN</div>
+                    <div class='b44-move-icon'>03</div>
+                    <div class='b44-move-step'>12 MIN · CODE &amp; AUDIT</div>
                 </div>
-                <div class='b44-move-heading'>Code, test, audit</div>
+                <div class='b44-move-heading'>Run tests &amp; audit</div>
                 <div class='b44-move-body'>
-                    Write real Python in a VS Code-style sandbox, run public and boundary edge tests in RAM,
-                    and perform a Third-Eye audit on every line before trusting it.
+                    Write Python in the VS Code editor, run RAM tests, and check every line as Auditor.
                 </div>
             </div>
             """,
@@ -2540,8 +2617,8 @@ def render_overview_landing() -> None:
         f"""
         <div class='b44-chip-strip'>
             <div class='b44-chip-header'>
-                <span class='b44-eyebrow' style='margin:0;'>CORE MATH-TO-PYTHON CONCEPTS PRACTICED ACROSS THE 5 PROTOTYPE TASKS</span>
-                <span style='font-family:"JetBrains Mono",monospace; font-size:0.78rem; color:#94a3b8;'>5 Prototype Tasks · Multi-Session Suite</span>
+                <span class='b44-eyebrow' style='margin:0;'>CONCEPTS PRACTICED ACROSS THE 5 PROTOTYPE TASKS</span>
+                <span style='font-family:"JetBrains Mono",monospace; font-size:0.78rem; color:#94a3b8;'>Multi-Session Suite</span>
             </div>
             <div>{chips_html}</div>
         </div>
@@ -2549,27 +2626,24 @@ def render_overview_landing() -> None:
         unsafe_allow_html=True,
     )
 
-    # Section 2: THE PROBLEM, IN PLAIN WORDS (Base44 Two-Column Showcase)
+    # Section 2: THE PROBLEM, IN PLAIN WORDS (Two-Column Showcase)
     st.markdown("<div id='problem-in-plain-words'></div>", unsafe_allow_html=True)
     p_left, p_right = st.columns([1.05, 1.25], gap="large")
 
     with p_left:
         st.markdown(
             """
-            <div class='b44-eyebrow'>THE PROBLEM, IN PLAIN WORDS</div>
+            <div class='b44-eyebrow'>EXAMPLE PROBLEM, IN PLAIN WORDS</div>
             <div class='b44-problem-quote'>“Find the biggest number that divides both.”</div>
             <p class='b44-section-sub'>
-                In Bridge Task 3 (Euclidean GCD), you get two whole numbers of candies. Their greatest common
-                divisor is the largest equal gift-bag size that divides both with zero remainder:
-                <code>share_candies(12, 8) = 4</code>. Write Python so it finds that number for any pair—including
-                when one input is <code>0</code>.
+                In Bridge Task 3, you share <code>a</code> and <code>b</code> candies into equal gift bags:
+                <code>share_candies(12, 8) = 4</code>. Write Python so it works for any pair—including <code>0</code>.
             </p>
             <div class='b44-stuck-box'>
-                <div class='b44-eyebrow' style='margin-bottom:0.3rem;'>WHY STUDENTS GET STUCK</div>
-                <p style='margin:0; font-size:0.95rem; color:#e2e8f0; line-height:1.55;'>
-                    Almost everyone can compute a GCD by hand. Far fewer can explain why simultaneous tuple state
-                    replacement <code>(a, b) = (b, a % b)</code> preserves the invariant without overwriting
-                    <code>a</code> first—that Logic-Syntax Gap is what this lab bridges.
+                <div class='b44-eyebrow' style='margin-bottom:0.25rem;'>WHY STUDENTS GET STUCK (LOGIC-SYNTAX GAP)</div>
+                <p style='margin:0; font-size:0.94rem; color:#e2e8f0; line-height:1.5;'>
+                    Most students know GCD by hand, yet hit a <b>Production Halting Point</b> when translating
+                    simultaneous updates <code>(a, b) = (b, a % b)</code> without overwriting <code>a</code> first.
                 </p>
             </div>
             """,
@@ -2591,10 +2665,10 @@ def render_overview_landing() -> None:
                     </div>
                     <div class='b44-tri-cell'>
                         <div class='b44-tri-label'>YOU ARE CHECKED BY</div>
-                        <div class='b44-tri-val'>4 RAM tests (2 examples + 2 boundary edge cases)</div>
+                        <div class='b44-tri-val'>4 RAM tests (2 examples + 2 boundary cases)</div>
                     </div>
                 </div>
-                <div class='b44-eyebrow' style='margin-bottom:0.45rem;'>WORKED EXAMPLES YOU CAN CHECK BY HAND</div>
+                <div class='b44-eyebrow' style='margin-bottom:0.4rem;'>WORKED EXAMPLES YOU CAN CHECK BY HAND</div>
                 <div class='b44-ex-row'>
                     <span class='b44-ex-call'>share_candies(12, 8)</span>
                     <span class='b44-ex-res'>4 <span class='b44-ex-note'>· 4 divides both</span></span>
@@ -2611,10 +2685,6 @@ def render_overview_landing() -> None:
                     <span class='b44-ex-call'>share_candies(9, 0)</span>
                     <span class='b44-ex-res'>9 <span class='b44-ex-note'>· every non-zero number divides 0</span></span>
                 </div>
-                <p style='margin:0.65rem 0 0 0; font-size:0.88rem; color:#cbd5e1; line-height:1.5;'>
-                    ◎ Five Prototype Tasks are unlocked across your multi-session workflow—start with Task 1
-                    (Arithmetic Sequences &amp; Deposit Loop) or pick any task in the workbench.
-                </p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -2622,17 +2692,17 @@ def render_overview_landing() -> None:
 
     st.markdown("<div style='height:0.85rem;'></div>", unsafe_allow_html=True)
 
-    # Collapsible Secondary Framework Bubbles (Zero Wall of Text)
-    with st.expander("🧭 Trio Partnership, Three Editorial Gaps & Pilot Evaluation Framework", expanded=False):
+    # Collapsible Secondary Framework Bubble
+    with st.expander("🧭 Trio Partnership, Three Editorial Gaps & Pilot Evaluation Framework (Team 2635)", expanded=False):
         g1, g2 = st.columns(2, gap="medium")
         with g1:
             st.markdown("**Trio Partnership Logic Bridge**")
             st.write(
                 "Students act as Active Co-creators through structured study reflections, manual code refinement, "
-                "and Third-Eye auditing of AI suggestions. Teachers act as Learning Designers and Ethical Mentors "
-                "who curate curriculum-compliant tasks, enforce academic integrity limits, and ensure quality. "
-                "GenAI tools—ChatGPT Logic Mode (5.4) for mathematical reasoning and Gemini Debug Mode (3.1 Pro) "
-                "for technical tracing—operate strictly as Socratic scaffolds inside the Zone of Proximal Development."
+                "and Third-Eye auditing of AI suggestions (Sweller, 2011). Teachers act as Learning Designers and "
+                "Ethical Mentors who curate curriculum-compliant tasks and enforce academic integrity limits. GenAI "
+                "tools—ChatGPT Logic Mode (5.4) for mathematical reasoning and Gemini Debug Mode (3.1 Pro) for "
+                "technical tracing—operate strictly as Socratic scaffolds inside the Zone of Proximal Development."
             )
             st.markdown("**Three Gaps Addressed by the Trio Model**")
             st.write(
@@ -2642,7 +2712,7 @@ def render_overview_landing() -> None:
                 "students practice Socratic prompting and boundary testing so AI supports rather than replaces thought."
             )
         with g2:
-            st.markdown("**Pilot Timeline, Scope & Evaluation Integrity (Team 2635)**")
+            st.markdown("**Pilot Timeline, Scope & Evaluation Integrity**")
             st.write(
                 "Designed for introductory Python courses within the MIT / AI and Educational Technology context, "
                 "Phase 1 (Mar–Aug 2026) focuses on task preparation and Phase 2 (Sep–Dec 2026) on classroom "
@@ -2663,11 +2733,11 @@ def render_overview_landing() -> None:
 # =========================================================
 def render_top_stage_rail(task: Dict[str, Any]) -> None:
     st.markdown("<div class='stage-rail-wrap'>", unsafe_allow_html=True)
-    c_ov, c_task, c_stages, c_mode, c_drawer = st.columns([0.62, 1.38, 3.05, 1.05, 0.95], gap="small")
+    c_ov, c_task, c_stages, c_mode, c_drawer = st.columns([0.68, 1.32, 3.12, 1.02, 0.96], gap="small")
 
     with c_ov:
         st.markdown("<div class='rail-helper-label'>Guide</div>", unsafe_allow_html=True)
-        if st.button("⌂ Overview", key="back_to_overview_btn", use_container_width=True):
+        if st.button("⌂ Home", key="back_to_overview_btn", use_container_width=True):
             st.session_state.show_overview = True
             st.rerun()
 
@@ -2690,7 +2760,7 @@ def render_top_stage_rail(task: Dict[str, Any]) -> None:
 
     with c_stages:
         st.markdown("<div class='rail-helper-label'>Think–Pair–GenAI–Audit–Reflect Workflow</div>", unsafe_allow_html=True)
-        scols = st.columns([0.92, 0.85, 1.42, 0.88, 0.98], gap="small")
+        scols = st.columns([0.92, 0.84, 1.48, 0.88, 0.98], gap="small")
         for idx, stg in enumerate(WORKFLOW_STAGES):
             with scols[idx]:
                 is_active = st.session_state.stage == stg
@@ -2705,7 +2775,7 @@ def render_top_stage_rail(task: Dict[str, Any]) -> None:
 
     with c_mode:
         st.markdown("<div class='rail-helper-label'>Mode & RAM</div>", unsafe_allow_html=True)
-        m1, m2 = st.columns([1.35, 0.85], gap="small")
+        m1, m2 = st.columns([1.32, 0.88], gap="small")
         with m1:
             mode_val = st.radio(
                 "View",
@@ -2916,10 +2986,10 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
             <div class='cat-card'>
                 <div class='cat-photo-frame'>{cat_img}</div><br>
                 <span class='cat-status-pill'>AI Agent · Standing By</span>
-                <div style='font-size:0.9rem; font-weight:700; color:#0f172a !important; margin-top:0.25rem;'>
+                <div style='font-size:0.95rem; font-weight:800; color:#0f172a !important; margin-top:0.25rem;'>
                     Orange Cat Socratic Tutor (ZPD Scaffold)
                 </div>
-                <div style='font-size:0.78rem; color:#334155 !important; margin-top:0.2rem;'>
+                <div style='font-size:0.82rem; color:#334155 !important; margin-top:0.2rem;'>
                     ChatGPT Logic Mode (5.4) &amp; Gemini Debug Mode (3.1 Pro) · Session-only RAM.
                 </div>
             </div>
@@ -2968,7 +3038,7 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
             st.rerun()
     with tc2:
         st.markdown(
-            f"<div class='session-counter-pill' style='text-align:center; padding:0.42rem 0.4rem;'>New session · {msg_count} msg</div>",
+            f"<div class='session-counter-pill' style='text-align:center; padding:0.55rem 0.4rem;'>New session · {msg_count} msg</div>",
             unsafe_allow_html=True,
         )
     with tc3:
@@ -3334,7 +3404,7 @@ def render_instructor_left_pane() -> None:
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Project to screen", key=f"proj_{bn['id']}", use_container_width=True):
+        if st.button("Project to screen", key=f"proj_{bn['id']}", type="primary", use_container_width=True):
             show_projected_bottleneck_dialog(bn)
 
     with st.expander("📊 Local Self-Check Rubric & Structural Sustainability", expanded=False):
@@ -3407,7 +3477,7 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
     )
 
     # 3) VS Code Tab Bar + Embedded Triangular Play Icon (▶) & Subtle Reset Icon (↺)
-    tab_col, run_icon_col, reset_icon_col = st.columns([0.82, 0.09, 0.09], gap="small")
+    tab_col, run_icon_col, reset_icon_col = st.columns([0.80, 0.10, 0.10], gap="small")
     with tab_col:
         st.markdown(
             f"""
@@ -3417,7 +3487,7 @@ def render_right_ide_pane(task: Dict[str, Any]) -> None:
                     <span>{html_lib.escape(task['function_name'])}.py</span>
                     <span class='vscode-unsaved-dot'></span>
                 </div>
-                <span style='font-size:0.68rem; color:#cbd5e1 !important; font-family:"JetBrains Mono",monospace;'>Run Python File (RAM Only) →</span>
+                <span style='font-size:0.72rem; color:#cbd5e1 !important; font-family:"JetBrains Mono",monospace;'>Run Python File (RAM Only) →</span>
             </div>
             """,
             unsafe_allow_html=True,
