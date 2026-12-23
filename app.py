@@ -295,7 +295,7 @@ I18N: Dict[str, Dict[str, Any]] = {
         "dialog_math": "Mathematical Rule",
         "dialog_buggy": "Buggy Python Pattern",
         "dialog_prompt_lbl": "Class Discussion Prompt:",
-        "vscode_run_label": "Run Python File (RAM Only) →",
+        "vscode_run_label": "Run Python (RAM) →",
         "vscode_run_help": "Run {filename} (RAM Only)",
         "vscode_reset_help": "Reset {filename} starter code in RAM",
         "term_ready": "Ready ({short_title}): <code>{pub_sig}</code> · Click ▶ in toolbar to run",
@@ -544,12 +544,12 @@ I18N: Dict[str, Dict[str, Any]] = {
         "dialog_math": "數學邏輯規則",
         "dialog_buggy": "典型錯誤 Python 寫法",
         "dialog_prompt_lbl": "課堂引導提問：",
-        "vscode_run_label": "Run Python File (RAM Only) →",
+        "vscode_run_label": "Run Python (RAM) →",
         "vscode_run_help": "在記憶體沙盒中運行 {filename}",
         "vscode_reset_help": "重設 {filename} 初始範本",
         "term_ready": "就緒（{short_title}）：<code>{pub_sig}</code> · 點擊右上角 ▶ 按鈕運行",
         "term_trace_lbl": "變數與函數呼叫追蹤（RAM）：",
-        "dock_note": "零數據安全沙盒 · 僅限目前記憶體 · {short_title}",
+        "dock_note": "Zero-Data 安全沙盒 · 僅限目前記憶體 · {short_title}",
         "col_scope": "測試類型",
         "col_input": "輸入參數",
         "col_expected": "預期輸出",
@@ -1718,7 +1718,7 @@ def _load_asset_image_base64(rel_path: str) -> str:
 
 
 def _build_math_wallpaper_uri() -> str:
-    """Return local uploaded math wallpaper data URI, with subtle, harmonious 3D mesh & formula SVG fallback."""
+    """Return local uploaded math wallpaper data URI, with subtle 3D mesh & formula SVG fallback."""
     uploaded_uri = _load_asset_image_base64("assets/brecht-corbeel-urorU7bAqrY-unsplash.jpg")
     if uploaded_uri:
         return uploaded_uri
@@ -1726,13 +1726,13 @@ def _build_math_wallpaper_uri() -> str:
     fallback_svg = """<svg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'>
       <defs>
         <radialGradient id='bgGlow' cx='50%' cy='42%' r='68%'>
-          <stop offset='0%' stop-color='#152036'/>
-          <stop offset='58%' stop-color='#0b1221'/>
-          <stop offset='100%' stop-color='#060a14'/>
+          <stop offset='0%' stop-color='#121c30'/>
+          <stop offset='58%' stop-color='#090f1d'/>
+          <stop offset='100%' stop-color='#050811'/>
         </radialGradient>
       </defs>
       <rect width='1440' height='900' fill='url(#bgGlow)'/>
-      <g stroke='#60a5fa' stroke-opacity='0.16' fill='none' stroke-width='1.1'>
+      <g stroke='#60a5fa' stroke-opacity='0.14' fill='none' stroke-width='1.1'>
         <ellipse cx='420' cy='520' rx='185' ry='185'/>
         <ellipse cx='420' cy='520' rx='185' ry='72'/>
         <ellipse cx='420' cy='520' rx='72' ry='185'/>
@@ -1741,7 +1741,7 @@ def _build_math_wallpaper_uri() -> str:
         <line x1='210' y1='520' x2='630' y2='520'/>
         <line x1='420' y1='310' x2='420' y2='730'/>
       </g>
-      <g stroke='#93c5fd' stroke-opacity='0.14' fill='none' stroke-width='1.0'>
+      <g stroke='#93c5fd' stroke-opacity='0.13' fill='none' stroke-width='1.0'>
         <path d='M 40 860 C 160 360, 440 420, 680 860'/>
         <path d='M 90 860 C 210 400, 490 460, 730 860'/>
         <path d='M 140 860 C 260 440, 540 500, 780 860'/>
@@ -1752,7 +1752,7 @@ def _build_math_wallpaper_uri() -> str:
         <path d='M 790 390 Q 1070 210 1330 440 T 970 860'/>
         <path d='M 840 440 Q 1100 260 1310 490 T 920 860'/>
       </g>
-      <g fill='#bae6fd' fill-opacity='0.20' font-family='Georgia, "Times New Roman", serif' font-style='italic'>
+      <g fill='#bae6fd' fill-opacity='0.18' font-family='Georgia, "Times New Roman", serif' font-style='italic'>
         <text x='70' y='135' font-size='24'>G_uv + Lambda g_uv = (8 pi G / c^4) T_uv</text>
         <text x='910' y='150' font-size='22'>nabla x B = mu_0 J + mu_0 eps_0 dE/dt</text>
         <text x='85' y='285' font-size='21'>S_n = sum_{k=1}^{n} (a_0 + (k - 1) Delta)</text>
@@ -2434,13 +2434,13 @@ def inject_global_styles() -> None:
         footer {{visibility: hidden;}}
 
         /* =========================================================
-           1. FULL-APP SUBTLE MATH WATERMARK BACKGROUND (SOFT & HARMONIOUS)
+           1. FULL-APP SUBTLE MATH WATERMARK BACKGROUND (5% DEEPER)
            ========================================================= */
         .stApp,
         [data-testid="stAppViewContainer"] {{
-            background-color: #070b15 !important;
+            background-color: #060912 !important;
             background-image:
-                linear-gradient(180deg, rgba(7, 11, 21, 0.58) 0%, rgba(10, 16, 30, 0.62) 55%, rgba(7, 11, 21, 0.66) 100%),
+                linear-gradient(180deg, rgba(6, 9, 18, 0.63) 0%, rgba(9, 14, 27, 0.67) 55%, rgba(6, 9, 18, 0.71) 100%),
                 url('{bg_uri}') !important;
             background-size: cover !important;
             background-position: center center !important;
@@ -2526,7 +2526,7 @@ def inject_global_styles() -> None:
         }}
 
         /* =========================================================
-           UNIFIED FUTURISTIC TECH BRAND TITLE (FIG. 1 FIX)
+           UNIFIED FUTURISTIC TECH BRAND TITLE
            ========================================================= */
         .lab-main-title {{
             font-family: "Plus Jakarta Sans", "Noto Sans TC", "Inter", sans-serif !important;
@@ -2568,7 +2568,7 @@ def inject_global_styles() -> None:
            ULTRA-CLEAR 15-SECOND HOME / OVERVIEW HERO & CARDS
            ========================================================= */
         .b44-fast-hero {{
-            background: linear-gradient(145deg, rgba(14, 21, 38, 0.82) 0%, rgba(10, 15, 29, 0.86) 100%);
+            background: linear-gradient(145deg, rgba(14, 21, 38, 0.84) 0%, rgba(10, 15, 29, 0.88) 100%);
             border: 1.5px solid #3b5278;
             border-radius: 22px;
             padding: 1.55rem 1.8rem;
@@ -2653,7 +2653,7 @@ def inject_global_styles() -> None:
             text-shadow: 0 2px 14px rgba(2, 6, 23, 0.98), 0 1px 3px rgba(0, 0, 0, 0.95);
         }}
         .b44-move-card {{
-            background: rgba(15, 22, 37, 0.82) !important;
+            background: rgba(15, 22, 37, 0.84) !important;
             border: 1.5px solid #3b5278 !important;
             border-radius: 16px;
             padding: 1.25rem 1.3rem;
@@ -2705,7 +2705,7 @@ def inject_global_styles() -> None:
             line-height: 1.55;
         }}
         .b44-chip-strip {{
-            background: rgba(14, 20, 34, 0.82) !important;
+            background: rgba(14, 20, 34, 0.84) !important;
             border: 1px solid #334666 !important;
             border-radius: 16px;
             padding: 0.95rem 1.2rem;
@@ -2737,7 +2737,7 @@ def inject_global_styles() -> None:
            TOP 5-STAGE RAIL (LARGE, VIVID, FULL LABELS)
            ========================================================= */
         .stage-rail-wrap {{
-            background: rgba(15, 22, 37, 0.84) !important;
+            background: rgba(15, 22, 37, 0.86) !important;
             border: 1.5px solid #3b5278 !important;
             border-radius: 18px;
             padding: 0.7rem 0.9rem;
@@ -2781,10 +2781,11 @@ def inject_global_styles() -> None:
         }}
 
         [data-testid="stVerticalBlockBorderWrapper"] {{
-            background: rgba(15, 22, 37, 0.85) !important;
+            background: rgba(15, 22, 37, 0.87) !important;
             border: 1px solid #3b5278 !important;
             border-radius: 16px !important;
             backdrop-filter: blur(8px);
+            overflow: hidden !important;
         }}
 
         /* =========================================================
@@ -3532,12 +3533,15 @@ def inject_global_styles() -> None:
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
             background: #181818 !important;
             border: 1px solid #333333 !important;
             border-top: none !important;
             border-bottom: 1px solid #2b2b2b !important;
-            padding-right: 0.5rem;
+            padding-right: 0.55rem;
             font-size: 0.76rem;
+            overflow: hidden;
+            min-height: 3.1rem;
         }}
         .vscode-tab-active {{
             display: inline-flex;
@@ -3546,12 +3550,22 @@ def inject_global_styles() -> None:
             background: #1e1e1e !important;
             border-top: 2px solid #3794ff;
             border-right: 1px solid #2b2b2b;
-            padding: 0.42rem 0.85rem;
+            padding: 0.65rem 0.8rem;
             color: #ffffff !important;
             font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
         }}
         .vscode-tab-active span {{
             color: #ffffff !important;
+        }}
+        .vscode-tab-task-meta {{
+            color: #cbd5e1 !important;
+            font-size: 0.72rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 170px;
         }}
         .py-badge-icon {{
             display: inline-block;
@@ -3579,6 +3593,9 @@ def inject_global_styles() -> None:
             font-family: "JetBrains Mono", monospace;
             font-size: 0.72rem;
             color: #cbd5e1 !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }}
 
         .vscode-activity-bar {{
@@ -4380,20 +4397,22 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
             """,
             unsafe_allow_html=True,
         )
-        time.sleep(0.32)
-        reply = build_socratic_studio_reply(
-            prompt_text=pending_q,
-            task=task,
-            code=st.session_state.code_buffers[tid],
-            mode=selected_mode,
-            role=st.session_state.active_role,
+        time.sleep(0.18)
+        code_now = st.session_state.code_buffers.get(tid, task["starter_code"])
+        reply_obj = build_socratic_studio_reply(
+            pending_q,
+            task,
+            code_now,
+            selected_mode,
+            st.session_state.active_role,
         )
         st.session_state.cat_responses[tid].append(
             {
                 "question": pending_q,
-                "html": reply["html"],
-                "scope": reply["scope"],
-                "plain": reply["plain"],
+                "mode": selected_mode,
+                "html": reply_obj["html"],
+                "scope": reply_obj["scope"],
+                "plain": reply_obj["plain"],
             }
         )
         st.session_state.cat_is_thinking[tid] = False
@@ -4409,7 +4428,7 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
             f"""
             <div class='ai-tutor-card'>
                 <div class='ai-tutor-card-head'>
-                    <span class='ai-tutor-label'>{html_lib.escape(tr('studio_tutor_lbl', short_title=task['short_title'].upper()))}</span>
+                    <span class='ai-tutor-label'>{html_lib.escape(tr('studio_tutor_lbl', short_title=task['short_title']))}</span>
                     <span class='ai-tutor-guard-tag'>{html_lib.escape(tr('studio_guard_tag'))}</span>
                 </div>
                 <div class='ai-tutor-body'>{turn['html']}</div>
@@ -4417,39 +4436,38 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
             """,
             unsafe_allow_html=True,
         )
-
         if idx == len(responses) - 1:
-            if st.button(tr("studio_scope_btn"), key=f"scope_toggle_{tid}_{idx}_{get_lang()}", use_container_width=True):
-                st.session_state.cat_show_scope[tid] = not st.session_state.cat_show_scope.get(tid, False)
-                st.rerun()
-            if st.session_state.cat_show_scope.get(tid, False):
-                st.caption(turn["scope"])
-
-            ac1, ac2 = st.columns([0.9, 1.35], gap="small")
+            ac1, ac2, ac3 = st.columns([1.25, 0.72, 1.15], gap="small")
             with ac1:
-                if st.button(tr("studio_copy_btn"), key=f"copy_reply_{tid}_{idx}_{get_lang()}", use_container_width=True):
-                    st.session_state.cat_copied_notice[tid] = True
+                if st.button(tr("studio_scope_btn"), key=f"scope_btn_{tid}_{idx}", use_container_width=True):
+                    st.session_state.cat_show_scope[tid] = not st.session_state.cat_show_scope.get(tid, False)
                     st.rerun()
             with ac2:
-                if st.button(tr("studio_log_btn"), key=f"log_audit_{tid}_{idx}_{get_lang()}", type="primary", use_container_width=True):
+                if st.button(tr("studio_copy_btn"), key=f"copy_btn_{tid}_{idx}", use_container_width=True):
+                    st.session_state.cat_copied_notice[tid] = not st.session_state.cat_copied_notice.get(tid, False)
+                    st.rerun()
+            with ac3:
+                if st.button(tr("studio_log_btn"), key=f"log_audit_{tid}_{idx}", use_container_width=True):
                     st.session_state.stage = "Audit"
                     st.rerun()
 
+            if st.session_state.cat_show_scope.get(tid, False):
+                st.caption(turn["scope"])
             if st.session_state.cat_copied_notice.get(tid, False):
-                st.code(turn["plain"], language="text")
+                st.code(turn["plain"], language="markdown")
 
-    with st.form(key=f"ai_studio_form_{tid}_{get_lang()}", clear_on_submit=True):
-        in_col, send_col = st.columns([4.2, 1.0], gap="small")
-        with in_col:
-            user_prompt = st.text_input(
+    with st.form(key=f"studio_prompt_form_{tid}", clear_on_submit=True):
+        f_col1, f_col2 = st.columns([4.6, 1.0], gap="small")
+        with f_col1:
+            user_q = st.text_input(
                 "Ask a question",
                 placeholder=tr("studio_input_ph", fn_name=task["function_name"]),
                 label_visibility="collapsed",
             )
-        with send_col:
-            submitted = st.form_submit_button("➤", type="primary", use_container_width=True)
-        if submitted and user_prompt.strip():
-            submit_studio_prompt(task, user_prompt)
+        with f_col2:
+            sent = st.form_submit_button("↑", type="primary", use_container_width=True)
+        if sent and user_q.strip():
+            submit_studio_prompt(task, user_q)
             st.rerun()
 
     st.markdown(
@@ -4469,83 +4487,82 @@ def render_student_audit_stage(task: Dict[str, Any]) -> None:
     st.markdown(
         f"""
         <div class='scaffold-card-amber'>
-            <div style='font-size:0.86rem; font-weight:800; color:#78350f !important;'>{html_lib.escape(tr('audit_banner_head'))}</div>
-            <div style='font-size:0.88rem; color:#78350f !important; margin-top:0.2rem;'>
-                {html_lib.escape(tr('audit_banner_body'))}
-            </div>
+            <b>{html_lib.escape(tr('audit_banner_head'))}</b><br>
+            {html_lib.escape(tr('audit_banner_body'))}
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    hints = task["audit_hints"]
-    task_checks = st.session_state.audit_checks_by_task[tid]
-    c1 = st.checkbox(hints["check_1"], value=task_checks["check_1"], key=f"aud_1_{tid}_{get_lang()}")
-    c2 = st.checkbox(hints["check_2"], value=task_checks["check_2"], key=f"aud_2_{tid}_{get_lang()}")
-    c3 = st.checkbox(hints["check_3"], value=task_checks["check_3"], key=f"aud_3_{tid}_{get_lang()}")
-    st.session_state.audit_checks_by_task[tid] = {"check_1": c1, "check_2": c2, "check_3": c3}
+    ah = task["audit_hints"]
+    checks = st.session_state.audit_checks_by_task[tid]
+    checks["check_1"] = st.checkbox(ah["check_1"], value=checks["check_1"], key=f"a1_{tid}")
+    checks["check_2"] = st.checkbox(ah["check_2"], value=checks["check_2"], key=f"a2_{tid}")
+    checks["check_3"] = st.checkbox(ah["check_3"], value=checks["check_3"], key=f"a3_{tid}")
 
-    st.caption(hints["line_tip"])
-    max_lines = max(1, len(st.session_state.code_buffers[tid].splitlines()))
-    curr_line = min(st.session_state.audit_verified_line_by_task.get(tid, 1), max_lines)
-    line_num = st.number_input(
+    code_lines = max(1, len(st.session_state.code_buffers.get(tid, task["starter_code"]).splitlines()))
+    current_val = min(st.session_state.audit_verified_line_by_task.get(tid, 1), code_lines)
+    verified_line = st.number_input(
         tr("audit_line_num", filename=task["filename"]),
         min_value=1,
-        max_value=max_lines,
-        value=int(curr_line),
+        max_value=code_lines,
+        value=current_val,
         step=1,
-        key=f"aud_line_{tid}",
+        key=f"aline_{tid}",
     )
-    st.session_state.audit_verified_line_by_task[tid] = int(line_num)
+    st.session_state.audit_verified_line_by_task[tid] = int(verified_line)
+    st.caption(ah["line_tip"])
 
     if st.button(tr("audit_confirm_btn"), key=f"confirm_audit_{tid}", type="primary", use_container_width=True):
-        if not (c1 and c2 and c3 and line_num >= 1):
-            st.warning(tr("audit_warn"))
-        else:
+        if all(checks.values()) and verified_line >= 1:
             st.session_state.stage = "Reflect"
             st.rerun()
+        else:
+            st.warning(tr("audit_warn"))
 
 
 def render_student_reflect_stage(task: Dict[str, Any]) -> None:
     tid = task["id"]
     st.markdown(f"#### {tr('reflect_title', short_title=task['short_title'])}")
-    fb = st.session_state.task_feedback.get(tid)
-    status_label = tr("reflect_status_ok") if (fb and fb.get("ok")) else tr("reflect_status_wip")
+    think_summary = (
+        f"{st.session_state.think_inputs[tid]} | {st.session_state.think_step[tid]} | {st.session_state.think_stop[tid]}"
+    ).strip(" |")
 
     st.markdown(
         f"""
         <div class='scaffold-card'>
-            <div style='font-size:0.82rem; font-weight:800; color:#1d4ed8 !important;'>{html_lib.escape(tr('reflect_think_head', short_title=task['short_title']))}</div>
-            <div style='font-size:0.92rem; color:#0f172a !important; margin-top:0.25rem;'>
-                {html_lib.escape(st.session_state.think_step[tid].strip() or tr('reflect_no_note'))}
-            </div>
+            <div style='font-size:0.8rem; font-weight:800; color:#1d4ed8 !important;'>{html_lib.escape(tr('reflect_think_head', short_title=task['short_title']))}</div>
+            <p style='margin:0.35rem 0 0 0; font-size:0.93rem; color:#0f172a !important;'>{html_lib.escape(think_summary or tr('reflect_no_note'))}</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    fb = st.session_state.task_feedback.get(tid)
+    status_label = tr("reflect_status_ok") if (fb and fb.get("ok")) else tr("reflect_status_wip")
     st.caption(tr("reflect_code_cap", filename=task["filename"], status=status_label))
-    st.code(st.session_state.code_buffers[tid], language="python")
+    st.code(st.session_state.code_buffers.get(tid, task["starter_code"]), language="python")
 
     st.session_state.reflect_habit[tid] = st.text_area(
         f"{task['reflect_prompt']} {tr('reflect_ram_suffix')}",
-        value=st.session_state.reflect_habit[tid],
-        height=90,
+        value=st.session_state.reflect_habit.get(tid, ""),
+        height=92,
         placeholder=tr("reflect_ph", fn_name=task["function_name"], rule=task["simple_rule"]),
-        key=f"ref_txt_{tid}",
+        key=f"refl_txt_{tid}",
     )
     st.caption(tr("reflect_zero_cap"))
 
     with st.expander(tr("rubric_exp"), expanded=False):
         st.caption(tr("rubric_cap"))
-        for item in LOCAL_SELF_CHECK_RUBRIC[get_lang()]:
+        for row in LOCAL_SELF_CHECK_RUBRIC[get_lang()]:
             st.markdown(
                 f"""
                 <div class='rubric-item-card'>
                     <div class='rubric-item-head'>
-                        <span class='rubric-item-title'>{html_lib.escape(item['construct'])}</span>
-                        <span class='rubric-item-badge'>{html_lib.escape(item['status'])}</span>
+                        <span class='rubric-item-title'>{html_lib.escape(row['construct'])}</span>
+                        <span class='rubric-item-badge'>{html_lib.escape(row['status'])}</span>
                     </div>
-                    <div class='rubric-item-desc'>{html_lib.escape(item['focus'])}</div>
+                    <div class='rubric-item-desc'>{html_lib.escape(row['focus'])}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -4558,73 +4575,62 @@ def render_student_reflect_stage(task: Dict[str, Any]) -> None:
 
 
 # =========================================================
-# LEFT SCAFFOLD PANE: INSTRUCTOR SIMULATED CLASSROOM DEMO
+# LEFT SCAFFOLD PANE: SIMULATED CLASSROOM DEMO (INSTRUCTOR VIEW)
 # =========================================================
 @st.dialog("Project to Screen · Simulated Bottleneck Comparison", width="large")
-def show_bottleneck_dialog(demo: Dict[str, Any], task: Dict[str, Any]) -> None:
-    st.markdown(f"### {demo['title']}")
+def open_bottleneck_projector_dialog(bottleneck: Dict[str, Any], task: Dict[str, Any]) -> None:
+    st.markdown(f"### {bottleneck['title']}")
     st.caption(tr("dialog_cap", short_title=task["short_title"], filename=task["filename"]))
     c1, c2 = st.columns(2, gap="medium")
     with c1:
         st.markdown(f"**{tr('dialog_math')}**")
         st.markdown("<div class='dialog-math-box'>", unsafe_allow_html=True)
-        st.latex(demo["math_rule"])
+        st.latex(bottleneck["math_rule"])
         st.markdown("</div>", unsafe_allow_html=True)
     with c2:
         st.markdown(f"**{tr('dialog_buggy')}**")
-        st.code(demo["buggy_code"], language="python")
+        st.code(bottleneck["buggy_code"], language="python")
     st.markdown(
         f"""
         <div class='dialog-prompt-box'>
-            <p style='margin:0;'><b>{html_lib.escape(tr('dialog_prompt_lbl'))}</b> {html_lib.escape(demo['discussion_prompt'])}</p>
+            <b>{html_lib.escape(tr('dialog_prompt_lbl'))}</b> {html_lib.escape(bottleneck['discussion_prompt'])}
         </div>
         """,
         unsafe_allow_html=True,
     )
 
 
-def render_instructor_view(task: Dict[str, Any]) -> None:
+def render_instructor_demo_view(task: Dict[str, Any]) -> None:
     st.markdown(f"#### {tr('instr_title', short_title=task['short_title'])}")
     st.caption(tr("instr_cap"))
 
     st.markdown(f"**{tr('instr_dist_head')}**")
-    st.markdown(
-        """
-        <div class='stage-dist-grid'>
-            <div class='stage-dist-pill' style='background:#1e3a8a;'>
-                <div class='stage-dist-name'>1. Think</div>
-                <div class='stage-dist-val'>12</div>
-            </div>
-            <div class='stage-dist-pill' style='background:#1d4ed8;'>
-                <div class='stage-dist-name'>2. Pair</div>
-                <div class='stage-dist-val'>9</div>
-            </div>
-            <div class='stage-dist-pill' style='background:#2563eb;'>
-                <div class='stage-dist-name'>3. GenAI</div>
-                <div class='stage-dist-val'>6</div>
-            </div>
-            <div class='stage-dist-pill' style='background:#0284c7;'>
-                <div class='stage-dist-name'>4. Audit</div>
-                <div class='stage-dist-val'>4</div>
-            </div>
-            <div class='stage-dist-pill' style='background:#0369a1;'>
-                <div class='stage-dist-name'>5. Reflect</div>
-                <div class='stage-dist-val'>2</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    stage_labels = tr("stage_labels")
+    dist_items = [
+        (stage_labels["Think"], "12", "#1d4ed8"),
+        (stage_labels["Pair"], "9", "#2563eb"),
+        (stage_labels["GenAI Support"], "7", "#0284c7"),
+        (stage_labels["Audit"], "5", "#0369a1"),
+        (stage_labels["Reflect"], "4", "#1e40af"),
+    ]
+    pills_html = "".join(
+        f"<div class='stage-dist-pill' style='background:{bg};'>"
+        f"<div class='stage-dist-name'>{html_lib.escape(name)}</div>"
+        f"<div class='stage-dist-val'>{count}</div>"
+        f"</div>"
+        for name, count, bg in dist_items
     )
+    st.markdown(f"<div class='stage-dist-grid'>{pills_html}</div>", unsafe_allow_html=True)
 
     st.markdown(f"**{tr('instr_pace_head')}**")
-    p1, p2 = st.columns(2, gap="small")
-    with p1:
+    t1, t2 = st.columns(2, gap="small")
+    with t1:
         st.session_state.sim_lock_pair = st.toggle(
             tr("instr_lock_pair"),
             value=st.session_state.sim_lock_pair,
             help=tr("instr_lock_pair_help"),
         )
-    with p2:
+    with t2:
         st.session_state.sim_lock_genai = st.toggle(
             tr("instr_lock_genai"),
             value=st.session_state.sim_lock_genai,
@@ -4632,25 +4638,23 @@ def render_instructor_view(task: Dict[str, Any]) -> None:
         )
 
     st.markdown(f"**{tr('instr_bn_head', filename=task['filename'])}**")
-    active_demo = task["bottleneck_demo"]
+    active_bn = task["bottleneck_demo"]
     st.markdown(
         f"""
         <div class='scaffold-card-amber'>
-            <div style='font-size:0.72rem; font-weight:800; color:#b45309 !important; letter-spacing:0.04em;'>
-                {html_lib.escape(active_demo['badge'])}
+            <div style='font-size:0.74rem; font-weight:800; color:#b45309 !important; letter-spacing:0.04em;'>
+                {html_lib.escape(active_bn['badge'])}
             </div>
-            <div style='font-size:0.9rem; font-weight:800; color:#78350f !important; margin-top:0.2rem;'>
-                {html_lib.escape(active_demo['title'])}
+            <div style='font-size:0.95rem; font-weight:800; color:#78350f !important; margin:0.2rem 0;'>
+                {html_lib.escape(active_bn['title'])}
             </div>
-            <div style='font-size:0.84rem; color:#78350f !important; margin-top:0.25rem;'>
-                {html_lib.escape(active_demo['summary'])}
-            </div>
+            <p style='margin:0; font-size:0.86rem; color:#78350f !important;'>{html_lib.escape(active_bn['summary'])}</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
     if st.button(tr("instr_proj_btn"), key=f"proj_active_{task['id']}", type="primary", use_container_width=True):
-        show_bottleneck_dialog(active_demo, task)
+        open_bottleneck_projector_dialog(active_bn, task)
 
     with st.expander(tr("instr_cross_exp"), expanded=False):
         st.caption(tr("instr_cross_cap"))
@@ -4658,54 +4662,49 @@ def render_instructor_view(task: Dict[str, Any]) -> None:
             if other_id == task["id"]:
                 continue
             other_task = get_task_by_id(other_id)
-            odemo = other_task["bottleneck_demo"]
+            obn = other_task["bottleneck_demo"]
             st.markdown(
                 f"""
-                <div class='scaffold-card' style='padding:0.7rem 0.85rem;'>
-                    <div style='font-size:0.72rem; font-weight:800; color:#1d4ed8 !important;'>
-                        {html_lib.escape(odemo['badge'])}
-                    </div>
-                    <div style='font-size:0.86rem; font-weight:800; color:#0f172a !important; margin-top:0.15rem;'>
-                        {html_lib.escape(odemo['title'])}
-                    </div>
-                    <div style='font-size:0.82rem; color:#1e293b !important; margin-top:0.18rem;'>
-                        {html_lib.escape(odemo['summary'])}
-                    </div>
+                <div class='scaffold-card'>
+                    <div style='font-size:0.72rem; font-weight:800; color:#1d4ed8 !important;'>{html_lib.escape(obn['badge'])}</div>
+                    <div style='font-size:0.9rem; font-weight:800; color:#0f172a !important;'>{html_lib.escape(obn['title'])}</div>
+                    <p style='margin:0.2rem 0 0 0; font-size:0.84rem; color:#334155 !important;'>{html_lib.escape(obn['summary'])}</p>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
             if st.button(
                 f"{tr('instr_proj_btn')} · {other_task['short_title']}",
-                key=f"proj_other_{other_id}",
+                key=f"proj_cross_{other_id}",
                 use_container_width=True,
             ):
-                show_bottleneck_dialog(odemo, other_task)
+                open_bottleneck_projector_dialog(obn, other_task)
 
     with st.expander(tr("instr_rubric_exp"), expanded=False):
-        for item in LOCAL_SELF_CHECK_RUBRIC[get_lang()]:
+        st.write(tr("instr_teacher_note"))
+        for row in LOCAL_SELF_CHECK_RUBRIC[get_lang()]:
             st.markdown(
                 f"""
                 <div class='rubric-item-card'>
                     <div class='rubric-item-head'>
-                        <span class='rubric-item-title'>{html_lib.escape(item['construct'])}</span>
-                        <span class='rubric-item-badge'>{html_lib.escape(item['status'])}</span>
+                        <span class='rubric-item-title'>{html_lib.escape(row['construct'])}</span>
+                        <span class='rubric-item-badge'>{html_lib.escape(row['status'])}</span>
                     </div>
-                    <div class='rubric-item-desc'>{html_lib.escape(item['focus'])}</div>
+                    <div class='rubric-item-desc'>{html_lib.escape(row['focus'])}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-        st.write(tr("instr_teacher_note"))
 
 
 # =========================================================
-# RIGHT IDE PANE: REALISTIC VS CODE EDITOR + RAM CONSOLE + DESKTOP DOCK
+# RIGHT IDE PANE: REALISTIC VS CODE EDITOR + ACE + CONSOLE
 # =========================================================
 def render_vscode_ide_pane(task: Dict[str, Any]) -> None:
     tid = task["id"]
-    rev = st.session_state.ace_rev.get(tid, 0)
+    filename = task["filename"]
     current_code = st.session_state.code_buffers.get(tid, task["starter_code"])
+    line_count = max(1, len(current_code.splitlines()))
     is_dirty = current_code.strip() != task["starter_code"].strip()
     dirty_dot = "<span class='vscode-unsaved-dot' title='Modified in RAM'></span>" if is_dirty else ""
 
@@ -4717,164 +4716,132 @@ def render_vscode_ide_pane(task: Dict[str, Any]) -> None:
                     <span class='vscode-dot' style='background:#ff5f56;'></span>
                     <span class='vscode-dot' style='background:#ffbd2e;'></span>
                     <span class='vscode-dot' style='background:#27c93f;'></span>
-                    <span style='margin-left:8px; font-weight:600; color:#e5e7eb;'>
-                        Visual Studio Code — {html_lib.escape(task['filename'])} ({html_lib.escape(task['short_title'])})
-                    </span>
+                    <span style='margin-left:6px; font-weight:700; color:#f1f5f9;'>Visual Studio Code</span>
+                    <span style='color:#cbd5e1;'>— {html_lib.escape(filename)} ({html_lib.escape(task['short_title'])})</span>
                 </div>
                 <div class='vscode-win-controls'>
                     <span>—</span><span>□</span><span>✕</span>
                 </div>
             </div>
             <div class='vscode-menubar'>
-                <span>File</span><span>Edit</span><span>Selection</span><span>View</span>
-                <span>Go</span><span>Run</span><span>Terminal</span><span>Help</span>
+                <span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span><span>Help</span>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    tab_col, run_col, rst_col = st.columns([2.95, 1.48, 0.55], gap="small")
+    tab_col, run_col, rst_col = st.columns([3.05, 1.45, 0.58], gap="small")
     with tab_col:
         st.markdown(
-            f"""
-            <div class='vscode-tabbar-strip'>
-                <div class='vscode-tab-active'>
-                    <span class='py-badge-icon'>PY</span>
-                    <span>{html_lib.escape(task['filename'])}</span>
-                    {dirty_dot}
-                </div>
-                <span style='color:#cbd5e1; font-size:0.71rem; padding-right:0.4rem;'>{html_lib.escape(task['short_title'])}</span>
-            </div>
-            """,
+            f"<div class='vscode-tabbar-strip'><div class='vscode-tab-active'><span class='py-badge-icon'>PY</span><span>{html_lib.escape(filename)}</span>{dirty_dot}</div><span class='vscode-tab-task-meta'>{html_lib.escape(task['short_title'])}</span></div>",
             unsafe_allow_html=True,
         )
     with run_col:
         run_clicked = st.button(
             tr("vscode_run_label"),
-            key=f"vscode_run_{tid}",
+            key=f"vscode_run_{tid}_{get_lang()}",
             type="primary",
-            help=tr("vscode_run_help", filename=task["filename"]),
+            help=tr("vscode_run_help", filename=filename),
             use_container_width=True,
         )
     with rst_col:
         reset_clicked = st.button(
             "↺",
             key=f"vscode_reset_{tid}",
-            help=tr("vscode_reset_help", filename=task["filename"]),
+            help=tr("vscode_reset_help", filename=filename),
             use_container_width=True,
         )
 
     st.markdown(
         f"""
         <div class='vscode-breadcrumb'>
-            logic-bridge-workspace &rsaquo; {html_lib.escape(tid)} &rsaquo; {html_lib.escape(task['filename'])} &rsaquo; def {html_lib.escape(task['function_name'])}()
+            logic-bridge-workspace &rsaquo; {html_lib.escape(tid)} &rsaquo; {html_lib.escape(filename)} &rsaquo; def {html_lib.escape(task['function_name'])}()
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    act_col, ed_col = st.columns([0.11, 1.89], gap="small")
+    act_col, code_col = st.columns([0.11, 1.89], gap="small")
     with act_col:
         st.markdown(
             """
             <div class='vscode-activity-bar'>
                 <div class='vscode-act-group'>
-                    <svg class='vscode-act-active' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
-                        <path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'></path>
-                        <polyline points='14 2 14 8 20 8'></polyline>
-                    </svg>
-                    <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
-                        <circle cx='11' cy='11' r='8'></circle>
-                        <line x1='21' y1='21' x2='16.65' y2='16.65'></line>
-                    </svg>
-                    <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
-                        <circle cx='18' cy='18' r='3'></circle>
-                        <circle cx='6' cy='6' r='3'></circle>
-                        <path d='M13 6h3a2 2 0 0 1 2 2v7'></path>
-                        <line x1='6' y1='9' x2='6' y2='21'></line>
-                    </svg>
-                    <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
-                        <polygon points='5 3 19 12 5 21 5 3'></polygon>
-                    </svg>
+                    <span class='vscode-act-active' title='Explorer'>❐</span>
+                    <span title='Search'>🔍</span>
+                    <span title='Source Control'>⑂</span>
+                    <span title='Run and Debug'>▷</span>
                 </div>
                 <div class='vscode-act-group'>
-                    <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
-                        <rect x='3' y='3' width='7' height='7'></rect>
-                        <rect x='14' y='3' width='7' height='7'></rect>
-                        <rect x='14' y='14' width='7' height='7'></rect>
-                        <rect x='3' y='14' width='7' height='7'></rect>
-                    </svg>
-                    <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'>
-                        <circle cx='12' cy='12' r='3'></circle>
-                        <path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'></path>
-                    </svg>
+                    <span title='Settings'>⚙</span>
                 </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-
-    with ed_col:
+    with code_col:
+        ace_key = f"ace_editor_{tid}_{st.session_state.ace_rev.get(tid, 0)}"
         edited_code = st_ace(
             value=current_code,
             language="python",
             theme="tomorrow_night_eighties",
-            key=f"ace_editor_{tid}_{rev}",
-            height=318,
             font_size=14,
             tab_size=4,
             show_gutter=True,
             show_print_margin=False,
             wrap=False,
             auto_update=True,
+            min_lines=16,
+            max_lines=16,
+            key=ace_key,
         )
-
-    if edited_code is not None and edited_code != current_code:
-        st.session_state.code_buffers[tid] = edited_code
-        current_code = edited_code
+        if edited_code is not None and edited_code != current_code:
+            st.session_state.code_buffers[tid] = edited_code
+            current_code = edited_code
 
     if reset_clicked:
         st.session_state.code_buffers[tid] = task["starter_code"]
-        st.session_state.ace_rev[tid] = rev + 1
+        st.session_state.ace_rev[tid] = st.session_state.ace_rev.get(tid, 0) + 1
         st.session_state.task_feedback.pop(tid, None)
         st.rerun()
 
     if run_clicked:
-        res = evaluate_task_in_ram(current_code, task)
-        st.session_state.task_feedback[tid] = res
-        if res["ok"] and tid not in st.session_state.completed_tasks:
+        result = evaluate_task_in_ram(current_code, task)
+        st.session_state.task_feedback[tid] = result
+        if result["ok"] and tid not in st.session_state.completed_tasks:
             st.session_state.completed_tasks.append(tid)
+        st.rerun()
 
     st.markdown(
         """
         <div class='vscode-terminal-tabs'>
-            <div style='display:flex; gap:16px;'>
-                <span>PROBLEMS</span>
-                <span>OUTPUT</span>
-                <span>DEBUG CONSOLE</span>
+            <div>
+                <span style='margin-right:12px;'>PROBLEMS</span>
+                <span style='margin-right:12px;'>OUTPUT</span>
+                <span style='margin-right:12px;'>DEBUG CONSOLE</span>
                 <span class='vscode-term-tab-active'>TERMINAL</span>
             </div>
-            <span>pwsh · Python 3.11 (RAM)</span>
+            <span>pwsh · RAM Sandbox</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    pub_args = task["public_tests"][0]["input"]
+    pub_sig = f"{task['function_name']}{pub_args}"
+    st.markdown(
+        f"""
+        <div class='vscode-terminal-prompt'>
+            <span class='ps-prefix'>PS C:\\LogicBridgeLab&gt;</span> python -B {html_lib.escape(filename)}<br>
+            <span style='color:#cbd5e1;'>{tr('term_ready', short_title=html_lib.escape(task['short_title']), pub_sig=html_lib.escape(pub_sig))}</span>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
     fb = st.session_state.task_feedback.get(tid)
-    if not fb:
-        pub_t = task["public_tests"][0]
-        pub_sig = f"{task['function_name']}{pub_t['input']} == {pub_t['expected']}"
-        st.markdown(
-            f"""
-            <div class='vscode-terminal-prompt'>
-                <span class='ps-prefix'>PS C:\\logic-bridge&gt;</span> python {html_lib.escape(task['filename'])}<br>
-                {tr('term_ready', short_title=html_lib.escape(task['short_title']), pub_sig=html_lib.escape(pub_sig))}
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    else:
+    if fb:
         if fb["ok"]:
             st.markdown(
                 f"<div class='ok-callout'>✓ {html_lib.escape(fb['message'])}</div>",
@@ -4887,13 +4854,17 @@ def render_vscode_ide_pane(task: Dict[str, Any]) -> None:
                     f"""
                     <div class='amber-callout'>
                         <b>{html_lib.escape(l1)}</b><br>
-                        <span>{html_lib.escape(l2)}</span>
+                        {html_lib.escape(l2)}
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
             if fb.get("traceback"):
                 st.code(fb["traceback"], language="text")
+
+        if fb.get("trace"):
+            st.markdown(f"**{tr('term_trace_lbl')}**")
+            st.code("\n".join(fb["trace"]), language="text")
 
         if fb.get("details"):
             table_rows = [
@@ -4908,24 +4879,23 @@ def render_vscode_ide_pane(task: Dict[str, Any]) -> None:
             ]
             st.table(table_rows)
 
-        if fb.get("trace"):
-            st.markdown(f"**{tr('term_trace_lbl')}**")
-            st.code("\n".join(fb["trace"]), language="text")
-
-    line_cnt = max(1, len(current_code.splitlines()))
-    last_line_len = len(current_code.splitlines()[-1]) + 1 if current_code.splitlines() else 1
+    status_badge = (
+        f"✓ {fb['passed']}/{fb['total']} Passed"
+        if (fb and fb["ok"])
+        else (f"⚠ {fb['passed']}/{fb['total']} Passed" if fb else "● Ready (RAM)")
+    )
     st.markdown(
         f"""
         <div class='vscode-statusbar'>
-            <span>⎇ main* &nbsp;|&nbsp; ✓ RAM-Only Sandbox &nbsp;|&nbsp; {html_lib.escape(task['short_title'])}</span>
-            <span>Ln {line_cnt}, Col {last_line_len} &nbsp;|&nbsp; Spaces: 4 &nbsp;|&nbsp; UTF-8 &nbsp;|&nbsp; Python 3.11</span>
+            <span>⎇ main* &nbsp;|&nbsp; {html_lib.escape(task['short_title'])} &nbsp;|&nbsp; {html_lib.escape(status_badge)}</span>
+            <span>Ln {line_count}, Col 1 &nbsp;|&nbsp; UTF-8 &nbsp;|&nbsp; Python 3.11 (RAM)</span>
         </div>
         <div class='desktop-dock-strip'>
             <div class='dock-icons'>
-                <span>⊞</span>
-                <span>🔍</span>
-                <span class='dock-pill-vs'>VS Code · {html_lib.escape(task['filename'])}</span>
-                <span>🐱 AI Studio</span>
+                <span class='dock-pill-vs'>VS Code</span>
+                <span>Terminal</span>
+                <span>Python 3.11</span>
+                <span>RAM Sandbox</span>
             </div>
             <div>{html_lib.escape(tr('dock_note', short_title=task['short_title']))}</div>
         </div>
@@ -4935,7 +4905,7 @@ def render_vscode_ide_pane(task: Dict[str, Any]) -> None:
 
 
 # =========================================================
-# MAIN APPLICATION SHELL
+# MAIN APPLICATION ENTRY POINT
 # =========================================================
 def main() -> None:
     init_session_state()
@@ -4951,12 +4921,12 @@ def main() -> None:
     task = get_task_by_id(st.session_state.selected_task_id)
     render_top_stage_rail(task)
 
-    left_pane, right_pane = st.columns([0.96, 1.04], gap="medium")
+    left_pane, right_pane = st.columns([1.05, 1.08], gap="large")
 
     with left_pane:
         with st.container(border=True):
             if st.session_state.view_mode == "Instructor":
-                render_instructor_view(task)
+                render_instructor_demo_view(task)
             else:
                 stage = st.session_state.stage
                 if stage == "Think":
