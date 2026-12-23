@@ -1129,10 +1129,10 @@ def inject_global_styles() -> None:
             font-weight: 700;
         }
 
-        /* OVERSIZED HERO TRANSITION BUTTONS */
+        /* OVERSIZED HERO TRANSITION BUTTON */
         .hero-cta-zone .stButton > button[kind="primary"] {
-            min-height: 4.15rem !important;
-            font-size: 1.28rem !important;
+            min-height: 4.35rem !important;
+            font-size: 1.32rem !important;
             font-weight: 800 !important;
             letter-spacing: 0.01em !important;
             border-radius: 16px !important;
@@ -1146,28 +1146,6 @@ def inject_global_styles() -> None:
             background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 50%, #0891b2 100%) !important;
             border-color: #ffffff !important;
             box-shadow: 0 16px 38px rgba(6, 182, 212, 0.6) !important;
-        }
-        .hero-secondary-link {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 4.15rem;
-            padding: 0.75rem 1.2rem;
-            border-radius: 16px;
-            background: #1e293b !important;
-            border: 2px solid #60a5fa !important;
-            color: #ffffff !important;
-            font-size: 1.12rem;
-            font-weight: 800;
-            text-decoration: none !important;
-            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.45);
-            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
-        }
-        .hero-secondary-link:hover {
-            transform: translateY(-3px);
-            background: #283548 !important;
-            border-color: #67e8f9 !important;
-            color: #ffffff !important;
         }
 
         .b44-section-title {
@@ -1240,7 +1218,7 @@ def inject_global_styles() -> None:
             border: 1px solid #263147 !important;
             border-radius: 16px;
             padding: 0.95rem 1.2rem;
-            margin: 0.95rem 0 1.2rem 0;
+            margin: 0.95rem 0 0.5rem 0;
         }
         .b44-chip-header {
             display: flex;
@@ -1261,83 +1239,6 @@ def inject_global_styles() -> None:
             font-size: 0.8rem;
             font-weight: 600;
             margin: 0.2rem 0.35rem 0.2rem 0;
-        }
-        .b44-problem-quote {
-            font-size: clamp(1.65rem, 2.4vw, 2.1rem);
-            font-weight: 800;
-            color: #ffffff !important;
-            line-height: 1.15;
-            letter-spacing: -0.02em;
-            margin: 0.35rem 0 0.75rem 0;
-        }
-        .b44-stuck-box {
-            background: #111827 !important;
-            border: 1px solid #2c3a52 !important;
-            border-left: 4px solid #38bdf8 !important;
-            border-radius: 14px;
-            padding: 0.95rem 1.1rem;
-            margin-top: 0.85rem;
-        }
-        .b44-spec-panel {
-            background: #111827 !important;
-            border: 1px solid #293548 !important;
-            border-radius: 18px;
-            padding: 1.1rem 1.2rem;
-        }
-        .b44-tri-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 10px;
-            padding-bottom: 0.85rem;
-            border-bottom: 1px solid #263147;
-            margin-bottom: 0.8rem;
-        }
-        .b44-tri-cell {
-            background: #0d1320;
-            border: 1px solid #222d42;
-            border-radius: 12px;
-            padding: 0.72rem 0.82rem;
-        }
-        .b44-tri-label {
-            font-family: "JetBrains Mono", monospace;
-            font-size: 0.71rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #7dd3fc !important;
-            margin-bottom: 0.28rem;
-        }
-        .b44-tri-val {
-            font-size: 0.92rem;
-            font-weight: 600;
-            color: #f8fafc !important;
-            line-height: 1.38;
-        }
-        .b44-ex-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            background: #0d1320;
-            border: 1px solid #222d42;
-            border-radius: 10px;
-            padding: 0.52rem 0.82rem;
-            margin-bottom: 0.42rem;
-            font-family: "JetBrains Mono", monospace;
-            font-size: 0.84rem;
-        }
-        .b44-ex-call {
-            color: #f8fafc !important;
-            font-weight: 600;
-        }
-        .b44-ex-res {
-            color: #67e8f9 !important;
-            font-weight: 700;
-        }
-        .b44-ex-note {
-            color: #94a3b8 !important;
-            font-weight: 400;
         }
 
         /* =========================================================
@@ -2498,7 +2399,7 @@ def render_top_header() -> None:
 
 
 def render_overview_landing() -> None:
-    """15-second crystal-clear onboarding hero + oversized vivid transition CTA."""
+    """Clean 15-second onboarding hero + oversized vivid transition CTA (no long examples or walls of text)."""
     st.markdown(
         """
         <div class='b44-fast-hero'>
@@ -2519,26 +2420,15 @@ def render_overview_landing() -> None:
         unsafe_allow_html=True,
     )
 
-    # Oversized, Vivid Primary Transition CTA + Secondary Jump Button
+    # Oversized, Vivid Primary Transition CTA
     st.markdown("<div class='hero-cta-zone'>", unsafe_allow_html=True)
-    cta1, cta2 = st.columns([1.45, 1.0], gap="medium")
-    with cta1:
-        if st.button("🚀 Start Bridge Session (Task 1) →", type="primary", use_container_width=True):
-            st.session_state.show_overview = False
-            st.session_state.stage = "Think"
-            st.rerun()
-    with cta2:
-        st.markdown(
-            """
-            <a href='#problem-in-plain-words' class='hero-secondary-link'>
-               See a worked example first ↓
-            </a>
-            """,
-            unsafe_allow_html=True,
-        )
+    if st.button("🚀 Start Bridge Session (Task 1) →", type="primary", use_container_width=True):
+        st.session_state.show_overview = False
+        st.session_state.stage = "Think"
+        st.rerun()
     st.markdown("</div>", unsafe_allow_html=True)
 
-    st.markdown("<div style='height:1.1rem;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height:1.15rem;'></div>", unsafe_allow_html=True)
 
     # Section 1: HOW A SESSION RUNS (3 simple moves)
     h_left, h_right = st.columns([1.55, 1.15], gap="large")
@@ -2625,107 +2515,6 @@ def render_overview_landing() -> None:
         """,
         unsafe_allow_html=True,
     )
-
-    # Section 2: THE PROBLEM, IN PLAIN WORDS (Two-Column Showcase)
-    st.markdown("<div id='problem-in-plain-words'></div>", unsafe_allow_html=True)
-    p_left, p_right = st.columns([1.05, 1.25], gap="large")
-
-    with p_left:
-        st.markdown(
-            """
-            <div class='b44-eyebrow'>EXAMPLE PROBLEM, IN PLAIN WORDS</div>
-            <div class='b44-problem-quote'>“Find the biggest number that divides both.”</div>
-            <p class='b44-section-sub'>
-                In Bridge Task 3, you share <code>a</code> and <code>b</code> candies into equal gift bags:
-                <code>share_candies(12, 8) = 4</code>. Write Python so it works for any pair—including <code>0</code>.
-            </p>
-            <div class='b44-stuck-box'>
-                <div class='b44-eyebrow' style='margin-bottom:0.25rem;'>WHY STUDENTS GET STUCK (LOGIC-SYNTAX GAP)</div>
-                <p style='margin:0; font-size:0.94rem; color:#e2e8f0; line-height:1.5;'>
-                    Most students know GCD by hand, yet hit a <b>Production Halting Point</b> when translating
-                    simultaneous updates <code>(a, b) = (b, a % b)</code> without overwriting <code>a</code> first.
-                </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-    with p_right:
-        st.markdown(
-            """
-            <div class='b44-spec-panel'>
-                <div class='b44-tri-grid'>
-                    <div class='b44-tri-cell'>
-                        <div class='b44-tri-label'>YOU ARE GIVEN</div>
-                        <div class='b44-tri-val'>two whole numbers, <code>a</code> and <code>b</code></div>
-                    </div>
-                    <div class='b44-tri-cell'>
-                        <div class='b44-tri-label'>YOU MUST RETURN</div>
-                        <div class='b44-tri-val'>one integer: their largest common divisor</div>
-                    </div>
-                    <div class='b44-tri-cell'>
-                        <div class='b44-tri-label'>YOU ARE CHECKED BY</div>
-                        <div class='b44-tri-val'>4 RAM tests (2 examples + 2 boundary cases)</div>
-                    </div>
-                </div>
-                <div class='b44-eyebrow' style='margin-bottom:0.4rem;'>WORKED EXAMPLES YOU CAN CHECK BY HAND</div>
-                <div class='b44-ex-row'>
-                    <span class='b44-ex-call'>share_candies(12, 8)</span>
-                    <span class='b44-ex-res'>4 <span class='b44-ex-note'>· 4 divides both</span></span>
-                </div>
-                <div class='b44-ex-row'>
-                    <span class='b44-ex-call'>share_candies(24, 18)</span>
-                    <span class='b44-ex-res'>6 <span class='b44-ex-note'>· 12 does not divide 18</span></span>
-                </div>
-                <div class='b44-ex-row'>
-                    <span class='b44-ex-call'>share_candies(7, 5)</span>
-                    <span class='b44-ex-res'>1 <span class='b44-ex-note'>· coprime</span></span>
-                </div>
-                <div class='b44-ex-row'>
-                    <span class='b44-ex-call'>share_candies(9, 0)</span>
-                    <span class='b44-ex-res'>9 <span class='b44-ex-note'>· every non-zero number divides 0</span></span>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-    st.markdown("<div style='height:0.85rem;'></div>", unsafe_allow_html=True)
-
-    # Collapsible Secondary Framework Bubble
-    with st.expander("🧭 Trio Partnership, Three Editorial Gaps & Pilot Evaluation Framework (Team 2635)", expanded=False):
-        g1, g2 = st.columns(2, gap="medium")
-        with g1:
-            st.markdown("**Trio Partnership Logic Bridge**")
-            st.write(
-                "Students act as Active Co-creators through structured study reflections, manual code refinement, "
-                "and Third-Eye auditing of AI suggestions (Sweller, 2011). Teachers act as Learning Designers and "
-                "Ethical Mentors who curate curriculum-compliant tasks and enforce academic integrity limits. GenAI "
-                "tools—ChatGPT Logic Mode (5.4) for mathematical reasoning and Gemini Debug Mode (3.1 Pro) for "
-                "technical tracing—operate strictly as Socratic scaffolds inside the Zone of Proximal Development."
-            )
-            st.markdown("**Three Gaps Addressed by the Trio Model**")
-            st.write(
-                "To close the **teaching–learning gap**, AI tools supply timely ZPD hints while teachers design "
-                "structured scaffolds. To close the **pedagogical–technology gap**, students co-design logs and "
-                "verify whether AI clues align with course pedagogy. To close the **learning–technology gap**, "
-                "students practice Socratic prompting and boundary testing so AI supports rather than replaces thought."
-            )
-        with g2:
-            st.markdown("**Pilot Timeline, Scope & Evaluation Integrity**")
-            st.write(
-                "Designed for introductory Python courses within the MIT / AI and Educational Technology context, "
-                "Phase 1 (Mar–Aug 2026) focuses on task preparation and Phase 2 (Sep–Dec 2026) on classroom "
-                "execution. The broader repository roadmap covers 20 bridge tasks and 50 prompt templates; "
-                "5 Prototype tasks are active here, and any learning gain target is framed as an ambitious design "
-                "goal to be validated with clear instruments rather than claimed as achieved empirical data."
-            )
-            st.write(
-                "**Zero-Data Ethics & References:** Because no institutional ethics approval for data collection "
-                "is in place, zero participant counts, field notes, surveys, or student artifacts are stored. "
-                "References (APA 7): Sweller, J. (2011). *Cognitive load theory*. Psychology of Learning and "
-                "Motivation, 55, 37–76; Vygotsky, L. S. (1978). *Mind in society*. Harvard University Press."
-            )
 
 
 # =========================================================
