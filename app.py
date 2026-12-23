@@ -32,6 +32,7 @@ st.set_page_config(
 # Reserved local assets for future opening splash and desktop-to-VS-Code transition:
 # - Sitting mascot asset:  "assets/cat_sit.jpg"
 # - Standing mascot asset: "assets/cat_stand.jpg"
+# - Math mesh wallpaper:   "assets/brecht-corbeel-urorU7bAqrY-unsplash.jpg"
 def render_splash_or_transition_hook() -> None:
     """Clean placeholder hook for future splash and transition animations."""
     pass
@@ -1692,21 +1693,58 @@ LOCAL_SELF_CHECK_RUBRIC = {
 # ASSET & HELPER UTILITIES
 # =========================================================
 def _load_asset_image_base64(rel_path: str) -> str:
-    """Read local image asset as base64 data URI; returns empty string if missing."""
+    """Read local image asset as base64 data URI; checks assets/ and script directory."""
     try:
         base_dir = Path(__file__).resolve().parent
-        target = base_dir / rel_path
-        if not target.exists():
-            target = Path(rel_path)
-        if target.is_file():
-            raw = target.read_bytes()
-            encoded = base64.b64encode(raw).decode("ascii")
-            suffix = target.suffix.lower()
-            mime = "image/jpeg" if suffix in (".jpg", ".jpeg") else "image/png"
-            return f"data:{mime};base64,{encoded}"
+        filename_only = Path(rel_path).name
+        candidates = [
+            base_dir / rel_path,
+            base_dir / "assets" / filename_only,
+            base_dir / filename_only,
+            Path(rel_path),
+            Path("assets") / filename_only,
+            Path(filename_only),
+        ]
+        for target in candidates:
+            if target.is_file():
+                raw = target.read_bytes()
+                encoded = base64.b64encode(raw).decode("ascii")
+                suffix = target.suffix.lower()
+                mime = "image/jpeg" if suffix in (".jpg", ".jpeg") else "image/png"
+                return f"data:{mime};base64,{encoded}"
     except Exception:
         pass
     return ""
+
+
+def _build_math_wallpaper_uri() -> str:
+    """Return local uploaded math wallpaper data URI, with subtle geometric formula SVG fallback."""
+    uploaded_uri = _load_asset_image_base64("assets/brecht-corbeel-urorU7bAqrY-unsplash.jpg")
+    if uploaded_uri:
+        return uploaded_uri
+
+    fallback_svg = """<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='700' viewBox='0 0 1200 700'>
+      <rect width='1200' height='700' fill='#0a0d14'/>
+      <g stroke='#ffffff' stroke-opacity='0.28' fill='none' stroke-width='1.1'>
+        <ellipse cx='420' cy='430' rx='135' ry='135'/>
+        <ellipse cx='420' cy='430' rx='135' ry='55'/>
+        <ellipse cx='420' cy='430' rx='55' ry='135'/>
+        <path d='M 110 680 C 170 300, 390 360, 560 680'/>
+        <path d='M 150 680 C 210 330, 420 390, 600 680'/>
+        <path d='M 190 680 C 250 360, 450 420, 640 680'/>
+        <path d='M 540 240 Q 820 110 1140 290 T 920 680'/>
+        <path d='M 580 280 Q 840 150 1120 330 T 880 680'/>
+        <path d='M 620 320 Q 860 190 1100 370 T 840 680'/>
+      </g>
+      <g fill='#ffffff' fill-opacity='0.34' font-family='Georgia, serif' font-style='italic' font-size='26'>
+        <text x='420' y='72'>G_uv + Lambda g_uv = (8 pi G / c^4) T_uv</text>
+        <text x='660' y='265'>E = h nu</text>
+        <text x='440' y='265'>nabla . E = rho / eps_0</text>
+        <text x='545' y='495' font-size='34'>E = m c^2</text>
+      </g>
+    </svg>"""
+    encoded_svg = base64.b64encode(fallback_svg.encode("utf-8")).decode("ascii")
+    return f"data:image/svg+xml;base64,{encoded_svg}"
 
 
 def get_task_by_id(task_id: str) -> Dict[str, Any]:
@@ -2364,30 +2402,38 @@ def reset_ram_session() -> None:
 
 
 # =========================================================
-# GLOBAL HIGH-CONTRAST THEME CSS (STRICT DARK/LIGHT ISOLATION)
+# GLOBAL HIGH-CONTRAST THEME CSS + LOW-OPACITY MATH WALLPAPER
 # =========================================================
 def inject_global_styles() -> None:
+    bg_uri = _build_math_wallpaper_uri()
     st.markdown(
-        """
+        f"""
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
-        #MainMenu {visibility: hidden;}
-        footer {visibility: hidden;}
+        #MainMenu {{visibility: hidden;}}
+        footer {{visibility: hidden;}}
 
         /* =========================================================
-           1. DARK WORKSPACE CANVAS (#080c16) -> CRISP LIGHT TEXT (#f8fafc)
+           1. FULL-APP LOW-OPACITY MATH MESH BACKGROUND + DARK CANVAS
            ========================================================= */
-        .stApp {
-            background: radial-gradient(circle at 18% 8%, #12192c 0%, #090e1a 55%, #060911 100%) !important;
+        .stApp {{
+            background-color: #060911 !important;
+            background-image:
+                linear-gradient(180deg, rgba(6, 9, 17, 0.89) 0%, rgba(9, 14, 26, 0.91) 55%, rgba(6, 9, 17, 0.94) 100%),
+                url('{bg_uri}') !important;
+            background-size: cover !important;
+            background-position: center center !important;
+            background-attachment: fixed !important;
+            background-repeat: no-repeat !important;
             color: #f8fafc !important;
             font-family: "Plus Jakarta Sans", "Noto Sans TC", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-        }
-        .block-container {
+        }}
+        .block-container {{
             padding-top: 2.9rem !important;
             padding-bottom: 1.5rem !important;
             max-width: 1440px !important;
-        }
+        }}
 
         [data-testid="stAppViewContainer"] .stMarkdown p,
         [data-testid="stAppViewContainer"] .stMarkdown li,
@@ -2398,19 +2444,19 @@ def inject_global_styles() -> None:
         [data-testid="stAppViewContainer"] label,
         [data-testid="stAppViewContainer"] [data-testid="stWidgetLabel"] p,
         [data-testid="stAppViewContainer"] [data-testid="stCheckbox"] label span,
-        [data-testid="stAppViewContainer"] [data-testid="stRadio"] label span {
+        [data-testid="stAppViewContainer"] [data-testid="stRadio"] label span {{
             color: #f8fafc !important;
             font-size: 1rem;
             line-height: 1.6;
-        }
+        }}
         [data-testid="stAppViewContainer"] .stCaption,
-        [data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] p {
+        [data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] p {{
             color: #cbd5e1 !important;
             font-size: 0.9rem !important;
             line-height: 1.5 !important;
-        }
+        }}
         [data-testid="stAppViewContainer"] p code,
-        [data-testid="stAppViewContainer"] li code {
+        [data-testid="stAppViewContainer"] li code {{
             background-color: #1e293b !important;
             color: #7dd3fc !important;
             border: 1px solid #334155 !important;
@@ -2418,10 +2464,10 @@ def inject_global_styles() -> None:
             border-radius: 5px !important;
             font-family: "JetBrains Mono", monospace !important;
             font-size: 0.85rem !important;
-        }
+        }}
 
         /* Top Zero-Data Ethics Status Bar */
-        .ethics-top-bar {
+        .ethics-top-bar {{
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -2429,17 +2475,18 @@ def inject_global_styles() -> None:
             gap: 8px;
             padding: 0.55rem 1.1rem;
             border-radius: 999px;
-            background: #064e3b !important;
+            background: rgba(6, 78, 59, 0.95) !important;
             border: 1px solid #34d399 !important;
             color: #ecfdf5 !important;
             font-size: 0.84rem;
             font-weight: 700;
             margin-bottom: 0.85rem;
-        }
-        .ethics-top-bar span {
+            backdrop-filter: blur(6px);
+        }}
+        .ethics-top-bar span {{
             color: #ecfdf5 !important;
-        }
-        .ethics-pill {
+        }}
+        .ethics-pill {{
             padding: 0.18rem 0.7rem;
             border-radius: 999px;
             background: #022c22 !important;
@@ -2448,18 +2495,10 @@ def inject_global_styles() -> None:
             font-size: 0.73rem;
             font-weight: 800;
             letter-spacing: 0.04em;
-        }
+        }}
 
         /* Header & Display Typography */
-        .header-strip {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 0.8rem;
-        }
-        .lab-main-title {
+        .lab-main-title {{
             font-family: "Plus Jakarta Sans", "Noto Sans TC", "Inter", sans-serif !important;
             font-size: clamp(2.65rem, 3.8vw, 3.35rem) !important;
             font-weight: 800 !important;
@@ -2467,20 +2506,22 @@ def inject_global_styles() -> None:
             margin: 0 0 0.25rem 0 !important;
             line-height: 1.08 !important;
             letter-spacing: -0.025em !important;
-        }
-        .lab-title-gradient {
+            text-shadow: 0 4px 18px rgba(2, 6, 23, 0.85);
+        }}
+        .lab-title-gradient {{
             background: linear-gradient(90deg, #60a5fa 0%, #818cf8 50%, #67e8f9 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-        }
-        .lab-sub-caption {
+        }}
+        .lab-sub-caption {{
             font-size: 1.02rem;
             font-weight: 500;
-            color: #cbd5e1 !important;
+            color: #e2e8f0 !important;
             margin: 0;
             line-height: 1.5;
-        }
-        .proto-badge {
+            text-shadow: 0 2px 10px rgba(2, 6, 23, 0.85);
+        }}
+        .proto-badge {{
             display: inline-block;
             padding: 0.28rem 0.82rem;
             border-radius: 999px;
@@ -2490,48 +2531,49 @@ def inject_global_styles() -> None:
             font-size: 0.76rem;
             font-weight: 800;
             letter-spacing: 0.04em;
-        }
+        }}
 
         /* =========================================================
            ULTRA-CLEAR 15-SECOND HOME / OVERVIEW HERO & CARDS
            ========================================================= */
-        .b44-fast-hero {
-            background: linear-gradient(145deg, #10182b 0%, #0b1120 100%);
+        .b44-fast-hero {{
+            background: linear-gradient(145deg, rgba(16, 24, 43, 0.94) 0%, rgba(11, 17, 32, 0.96) 100%);
             border: 1.5px solid #2b3a55;
             border-radius: 22px;
             padding: 1.55rem 1.8rem;
             margin-bottom: 1.05rem;
-            box-shadow: 0 20px 46px rgba(2, 6, 23, 0.58);
-        }
-        .b44-eyebrow {
+            box-shadow: 0 20px 46px rgba(2, 6, 23, 0.65);
+            backdrop-filter: blur(8px);
+        }}
+        .b44-eyebrow {{
             font-family: "JetBrains Mono", "Noto Sans TC", monospace;
             font-size: 0.78rem;
             font-weight: 700;
             letter-spacing: 0.08em;
             color: #7dd3fc !important;
             margin-bottom: 0.35rem;
-        }
-        .b44-hero-headline {
+        }}
+        .b44-hero-headline {{
             font-size: clamp(1.8rem, 2.6vw, 2.3rem) !important;
             font-weight: 800 !important;
             color: #ffffff !important;
             letter-spacing: -0.02em;
             line-height: 1.18;
             margin: 0 0 0.55rem 0;
-        }
-        .b44-hero-one-liner {
+        }}
+        .b44-hero-one-liner {{
             font-size: 1.06rem;
             color: #e2e8f0 !important;
             line-height: 1.58;
             margin: 0 0 0.85rem 0;
             max-width: 960px;
-        }
-        .b44-quick-pills {
+        }}
+        .b44-quick-pills {{
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-        }
-        .b44-qpill {
+        }}
+        .b44-qpill {{
             padding: 0.28rem 0.75rem;
             border-radius: 999px;
             background: #172554;
@@ -2540,10 +2582,10 @@ def inject_global_styles() -> None:
             font-family: "JetBrains Mono", "Noto Sans TC", monospace;
             font-size: 0.78rem;
             font-weight: 700;
-        }
+        }}
 
         /* OVERSIZED HERO TRANSITION BUTTON */
-        .hero-cta-zone .stButton > button[kind="primary"] {
+        .hero-cta-zone .stButton > button[kind="primary"] {{
             min-height: 4.35rem !important;
             font-size: 1.32rem !important;
             font-weight: 800 !important;
@@ -2553,48 +2595,49 @@ def inject_global_styles() -> None:
             border: 2px solid #93c5fd !important;
             color: #ffffff !important;
             box-shadow: 0 12px 32px rgba(37, 99, 235, 0.55), 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
-        }
-        .hero-cta-zone .stButton > button[kind="primary"]:hover {
+        }}
+        .hero-cta-zone .stButton > button[kind="primary"]:hover {{
             transform: translateY(-3px) scale(1.015) !important;
             background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 50%, #0891b2 100%) !important;
             border-color: #ffffff !important;
             box-shadow: 0 16px 38px rgba(6, 182, 212, 0.6) !important;
-        }
+        }}
 
-        .b44-section-title {
+        .b44-section-title {{
             font-size: clamp(1.5rem, 2.15vw, 1.9rem) !important;
             font-weight: 800 !important;
             color: #ffffff !important;
             letter-spacing: -0.02em;
             line-height: 1.2;
             margin: 0 0 0.35rem 0;
-        }
-        .b44-section-sub {
+        }}
+        .b44-section-sub {{
             font-size: 1rem;
-            color: #cbd5e1 !important;
+            color: #e2e8f0 !important;
             line-height: 1.55;
             margin: 0;
-        }
-        .b44-move-card {
-            background: #111827 !important;
+        }}
+        .b44-move-card {{
+            background: rgba(17, 24, 39, 0.94) !important;
             border: 1.5px solid #2c3b54 !important;
             border-radius: 16px;
             padding: 1.25rem 1.3rem;
             height: 100%;
-            box-shadow: 0 10px 26px rgba(2, 6, 23, 0.42);
+            box-shadow: 0 10px 26px rgba(2, 6, 23, 0.48);
             transition: transform 0.2s ease, border-color 0.2s ease;
-        }
-        .b44-move-card:hover {
+            backdrop-filter: blur(6px);
+        }}
+        .b44-move-card:hover {{
             transform: translateY(-2px);
             border-color: #60a5fa !important;
-        }
-        .b44-move-top {
+        }}
+        .b44-move-top {{
             display: flex;
             align-items: center;
             justify-content: space-between;
             margin-bottom: 0.85rem;
-        }
-        .b44-move-icon {
+        }}
+        .b44-move-icon {{
             width: 38px;
             height: 38px;
             border-radius: 10px;
@@ -2607,41 +2650,42 @@ def inject_global_styles() -> None:
             font-family: "JetBrains Mono", monospace;
             font-size: 0.95rem;
             font-weight: 800;
-        }
-        .b44-move-step {
+        }}
+        .b44-move-step {{
             font-family: "JetBrains Mono", "Noto Sans TC", monospace;
             font-size: 0.78rem;
             font-weight: 800;
             letter-spacing: 0.04em;
             color: #7dd3fc !important;
-        }
-        .b44-move-heading {
+        }}
+        .b44-move-heading {{
             font-size: 1.18rem;
             font-weight: 800;
             color: #ffffff !important;
             margin-bottom: 0.4rem;
-        }
-        .b44-move-body {
+        }}
+        .b44-move-body {{
             font-size: 0.97rem;
             color: #cbd5e1 !important;
             line-height: 1.55;
-        }
-        .b44-chip-strip {
-            background: #0f1624 !important;
+        }}
+        .b44-chip-strip {{
+            background: rgba(15, 22, 36, 0.94) !important;
             border: 1px solid #263147 !important;
             border-radius: 16px;
             padding: 0.95rem 1.2rem;
             margin: 0.95rem 0 0.5rem 0;
-        }
-        .b44-chip-header {
+            backdrop-filter: blur(6px);
+        }}
+        .b44-chip-header {{
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 8px;
             margin-bottom: 0.55rem;
-        }
-        .b44-chip {
+        }}
+        .b44-chip {{
             display: inline-block;
             padding: 0.28rem 0.72rem;
             border-radius: 999px;
@@ -2652,28 +2696,29 @@ def inject_global_styles() -> None:
             font-size: 0.8rem;
             font-weight: 600;
             margin: 0.2rem 0.35rem 0.2rem 0;
-        }
+        }}
 
         /* =========================================================
            TOP 5-STAGE RAIL (LARGE, VIVID, FULL LABELS)
            ========================================================= */
-        .stage-rail-wrap {
-            background: #111827 !important;
+        .stage-rail-wrap {{
+            background: rgba(17, 24, 39, 0.94) !important;
             border: 1.5px solid #3b4c6b !important;
             border-radius: 18px;
             padding: 0.7rem 0.9rem;
             margin-bottom: 0.9rem;
-            box-shadow: 0 12px 28px rgba(2, 6, 23, 0.5);
-        }
-        .rail-helper-label {
+            box-shadow: 0 12px 28px rgba(2, 6, 23, 0.55);
+            backdrop-filter: blur(8px);
+        }}
+        .rail-helper-label {{
             font-family: "JetBrains Mono", "Noto Sans TC", monospace;
             font-size: 0.72rem;
             font-weight: 800;
             letter-spacing: 0.04em;
             color: #7dd3fc !important;
             margin-bottom: 0.28rem;
-        }
-        .stage-rail-wrap .stButton > button {
+        }}
+        .stage-rail-wrap .stButton > button {{
             min-height: 3.35rem !important;
             padding: 0.55rem 0.45rem !important;
             font-size: 0.98rem !important;
@@ -2681,35 +2726,36 @@ def inject_global_styles() -> None:
             letter-spacing: 0.01em !important;
             white-space: nowrap !important;
             border-radius: 14px !important;
-        }
-        .stage-rail-wrap .stButton > button[kind="secondary"] {
+        }}
+        .stage-rail-wrap .stButton > button[kind="secondary"] {{
             background: linear-gradient(180deg, #1e293b 0%, #172033 100%) !important;
             border: 2px solid #4f6488 !important;
             color: #f8fafc !important;
-        }
-        .stage-rail-wrap .stButton > button[kind="secondary"]:hover {
+        }}
+        .stage-rail-wrap .stButton > button[kind="secondary"]:hover {{
             background: linear-gradient(180deg, #27364f 0%, #1e293b 100%) !important;
             border-color: #67e8f9 !important;
             color: #ffffff !important;
             box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3) !important;
-        }
-        .stage-rail-wrap .stButton > button[kind="primary"] {
+        }}
+        .stage-rail-wrap .stButton > button[kind="primary"] {{
             background: linear-gradient(90deg, #2563eb 0%, #4f46e5 52%, #06b6d4 100%) !important;
             border: 2px solid #bae6fd !important;
             color: #ffffff !important;
             box-shadow: 0 8px 24px rgba(37, 99, 235, 0.6) !important;
-        }
+        }}
 
-        [data-testid="stVerticalBlockBorderWrapper"] {
-            background: #111827 !important;
+        [data-testid="stVerticalBlockBorderWrapper"] {{
+            background: rgba(17, 24, 39, 0.95) !important;
             border: 1px solid #334155 !important;
             border-radius: 16px !important;
-        }
+            backdrop-filter: blur(8px);
+        }}
 
         /* =========================================================
            2. DARK CALLOUT BOXES ON MAIN CANVAS (#0f172a -> #f8fafc)
            ========================================================= */
-        .rule-callout-navy {
+        [data-testid="stAppViewContainer"] .rule-callout-navy {{
             background: #0f172a !important;
             border: 1px solid #38bdf8 !important;
             border-left: 4px solid #38bdf8 !important;
@@ -2720,16 +2766,16 @@ def inject_global_styles() -> None:
             color: #f8fafc !important;
             font-size: 0.94rem !important;
             line-height: 1.55 !important;
-        }
-        .rule-callout-navy p,
-        .rule-callout-navy span,
-        .rule-callout-navy div {
+        }}
+        [data-testid="stAppViewContainer"] .rule-callout-navy p,
+        [data-testid="stAppViewContainer"] .rule-callout-navy span,
+        [data-testid="stAppViewContainer"] .rule-callout-navy div {{
             color: #f8fafc !important;
-        }
-        .rule-callout-navy b {
+        }}
+        [data-testid="stAppViewContainer"] .rule-callout-navy b {{
             color: #7dd3fc !important;
-        }
-        .rule-callout-navy code {
+        }}
+        [data-testid="stAppViewContainer"] .rule-callout-navy code {{
             background: #1e293b !important;
             color: #e0f2fe !important;
             border: 1px solid #475569 !important;
@@ -2737,72 +2783,87 @@ def inject_global_styles() -> None:
             border-radius: 6px !important;
             font-family: "JetBrains Mono", monospace !important;
             font-size: 0.84rem !important;
-        }
+        }}
 
         /* =========================================================
-           3. LIGHT CARDS & TABLES (#ffffff / #fffbeb -> #0f172a DARK TEXT)
+           3. LIGHT CARDS & TABLES (#ffffff / #fffbeb -> HIGH-CONTRAST #0f172a / #78350f)
+           (Explicitly scoped under [data-testid="stAppViewContainer"] to override global light text)
            ========================================================= */
-        .scaffold-card {
+        [data-testid="stAppViewContainer"] .scaffold-card {{
             background: #ffffff !important;
             color: #0f172a !important;
-            border: 1px solid #cbd5e1 !important;
+            border: 1.5px solid #cbd5e1 !important;
             border-radius: 14px !important;
-            padding: 0.9rem 1.05rem !important;
-            margin-bottom: 0.65rem !important;
-            box-shadow: 0 4px 12px rgba(2, 6, 23, 0.22) !important;
+            padding: 0.95rem 1.1rem !important;
+            margin-bottom: 0.7rem !important;
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.28) !important;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
-        }
-        .scaffold-card p,
-        .scaffold-card div,
-        .scaffold-card span,
-        .scaffold-card b,
-        .scaffold-card strong {
+        }}
+        [data-testid="stAppViewContainer"] .scaffold-card p,
+        [data-testid="stAppViewContainer"] .scaffold-card div,
+        [data-testid="stAppViewContainer"] .scaffold-card span:not(.mismatch-tag),
+        [data-testid="stAppViewContainer"] .scaffold-card li {{
+            color: #111827 !important;
+            line-height: 1.55 !important;
+            font-weight: 500 !important;
+        }}
+        [data-testid="stAppViewContainer"] .scaffold-card b,
+        [data-testid="stAppViewContainer"] .scaffold-card strong {{
             color: #0f172a !important;
-            line-height: 1.5 !important;
-        }
-        .scaffold-card code {
+            font-weight: 800 !important;
+        }}
+        [data-testid="stAppViewContainer"] .scaffold-card code {{
             background: #f1f5f9 !important;
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
             padding: 0.1rem 0.34rem !important;
             border-radius: 4px !important;
             font-family: "JetBrains Mono", monospace !important;
-        }
-        .scaffold-card:hover {
+        }}
+        [data-testid="stAppViewContainer"] .scaffold-card:hover {{
             transform: translateY(-2px);
             border-color: #60a5fa !important;
             box-shadow: 0 10px 22px rgba(59, 130, 246, 0.24) !important;
-        }
-        .scaffold-card-amber {
+        }}
+
+        [data-testid="stAppViewContainer"] .scaffold-card-amber {{
             background: #fffbeb !important;
             color: #78350f !important;
-            border: 1px solid #f59e0b !important;
-            border-left: 4px solid #d97706 !important;
+            border: 1.5px solid #f59e0b !important;
+            border-left: 5px solid #d97706 !important;
             border-radius: 14px !important;
-            padding: 0.85rem 1rem !important;
-            margin-bottom: 0.65rem !important;
-        }
-        .scaffold-card-amber p,
-        .scaffold-card-amber div,
-        .scaffold-card-amber span,
-        .scaffold-card-amber b {
+            padding: 0.9rem 1.05rem !important;
+            margin-bottom: 0.7rem !important;
+            box-shadow: 0 6px 16px rgba(2, 6, 23, 0.25) !important;
+        }}
+        [data-testid="stAppViewContainer"] .scaffold-card-amber p,
+        [data-testid="stAppViewContainer"] .scaffold-card-amber div,
+        [data-testid="stAppViewContainer"] .scaffold-card-amber span {{
             color: #78350f !important;
-        }
-        .mismatch-tag {
+            line-height: 1.55 !important;
+            font-weight: 600 !important;
+        }}
+        [data-testid="stAppViewContainer"] .scaffold-card-amber b,
+        [data-testid="stAppViewContainer"] .scaffold-card-amber strong {{
+            color: #451a03 !important;
+            font-weight: 800 !important;
+        }}
+
+        [data-testid="stAppViewContainer"] .mismatch-tag {{
             display: inline-block;
-            padding: 0.16rem 0.58rem;
+            padding: 0.18rem 0.62rem;
             border-radius: 999px;
             background: #fef3c7 !important;
             border: 1px solid #f59e0b !important;
             color: #78350f !important;
-            font-size: 0.74rem;
-            font-weight: 700;
+            font-size: 0.75rem !important;
+            font-weight: 800 !important;
             margin-right: 0.35rem;
-            margin-top: 0.25rem;
-        }
+            margin-top: 0.28rem;
+        }}
 
         /* Light Tables -> Dark Text */
-        table, [data-testid="stTable"] table {
+        table, [data-testid="stTable"] table {{
             width: 100% !important;
             background-color: #ffffff !important;
             color: #0f172a !important;
@@ -2810,87 +2871,87 @@ def inject_global_styles() -> None:
             border: 1px solid #cbd5e1 !important;
             border-radius: 10px !important;
             overflow: hidden !important;
-        }
-        th, [data-testid="stTable"] th {
+        }}
+        th, [data-testid="stTable"] th {{
             background-color: #e2e8f0 !important;
             color: #0f172a !important;
             font-weight: 800 !important;
             border: 1px solid #cbd5e1 !important;
             padding: 0.48rem 0.7rem !important;
             text-align: left !important;
-        }
-        td, [data-testid="stTable"] td {
+        }}
+        td, [data-testid="stTable"] td {{
             background-color: #ffffff !important;
             color: #111827 !important;
             border: 1px solid #e2e8f0 !important;
             padding: 0.48rem 0.7rem !important;
-        }
+        }}
 
         /* =========================================================
            4. DARK EXPANDERS (#0f172a / #111827 -> #f8fafc LIGHT TEXT)
            ========================================================= */
         [data-testid="stExpander"],
-        [data-testid="stExpander"] details {
+        [data-testid="stExpander"] details {{
             background-color: #0f172a !important;
             border: 1px solid #334155 !important;
             border-radius: 12px !important;
             color: #f8fafc !important;
-        }
+        }}
         [data-testid="stExpander"] summary,
-        [data-testid="stExpander"] details > summary {
+        [data-testid="stExpander"] details > summary {{
             background-color: #111827 !important;
             color: #f8fafc !important;
             font-weight: 700 !important;
             border-radius: 12px !important;
-        }
+        }}
         [data-testid="stExpander"] summary:hover,
-        [data-testid="stExpander"] details > summary:hover {
+        [data-testid="stExpander"] details > summary:hover {{
             background-color: #1e293b !important;
             color: #ffffff !important;
-        }
+        }}
         [data-testid="stExpander"] summary p,
         [data-testid="stExpander"] summary span,
-        [data-testid="stExpander"] summary svg {
+        [data-testid="stExpander"] summary svg {{
             color: #f8fafc !important;
             fill: #f8fafc !important;
-        }
+        }}
         [data-testid="stExpander"] details > div,
-        [data-testid="stExpanderDetails"] {
+        [data-testid="stExpanderDetails"] {{
             background-color: #0f172a !important;
             color: #f8fafc !important;
             border-top: 1px solid #334155 !important;
-        }
+        }}
         [data-testid="stExpander"] p,
         [data-testid="stExpander"] li,
         [data-testid="stExpander"] span,
         [data-testid="stExpander"] strong,
         [data-testid="stExpander"] b,
-        [data-testid="stExpander"] [data-testid="stCaptionContainer"] p {
+        [data-testid="stExpander"] [data-testid="stCaptionContainer"] p {{
             color: #e5e7eb !important;
             font-size: 0.94rem !important;
             line-height: 1.58 !important;
-        }
-        [data-testid="stExpander"] code {
+        }}
+        [data-testid="stExpander"] code {{
             background-color: #1e293b !important;
             color: #7dd3fc !important;
             border: 1px solid #334155 !important;
-        }
+        }}
         [data-testid="stExpander"] .katex,
-        [data-testid="stExpander"] .katex * {
+        [data-testid="stExpander"] .katex * {{
             color: #f8fafc !important;
-        }
+        }}
 
         /* =========================================================
            5. DARK CODE BLOCKS (st.code / pre) EVERYWHERE (#111827 -> #f8fafc)
            ========================================================= */
         [data-testid="stCode"],
         [data-testid="stCodeBlock"],
-        pre {
+        pre {{
             background-color: #111827 !important;
             color: #f8fafc !important;
             border: 1px solid #334155 !important;
             border-radius: 10px !important;
-        }
+        }}
         [data-testid="stCode"] pre,
         [data-testid="stCode"] code,
         [data-testid="stCode"] span,
@@ -2898,70 +2959,70 @@ def inject_global_styles() -> None:
         [data-testid="stCodeBlock"] code,
         [data-testid="stCodeBlock"] span,
         pre code,
-        pre span {
+        pre span {{
             background-color: transparent !important;
             color: #f8fafc !important;
             font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
-        }
+        }}
 
         /* =========================================================
            6. LIGHT POPOVER DRAWER (#ffffff -> #0f172a DARK TEXT + HIGH-CONTRAST BUTTON)
            ========================================================= */
-        [data-testid="stPopoverBody"] {
+        [data-testid="stPopoverBody"] {{
             background-color: #ffffff !important;
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
-        }
+        }}
         [data-testid="stPopoverBody"] p,
         [data-testid="stPopoverBody"] h4,
         [data-testid="stPopoverBody"] span,
         [data-testid="stPopoverBody"] strong,
-        [data-testid="stPopoverBody"] [data-testid="stCaptionContainer"] p {
+        [data-testid="stPopoverBody"] [data-testid="stCaptionContainer"] p {{
             color: #0f172a !important;
-        }
+        }}
         [data-testid="stPopoverBody"] .katex,
-        [data-testid="stPopoverBody"] .katex * {
+        [data-testid="stPopoverBody"] .katex * {{
             color: #0f172a !important;
-        }
+        }}
         [data-testid="stPopoverBody"] pre,
         [data-testid="stPopoverBody"] pre code,
-        [data-testid="stPopoverBody"] pre span {
+        [data-testid="stPopoverBody"] pre span {{
             background-color: #111827 !important;
             color: #f8fafc !important;
-        }
-        [data-testid="stPopoverBody"] .stButton > button {
+        }}
+        [data-testid="stPopoverBody"] .stButton > button {{
             min-height: 2.85rem !important;
             font-size: 0.96rem !important;
             background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%) !important;
             color: #ffffff !important;
             border: 1.5px solid #1e40af !important;
-        }
+        }}
         [data-testid="stPopoverBody"] .stButton > button p,
-        [data-testid="stPopoverBody"] .stButton > button span {
+        [data-testid="stPopoverBody"] .stButton > button span {{
             color: #ffffff !important;
-        }
-        [data-testid="stPopoverBody"] .stButton > button:hover {
+        }}
+        [data-testid="stPopoverBody"] .stButton > button:hover {{
             background: linear-gradient(90deg, #1e40af 0%, #1d4ed8 100%) !important;
             color: #ffffff !important;
-        }
+        }}
         [data-testid="stPopoverBody"] [data-testid="stExpander"] summary,
         [data-testid="stPopoverBody"] [data-testid="stExpander"] summary p,
         [data-testid="stPopoverBody"] [data-testid="stExpander"] summary span,
         [data-testid="stPopoverBody"] [data-testid="stExpander"] details > div p,
-        [data-testid="stPopoverBody"] [data-testid="stExpander"] details > div span {
+        [data-testid="stPopoverBody"] [data-testid="stExpander"] details > div span {{
             color: #f8fafc !important;
-        }
+        }}
 
         /* =========================================================
            7. MODAL DIALOG (#ffffff LIGHT SURFACE + #111827 DARK CODE/PROMPT)
            ========================================================= */
         [data-testid="stDialog"] [role="dialog"],
-        div[role="dialog"] {
+        div[role="dialog"] {{
             background-color: #ffffff !important;
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
             box-shadow: 0 24px 56px rgba(2, 6, 23, 0.55) !important;
-        }
+        }}
         [data-testid="stDialog"] [role="dialog"] h1,
         [data-testid="stDialog"] [role="dialog"] h2,
         [data-testid="stDialog"] [role="dialog"] h3,
@@ -2974,17 +3035,17 @@ def inject_global_styles() -> None:
         div[role="dialog"] h2,
         div[role="dialog"] h3,
         div[role="dialog"] p,
-        div[role="dialog"] strong {
+        div[role="dialog"] strong {{
             color: #0f172a !important;
-        }
+        }}
         [data-testid="stDialog"] [data-testid="stCaptionContainer"] p,
-        div[role="dialog"] [data-testid="stCaptionContainer"] p {
+        div[role="dialog"] [data-testid="stCaptionContainer"] p {{
             color: #334155 !important;
             font-weight: 700 !important;
-        }
+        }}
         [data-testid="stDialog"] p code,
         [data-testid="stDialog"] li code,
-        div[role="dialog"] p code {
+        div[role="dialog"] p code {{
             background-color: #f1f5f9 !important;
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
@@ -2992,43 +3053,43 @@ def inject_global_styles() -> None:
             border-radius: 5px !important;
             font-family: "JetBrains Mono", monospace !important;
             font-size: 0.84rem !important;
-        }
-        .dialog-math-box {
+        }}
+        .dialog-math-box {{
             background-color: #f8fafc !important;
             border: 1px solid #cbd5e1 !important;
             border-radius: 10px !important;
             padding: 0.75rem 0.9rem !important;
             color: #0f172a !important;
             margin-top: 0.25rem !important;
-        }
+        }}
         [data-testid="stDialog"] .katex,
         [data-testid="stDialog"] .katex *,
         div[role="dialog"] .katex,
-        div[role="dialog"] .katex * {
+        div[role="dialog"] .katex * {{
             color: #0f172a !important;
-        }
+        }}
         [data-testid="stDialog"] [data-testid="stCode"],
         [data-testid="stDialog"] pre,
         div[role="dialog"] [data-testid="stCode"],
-        div[role="dialog"] pre {
+        div[role="dialog"] pre {{
             background-color: #111827 !important;
             color: #f8fafc !important;
             border: 1px solid #334155 !important;
             border-radius: 10px !important;
             padding: 0.75rem 0.9rem !important;
             font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
-        }
+        }}
         [data-testid="stDialog"] pre code,
         [data-testid="stDialog"] pre span,
         div[role="dialog"] pre code,
-        div[role="dialog"] pre span {
+        div[role="dialog"] pre span {{
             background-color: transparent !important;
             color: #f8fafc !important;
             font-family: "JetBrains Mono", "Fira Code", Consolas, monospace !important;
             font-size: 0.83rem !important;
             line-height: 1.5 !important;
-        }
-        .dialog-prompt-box {
+        }}
+        .dialog-prompt-box {{
             background-color: #0f172a !important;
             border: 1px solid #334155 !important;
             border-left: 4px solid #38bdf8 !important;
@@ -3038,85 +3099,85 @@ def inject_global_styles() -> None:
             color: #f8fafc !important;
             font-size: 0.9rem !important;
             line-height: 1.5 !important;
-        }
+        }}
         .dialog-prompt-box p,
         .dialog-prompt-box span,
-        .dialog-prompt-box div {
+        .dialog-prompt-box div {{
             color: #f8fafc !important;
-        }
+        }}
         .dialog-prompt-box b,
-        .dialog-prompt-box strong {
+        .dialog-prompt-box strong {{
             color: #7dd3fc !important;
-        }
-        .dialog-prompt-box code {
+        }}
+        .dialog-prompt-box code {{
             background-color: #1e293b !important;
             color: #e0f2fe !important;
             border: 1px solid #475569 !important;
             padding: 0.1rem 0.36rem !important;
             border-radius: 5px !important;
             font-family: "JetBrains Mono", monospace !important;
-        }
+        }}
         [data-testid="stDialog"] button,
-        div[role="dialog"] button {
+        div[role="dialog"] button {{
             background-color: #f1f5f9 !important;
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
-        }
+        }}
         [data-testid="stDialog"] button svg,
-        div[role="dialog"] button svg {
+        div[role="dialog"] button svg {{
             color: #0f172a !important;
             fill: #0f172a !important;
-        }
+        }}
         [data-testid="stDialog"] button:hover,
-        div[role="dialog"] button:hover {
+        div[role="dialog"] button:hover {{
             background-color: #e2e8f0 !important;
             color: #0f172a !important;
             border-color: #94a3b8 !important;
-        }
+        }}
 
         /* =========================================================
            8. LIGHT ALERTS, INPUTS & SELECTBOXES (#ffffff -> #0f172a)
            ========================================================= */
-        [data-testid="stAlert"] {
+        [data-testid="stAlert"] {{
             background-color: #f8fafc !important;
             border: 1px solid #93c5fd !important;
-        }
+        }}
         [data-testid="stAlert"] p,
         [data-testid="stAlert"] span,
-        [data-testid="stAlert"] code {
+        [data-testid="stAlert"] code {{
             color: #0f172a !important;
-        }
+        }}
 
         input,
         textarea,
         [data-baseweb="input"] input,
         [data-baseweb="textarea"] textarea,
-        [data-baseweb="select"] > div {
+        [data-baseweb="select"] > div {{
             background-color: #ffffff !important;
             color: #0f172a !important;
             border: 1px solid #94a3b8 !important;
-        }
+        }}
         [data-baseweb="select"] span,
         [data-baseweb="select"] div,
-        [data-baseweb="select"] svg {
+        [data-baseweb="select"] svg {{
             color: #0f172a !important;
             fill: #0f172a !important;
-        }
+        }}
         input::placeholder,
-        textarea::placeholder {
+        textarea::placeholder {{
             color: #64748b !important;
             opacity: 1 !important;
-        }
+        }}
         ul[role="listbox"],
         ul[role="listbox"] li,
-        ul[role="listbox"] span {
+        ul[role="listbox"] span {{
             background-color: #ffffff !important;
             color: #0f172a !important;
-        }
-        ul[role="listbox"] li:hover {
+        }}
+        ul[role="listbox"] li:hover {{
             background-color: #e2e8f0 !important;
             color: #0f172a !important;
-        }
+        }}
 
         /* =========================================================
            9. ALL MAIN APP BUTTONS (ENLARGED, VIVID & HIGH-CONTRAST)
@@ -3124,7 +3185,7 @@ def inject_global_styles() -> None:
         .stButton > button,
         [data-testid="stExpander"] .stButton > button,
         [data-testid="stPopover"] > button,
-        [data-testid="stFormSubmitButton"] > button {
+        [data-testid="stFormSubmitButton"] > button {{
             min-height: 3.1rem !important;
             padding: 0.55rem 0.9rem !important;
             border-radius: 12px !important;
@@ -3135,7 +3196,7 @@ def inject_global_styles() -> None:
             border: 1.5px solid #5b7299 !important;
             box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35) !important;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease !important;
-        }
+        }}
         .stButton > button p,
         .stButton > button span,
         [data-testid="stExpander"] .stButton > button p,
@@ -3143,22 +3204,22 @@ def inject_global_styles() -> None:
         [data-testid="stPopover"] > button p,
         [data-testid="stPopover"] > button span,
         [data-testid="stFormSubmitButton"] > button p,
-        [data-testid="stFormSubmitButton"] > button span {
+        [data-testid="stFormSubmitButton"] > button span {{
             color: #ffffff !important;
             font-size: 1.02rem !important;
             font-weight: 800 !important;
-        }
+        }}
         .stButton > button:hover,
         .stButton > button:focus,
         [data-testid="stExpander"] .stButton > button:hover,
         [data-testid="stPopover"] > button:hover,
-        [data-testid="stFormSubmitButton"] > button:hover {
+        [data-testid="stFormSubmitButton"] > button:hover {{
             transform: translateY(-2px) scale(1.01) !important;
             box-shadow: 0 10px 24px rgba(56, 189, 248, 0.34) !important;
             background: linear-gradient(180deg, #314566 0%, #223047 100%) !important;
             border-color: #67e8f9 !important;
             color: #ffffff !important;
-        }
+        }}
         .stButton > button:hover p,
         .stButton > button:hover span,
         .stButton > button:focus p,
@@ -3166,50 +3227,50 @@ def inject_global_styles() -> None:
         [data-testid="stExpander"] .stButton > button:hover p,
         [data-testid="stPopover"] > button:hover p,
         [data-testid="stPopover"] > button:hover span,
-        [data-testid="stFormSubmitButton"] > button:hover p {
+        [data-testid="stFormSubmitButton"] > button:hover p {{
             color: #ffffff !important;
-        }
+        }}
         .stButton > button:active,
-        [data-testid="stPopover"] > button:active {
+        [data-testid="stPopover"] > button:active {{
             background-color: #0f172a !important;
             color: #ffffff !important;
-        }
-        .stButton > button:disabled {
+        }}
+        .stButton > button:disabled {{
             background-color: #334155 !important;
             color: #cbd5e1 !important;
             border-color: #475569 !important;
             opacity: 0.85 !important;
-        }
+        }}
         .stButton > button:disabled p,
-        .stButton > button:disabled span {
+        .stButton > button:disabled span {{
             color: #cbd5e1 !important;
-        }
+        }}
 
         /* Primary Vivid Gradient Button (#2563eb -> #4f46e5 -> #0891b2) */
         .stButton > button[kind="primary"],
-        [data-testid="stFormSubmitButton"] > button[kind="primary"] {
+        [data-testid="stFormSubmitButton"] > button[kind="primary"] {{
             background: linear-gradient(90deg, #2563eb 0%, #4f46e5 55%, #0891b2 100%) !important;
             border: 2px solid #93c5fd !important;
             color: #ffffff !important;
             box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45) !important;
-        }
+        }}
         .stButton > button[kind="primary"] p,
         .stButton > button[kind="primary"] span,
-        [data-testid="stFormSubmitButton"] > button[kind="primary"] p {
+        [data-testid="stFormSubmitButton"] > button[kind="primary"] p {{
             color: #ffffff !important;
-        }
+        }}
         .stButton > button[kind="primary"]:hover,
-        [data-testid="stFormSubmitButton"] > button[kind="primary"]:hover {
+        [data-testid="stFormSubmitButton"] > button[kind="primary"]:hover {{
             background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 55%, #0e7490 100%) !important;
             border-color: #ffffff !important;
             color: #ffffff !important;
             box-shadow: 0 12px 28px rgba(6, 182, 212, 0.52) !important;
-        }
+        }}
 
         /* =========================================================
            10. BASE44 "AI STUDIO" EXPANDED ORANGE CAT AGENT UI (DARK -> LIGHT)
            ========================================================= */
-        .ai-studio-header {
+        .ai-studio-header {{
             background: #131826 !important;
             border: 1px solid #2a3346 !important;
             border-radius: 14px 14px 0 0;
@@ -3217,13 +3278,13 @@ def inject_global_styles() -> None:
             display: flex;
             align-items: center;
             justify-content: space-between;
-        }
-        .ai-studio-title-wrap {
+        }}
+        .ai-studio-title-wrap {{
             display: flex;
             align-items: center;
             gap: 9px;
-        }
-        .ai-studio-sparkle {
+        }}
+        .ai-studio-sparkle {{
             width: 28px;
             height: 28px;
             border-radius: 8px;
@@ -3234,22 +3295,22 @@ def inject_global_styles() -> None:
             align-items: center;
             justify-content: center;
             font-size: 0.95rem;
-        }
-        .ai-studio-title {
+        }}
+        .ai-studio-title {{
             font-size: 0.98rem;
             font-weight: 800;
             color: #f8fafc !important;
             line-height: 1.1;
-        }
-        .ai-studio-sub {
+        }}
+        .ai-studio-sub {{
             font-family: "JetBrains Mono", "Noto Sans TC", monospace;
             font-size: 0.66rem;
             font-weight: 700;
             color: #cbd5e1 !important;
             letter-spacing: 0.04em;
             margin-top: 2px;
-        }
-        .socratic-guard-pill {
+        }}
+        .socratic-guard-pill {{
             display: inline-flex;
             align-items: center;
             gap: 5px;
@@ -3261,8 +3322,8 @@ def inject_global_styles() -> None:
             font-family: "JetBrains Mono", "Noto Sans TC", monospace;
             font-size: 0.69rem;
             font-weight: 700;
-        }
-        .session-counter-pill {
+        }}
+        .session-counter-pill {{
             font-family: "JetBrains Mono", "Noto Sans TC", monospace;
             font-size: 0.69rem;
             color: #f1f5f9 !important;
@@ -3270,8 +3331,8 @@ def inject_global_styles() -> None:
             border: 1px solid #475569 !important;
             padding: 0.18rem 0.55rem;
             border-radius: 8px;
-        }
-        .ai-studio-welcome {
+        }}
+        .ai-studio-welcome {{
             background: #151b2b !important;
             border: 1px solid #334155 !important;
             border-radius: 14px;
@@ -3280,8 +3341,8 @@ def inject_global_styles() -> None:
             font-size: 0.88rem;
             line-height: 1.55;
             margin-bottom: 0.55rem;
-        }
-        .ai-studio-thinking {
+        }}
+        .ai-studio-thinking {{
             background: #151b2b !important;
             border: 1px solid #475569 !important;
             border-radius: 12px;
@@ -3293,11 +3354,11 @@ def inject_global_styles() -> None:
             font-size: 0.84rem;
             font-weight: 600;
             margin: 0.55rem 0;
-        }
-        .ai-studio-thinking span {
+        }}
+        .ai-studio-thinking span {{
             color: #f8fafc !important;
-        }
-        .ai-studio-spinner {
+        }}
+        .ai-studio-spinner {{
             width: 15px;
             height: 15px;
             border: 2px solid #475569;
@@ -3305,11 +3366,11 @@ def inject_global_styles() -> None:
             border-radius: 50%;
             animation: studioSpin 0.85s linear infinite;
             flex-shrink: 0;
-        }
-        @keyframes studioSpin {
-            to { transform: rotate(360deg); }
-        }
-        .ai-user-bubble {
+        }}
+        @keyframes studioSpin {{
+            to {{ transform: rotate(360deg); }}
+        }}
+        .ai-user-bubble {{
             background: #1e293b !important;
             border: 1px solid #475569 !important;
             border-radius: 12px 12px 4px 12px;
@@ -3319,46 +3380,46 @@ def inject_global_styles() -> None:
             font-weight: 600;
             margin: 0.45rem 0;
             text-align: right;
-        }
-        .ai-tutor-card {
+        }}
+        .ai-tutor-card {{
             background: #141a29 !important;
             border: 1px solid #334155 !important;
             border-radius: 14px;
             padding: 0.85rem 0.95rem;
             margin: 0.45rem 0;
             color: #f8fafc !important;
-        }
-        .ai-tutor-card-head {
+        }}
+        .ai-tutor-card-head {{
             display: flex;
             align-items: center;
             justify-content: space-between;
             margin-bottom: 0.5rem;
             padding-bottom: 0.35rem;
             border-bottom: 1px solid #263045;
-        }
-        .ai-tutor-label {
+        }}
+        .ai-tutor-label {{
             font-family: "JetBrains Mono", "Noto Sans TC", monospace;
             font-size: 0.68rem;
             font-weight: 800;
             color: #a5b4fc !important;
             letter-spacing: 0.04em;
-        }
-        .ai-tutor-guard-tag {
+        }}
+        .ai-tutor-guard-tag {{
             font-family: "JetBrains Mono", "Noto Sans TC", monospace;
             font-size: 0.66rem;
             color: #6ee7b7 !important;
-        }
+        }}
         .ai-tutor-body,
         .ai-tutor-body p,
-        .ai-tutor-body li {
+        .ai-tutor-body li {{
             color: #f1f5f9 !important;
             font-size: 0.86rem !important;
             line-height: 1.56 !important;
-        }
-        .ai-tutor-body b {
+        }}
+        .ai-tutor-body b {{
             color: #ffffff !important;
-        }
-        .ai-tutor-body code {
+        }}
+        .ai-tutor-body code {{
             background: #1e293b !important;
             color: #67e8f9 !important;
             border: 1px solid #334155 !important;
@@ -3366,30 +3427,30 @@ def inject_global_styles() -> None:
             border-radius: 4px !important;
             font-family: "JetBrains Mono", monospace !important;
             font-size: 0.8rem !important;
-        }
-        .ai-studio-input-hint {
+        }}
+        .ai-studio-input-hint {{
             display: flex;
             justify-content: space-between;
             font-size: 0.71rem;
             color: #cbd5e1 !important;
             margin-top: 0.25rem;
-        }
-        .ai-studio-input-hint span {
+        }}
+        .ai-studio-input-hint span {{
             color: #cbd5e1 !important;
-        }
+        }}
 
         /* =========================================================
            11. REALISTIC VS CODE EDITOR SHELL + ACE SYNTAX EDITOR
            ========================================================= */
-        .vscode-window-shell {
+        .vscode-window-shell {{
             background: #1e1e1e !important;
             border: 1px solid #333333 !important;
             border-bottom: none !important;
             border-radius: 12px 12px 0 0;
             overflow: hidden;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-        }
-        .vscode-titlebar {
+        }}
+        .vscode-titlebar {{
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -3398,29 +3459,29 @@ def inject_global_styles() -> None:
             padding: 0.34rem 0.75rem;
             font-size: 0.75rem;
             color: #e5e7eb !important;
-        }
-        .vscode-titlebar span {
+        }}
+        .vscode-titlebar span {{
             color: #e5e7eb !important;
-        }
-        .vscode-traffic {
+        }}
+        .vscode-traffic {{
             display: inline-flex;
             align-items: center;
             gap: 6px;
-        }
-        .vscode-dot {
+        }}
+        .vscode-dot {{
             width: 10px;
             height: 10px;
             border-radius: 50%;
             display: inline-block;
-        }
-        .vscode-win-controls {
+        }}
+        .vscode-win-controls {{
             display: inline-flex;
             gap: 10px;
             color: #cbd5e1 !important;
             font-family: monospace;
             font-size: 0.76rem;
-        }
-        .vscode-menubar {
+        }}
+        .vscode-menubar {{
             display: flex;
             align-items: center;
             gap: 14px;
@@ -3429,11 +3490,11 @@ def inject_global_styles() -> None:
             padding: 0.22rem 0.85rem;
             font-size: 0.73rem;
             color: #d1d5db !important;
-        }
-        .vscode-menubar span {
+        }}
+        .vscode-menubar span {{
             color: #d1d5db !important;
-        }
-        .vscode-tabbar-strip {
+        }}
+        .vscode-tabbar-strip {{
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -3443,8 +3504,8 @@ def inject_global_styles() -> None:
             border-bottom: 1px solid #2b2b2b !important;
             padding-right: 0.5rem;
             font-size: 0.76rem;
-        }
-        .vscode-tab-active {
+        }}
+        .vscode-tab-active {{
             display: inline-flex;
             align-items: center;
             gap: 7px;
@@ -3454,11 +3515,11 @@ def inject_global_styles() -> None:
             padding: 0.42rem 0.85rem;
             color: #ffffff !important;
             font-weight: 600;
-        }
-        .vscode-tab-active span {
+        }}
+        .vscode-tab-active span {{
             color: #ffffff !important;
-        }
-        .py-badge-icon {
+        }}
+        .py-badge-icon {{
             display: inline-block;
             padding: 0.05rem 0.3rem;
             border-radius: 3px;
@@ -3467,15 +3528,15 @@ def inject_global_styles() -> None:
             font-family: "JetBrains Mono", monospace;
             font-size: 0.65rem;
             font-weight: 800;
-        }
-        .vscode-unsaved-dot {
+        }}
+        .vscode-unsaved-dot {{
             width: 7px;
             height: 7px;
             border-radius: 50%;
             background: #67e8f9;
             display: inline-block;
-        }
-        .vscode-breadcrumb {
+        }}
+        .vscode-breadcrumb {{
             background: #1e1e1e !important;
             border-left: 1px solid #333333;
             border-right: 1px solid #333333;
@@ -3484,9 +3545,9 @@ def inject_global_styles() -> None:
             font-family: "JetBrains Mono", monospace;
             font-size: 0.72rem;
             color: #cbd5e1 !important;
-        }
+        }}
 
-        .vscode-activity-bar {
+        .vscode-activity-bar {{
             background: #181818 !important;
             border: 1px solid #2b2b2b;
             border-right: none;
@@ -3497,29 +3558,29 @@ def inject_global_styles() -> None:
             justify-content: space-between;
             padding: 0.55rem 0;
             color: #9ca3af !important;
-        }
-        .vscode-act-group {
+        }}
+        .vscode-act-group {{
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 14px;
-        }
-        .vscode-act-active {
+        }}
+        .vscode-act-active {{
             color: #ffffff !important;
             border-left: 2px solid #ffffff;
             padding-left: 6px;
             margin-left: -8px;
-        }
+        }}
 
-        iframe[title*="streamlit_ace"] {
+        iframe[title*="streamlit_ace"] {{
             background-color: #1e1e1e !important;
             border: 1px solid #2b2b2b !important;
             border-left: none !important;
             border-radius: 0 !important;
             display: block !important;
-        }
+        }}
 
-        .vscode-terminal-tabs {
+        .vscode-terminal-tabs {{
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -3532,16 +3593,16 @@ def inject_global_styles() -> None:
             letter-spacing: 0.05em;
             color: #cbd5e1 !important;
             margin-top: 0.35rem;
-        }
-        .vscode-terminal-tabs span {
+        }}
+        .vscode-terminal-tabs span {{
             color: #cbd5e1 !important;
-        }
-        .vscode-term-tab-active {
+        }}
+        .vscode-term-tab-active {{
             color: #ffffff !important;
             border-bottom: 1.5px solid #3794ff;
             padding-bottom: 2px;
-        }
-        .vscode-terminal-prompt {
+        }}
+        .vscode-terminal-prompt {{
             font-family: "JetBrains Mono", "Noto Sans TC", Consolas, monospace;
             font-size: 0.79rem;
             background: #181818 !important;
@@ -3550,22 +3611,22 @@ def inject_global_styles() -> None:
             padding: 0.5rem 0.7rem;
             color: #f1f5f9 !important;
             margin-bottom: 0.45rem;
-        }
-        .vscode-terminal-prompt b {
+        }}
+        .vscode-terminal-prompt b {{
             color: #ffffff !important;
-        }
-        .vscode-terminal-prompt code {
+        }}
+        .vscode-terminal-prompt code {{
             background: #1e293b !important;
             color: #7dd3fc !important;
             border: 1px solid #334155 !important;
             padding: 0.08rem 0.3rem !important;
             border-radius: 4px !important;
-        }
-        .vscode-terminal-prompt span.ps-prefix {
+        }}
+        .vscode-terminal-prompt span.ps-prefix {{
             color: #67e8f9 !important;
             font-weight: 600;
-        }
-        .vscode-statusbar {
+        }}
+        .vscode-statusbar {{
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -3579,12 +3640,12 @@ def inject_global_styles() -> None:
             font-size: 0.72rem;
             font-weight: 600;
             margin-top: 0.25rem;
-        }
-        .vscode-statusbar span {
+        }}
+        .vscode-statusbar span {{
             color: #ffffff !important;
-        }
+        }}
 
-        .desktop-dock-strip {
+        .desktop-dock-strip {{
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -3596,17 +3657,17 @@ def inject_global_styles() -> None:
             font-size: 0.72rem;
             color: #cbd5e1 !important;
             user-select: none;
-        }
+        }}
         .desktop-dock-strip div,
-        .desktop-dock-strip span {
+        .desktop-dock-strip span {{
             color: #cbd5e1 !important;
-        }
-        .dock-icons {
+        }}
+        .dock-icons {{
             display: inline-flex;
             align-items: center;
             gap: 10px;
-        }
-        .dock-pill-vs {
+        }}
+        .dock-pill-vs {{
             background: #1e293b !important;
             border: 1px solid #38bdf8 !important;
             color: #7dd3fc !important;
@@ -3615,10 +3676,10 @@ def inject_global_styles() -> None:
             font-family: "JetBrains Mono", monospace;
             font-weight: 700;
             font-size: 0.68rem;
-        }
+        }}
 
         /* Amber & Emerald Console Callout Banners (Light Surface -> Dark Text) */
-        .amber-callout {
+        [data-testid="stAppViewContainer"] .amber-callout {{
             background: #fffbeb !important;
             border: 1px solid #f59e0b !important;
             border-left: 5px solid #d97706 !important;
@@ -3628,12 +3689,12 @@ def inject_global_styles() -> None:
             font-size: 0.85rem;
             line-height: 1.48;
             margin-bottom: 0.55rem;
-        }
-        .amber-callout b,
-        .amber-callout span {
+        }}
+        [data-testid="stAppViewContainer"] .amber-callout b,
+        [data-testid="stAppViewContainer"] .amber-callout span {{
             color: #78350f !important;
-        }
-        .ok-callout {
+        }}
+        [data-testid="stAppViewContainer"] .ok-callout {{
             background: #ecfdf5 !important;
             border: 1px solid #10b981 !important;
             border-left: 5px solid #059669 !important;
@@ -3643,14 +3704,14 @@ def inject_global_styles() -> None:
             font-size: 0.85rem;
             font-weight: 700;
             margin-bottom: 0.55rem;
-        }
-        .ok-callout b,
-        .ok-callout span {
+        }}
+        [data-testid="stAppViewContainer"] .ok-callout b,
+        [data-testid="stAppViewContainer"] .ok-callout span {{
             color: #065f46 !important;
-        }
+        }}
 
         /* Dedicated Standing Orange Cat AI Agent Panel (Light Peach Surface -> Dark Text) */
-        .cat-card {
+        [data-testid="stAppViewContainer"] .cat-card {{
             background: linear-gradient(165deg, #fff7ed 0%, #ffffff 100%) !important;
             border: 1px solid #fdba74 !important;
             border-radius: 16px;
@@ -3659,15 +3720,21 @@ def inject_global_styles() -> None:
             margin-bottom: 0.65rem;
             box-shadow: 0 6px 18px rgba(234, 88, 12, 0.14);
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-        .cat-card div {
+        }}
+        [data-testid="stAppViewContainer"] .cat-card div,
+        [data-testid="stAppViewContainer"] .cat-card p {{
             color: #0f172a !important;
-        }
-        .cat-card:hover {
+        }}
+        [data-testid="stAppViewContainer"] .cat-card code {{
+            background: #ffedd5 !important;
+            color: #9a3412 !important;
+            border: 1px solid #fdba74 !important;
+        }}
+        .cat-card:hover {{
             transform: translateY(-2px);
             border-color: #ea580c !important;
-        }
-        .cat-photo-frame {
+        }}
+        .cat-photo-frame {{
             display: inline-block;
             padding: 6px;
             border-radius: 16px;
@@ -3676,18 +3743,18 @@ def inject_global_styles() -> None:
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
             animation: catGentleFloat 2.8s ease-in-out infinite alternate;
             margin-bottom: 0.4rem;
-        }
-        @keyframes catGentleFloat {
-            0% { transform: translateY(0px) scale(1); }
-            100% { transform: translateY(-4px) scale(1.02); }
-        }
-        .cat-photo {
+        }}
+        @keyframes catGentleFloat {{
+            0% {{ transform: translateY(0px) scale(1); }}
+            100% {{ transform: translateY(-4px) scale(1.02); }}
+        }}
+        .cat-photo {{
             width: 96px;
             height: auto;
             display: block;
             border-radius: 12px;
-        }
-        .cat-fallback {
+        }}
+        .cat-fallback {{
             width: 88px;
             height: 88px;
             border-radius: 14px;
@@ -3698,8 +3765,8 @@ def inject_global_styles() -> None:
             justify-content: center;
             font-size: 2rem;
             font-weight: 800;
-        }
-        .cat-status-pill {
+        }}
+        .cat-status-pill {{
             display: inline-block;
             padding: 0.16rem 0.62rem;
             border-radius: 999px;
@@ -3709,56 +3776,56 @@ def inject_global_styles() -> None:
             font-size: 0.72rem;
             font-weight: 800;
             letter-spacing: 0.04em;
-        }
+        }}
 
         /* Non-Overlapping Blue Stage Distribution Pills in Instructor View */
-        .stage-dist-grid {
+        .stage-dist-grid {{
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 6px;
             margin: 0.5rem 0 0.85rem 0;
-        }
-        .stage-dist-pill {
+        }}
+        .stage-dist-pill {{
             border-radius: 10px;
             padding: 0.45rem 0.35rem;
             text-align: center;
             border: 1px solid rgba(255, 255, 255, 0.25);
-        }
-        .stage-dist-name {
+        }}
+        .stage-dist-name {{
             font-size: 0.71rem;
             font-weight: 700;
             color: #f8fafc !important;
             line-height: 1.2;
-        }
-        .stage-dist-val {
+        }}
+        .stage-dist-val {{
             font-family: "JetBrains Mono", monospace;
             font-size: 0.96rem;
             font-weight: 800;
             color: #ffffff !important;
             margin-top: 2px;
-        }
+        }}
 
         /* Clean Local Self-Check Rubric Grid */
-        .rubric-item-card {
+        .rubric-item-card {{
             background: #0d1320 !important;
             border: 1px solid #2b384f !important;
             border-radius: 12px;
             padding: 0.72rem 0.85rem;
             margin-bottom: 0.5rem;
-        }
-        .rubric-item-head {
+        }}
+        .rubric-item-head {{
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
             margin-bottom: 0.25rem;
-        }
-        .rubric-item-title {
+        }}
+        .rubric-item-title {{
             font-size: 0.88rem;
             font-weight: 800;
             color: #93c5fd !important;
-        }
-        .rubric-item-badge {
+        }}
+        .rubric-item-badge {{
             font-family: "JetBrains Mono", "Noto Sans TC", monospace;
             font-size: 0.68rem;
             font-weight: 700;
@@ -3767,12 +3834,12 @@ def inject_global_styles() -> None:
             background: #1e293b;
             border: 1px solid #475569;
             color: #e2e8f0 !important;
-        }
-        .rubric-item-desc {
+        }}
+        .rubric-item-desc {{
             font-size: 0.84rem;
             color: #cbd5e1 !important;
             line-height: 1.48;
-        }
+        }}
         </style>
         """,
         unsafe_allow_html=True,
@@ -4112,12 +4179,12 @@ def render_student_pair_stage(task: Dict[str, Any]) -> None:
     st.markdown(
         f"""
         <div class='scaffold-card'>
-            <div style='font-size:0.76rem; font-weight:800; color:#1d4ed8 !important;'>
+            <div style='font-size:0.82rem; font-weight:800; color:#1d4ed8 !important;'>
                 {html_lib.escape(tr('pair_your_head', short_title=task['short_title']))}
             </div>
-            <p style='margin:0.35rem 0 0.2rem 0; font-size:0.9rem;'><b>{html_lib.escape(tr('pair_in_lbl'))}</b> {my_in}</p>
-            <p style='margin:0.2rem 0; font-size:0.9rem;'><b>{html_lib.escape(tr('pair_step_lbl'))}</b> {my_step}</p>
-            <p style='margin:0.2rem 0 0 0; font-size:0.9rem;'><b>{html_lib.escape(tr('pair_stop_lbl'))}</b> {my_stop}</p>
+            <p style='margin:0.4rem 0 0.25rem 0; font-size:0.94rem; color:#0f172a !important;'><b>{html_lib.escape(tr('pair_in_lbl'))}</b> {my_in}</p>
+            <p style='margin:0.25rem 0; font-size:0.94rem; color:#0f172a !important;'><b>{html_lib.escape(tr('pair_step_lbl'))}</b> {my_step}</p>
+            <p style='margin:0.25rem 0 0 0; font-size:0.94rem; color:#0f172a !important;'><b>{html_lib.escape(tr('pair_stop_lbl'))}</b> {my_stop}</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -4128,12 +4195,12 @@ def render_student_pair_stage(task: Dict[str, Any]) -> None:
     st.markdown(
         f"""
         <div class='scaffold-card'>
-            <div style='font-size:0.74rem; font-weight:800; color:#92400e !important;'>
+            <div style='font-size:0.8rem; font-weight:800; color:#b45309 !important;'>
                 {html_lib.escape(tr('pair_peer_head', short_title=task['short_title']))}
             </div>
-            <p style='margin:0.35rem 0 0.2rem 0; font-size:0.9rem;'><b>{html_lib.escape(tr('pair_in_lbl'))}</b> {html_lib.escape(peer['inputs'])}</p>
-            <p style='margin:0.2rem 0; font-size:0.9rem;'><b>{html_lib.escape(tr('pair_step_lbl'))}</b> {html_lib.escape(peer['state_update'])}</p>
-            <p style='margin:0.2rem 0 0.35rem 0; font-size:0.9rem;'><b>{html_lib.escape(tr('pair_stop_lbl'))}</b> {html_lib.escape(peer['stopping_condition'])}</p>
+            <p style='margin:0.4rem 0 0.25rem 0; font-size:0.94rem; color:#0f172a !important;'><b>{html_lib.escape(tr('pair_in_lbl'))}</b> {html_lib.escape(peer['inputs'])}</p>
+            <p style='margin:0.25rem 0; font-size:0.94rem; color:#0f172a !important;'><b>{html_lib.escape(tr('pair_step_lbl'))}</b> {html_lib.escape(peer['state_update'])}</p>
+            <p style='margin:0.25rem 0 0.4rem 0; font-size:0.94rem; color:#0f172a !important;'><b>{html_lib.escape(tr('pair_stop_lbl'))}</b> {html_lib.escape(peer['stopping_condition'])}</p>
             <div>{tags_html}</div>
         </div>
         """,
@@ -4173,10 +4240,10 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
             <div class='cat-card'>
                 <div class='cat-photo-frame'>{cat_img}</div><br>
                 <span class='cat-status-pill'>{html_lib.escape(tr('cat_standing_pill', short_title=task['short_title']))}</span>
-                <div style='font-size:0.95rem; font-weight:800; color:#0f172a !important; margin-top:0.25rem;'>
+                <div style='font-size:0.96rem; font-weight:800; color:#0f172a !important; margin-top:0.25rem;'>
                     {html_lib.escape(tr('cat_title'))}
                 </div>
-                <div style='font-size:0.82rem; color:#334155 !important; margin-top:0.2rem;'>
+                <div style='font-size:0.84rem; color:#1e293b !important; margin-top:0.2rem;'>
                     {tr('cat_sub', filename=html_lib.escape(task['filename']))}
                 </div>
             </div>
@@ -4339,18 +4406,19 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
         if st.session_state.cat_copied_notice.get(tid, False):
             st.code(latest["plain"], language="text")
 
-    with st.form(key=f"studio_chat_form_{tid}", clear_on_submit=True):
-        q_col, s_col = st.columns([4.2, 0.9], gap="small")
-        with q_col:
-            user_question = st.text_input(
-                "Ask AI studio",
+    with st.form(key=f"studio_form_{tid}", clear_on_submit=True):
+        f_col1, f_col2 = st.columns([4.2, 1.0], gap="small")
+        with f_col1:
+            user_prompt = st.text_input(
+                "Ask a question",
                 placeholder=tr("studio_input_ph", fn_name=task["function_name"]),
                 label_visibility="collapsed",
+                key=f"studio_input_{tid}",
             )
-        with s_col:
-            sent = st.form_submit_button("➤", type="primary", use_container_width=True)
-        if sent and user_question.strip():
-            submit_studio_prompt(task, user_question)
+        with f_col2:
+            send_clicked = st.form_submit_button("➤", type="primary", use_container_width=True)
+        if send_clicked and user_prompt.strip():
+            submit_studio_prompt(task, user_prompt)
             st.rerun()
 
     st.markdown(
@@ -4366,81 +4434,84 @@ def render_student_genai_stage(task: Dict[str, Any]) -> None:
 
 def render_student_audit_stage(task: Dict[str, Any]) -> None:
     tid = task["id"]
-    ah = task["audit_hints"]
     st.markdown(f"#### {tr('audit_title', short_title=task['short_title'])}")
     st.markdown(
         f"""
         <div class='scaffold-card-amber'>
-            <div style='font-size:0.76rem; font-weight:800; color:#92400e !important;'>
-                {html_lib.escape(tr('audit_banner_head'))}
-            </div>
-            <p style='margin:0.25rem 0 0 0; font-size:0.88rem; color:#78350f !important;'>
-                {html_lib.escape(tr('audit_banner_body'))}
-            </p>
+            <div style='font-size:0.84rem; font-weight:800; color:#451a03 !important;'>{html_lib.escape(tr('audit_banner_head'))}</div>
+            <p style='margin:0.35rem 0 0 0; font-size:0.9rem; color:#78350f !important;'>{html_lib.escape(tr('audit_banner_body'))}</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    t_checks = st.session_state.audit_checks_by_task[tid]
-    t_checks["check_1"] = st.checkbox(ah["check_1"], value=t_checks["check_1"], key=f"aud1_{tid}")
-    t_checks["check_2"] = st.checkbox(ah["check_2"], value=t_checks["check_2"], key=f"aud2_{tid}")
-    t_checks["check_3"] = st.checkbox(ah["check_3"], value=t_checks["check_3"], key=f"aud3_{tid}")
+    audit_hints = task["audit_hints"]
+    checks = st.session_state.audit_checks_by_task[tid]
+    checks["check_1"] = st.checkbox(
+        audit_hints["check_1"],
+        value=checks["check_1"],
+        key=f"aud1_{tid}",
+    )
+    checks["check_2"] = st.checkbox(
+        audit_hints["check_2"],
+        value=checks["check_2"],
+        key=f"aud2_{tid}",
+    )
+    checks["check_3"] = st.checkbox(
+        audit_hints["check_3"],
+        value=checks["check_3"],
+        key=f"aud3_{tid}",
+    )
+    st.caption(audit_hints["line_tip"])
 
-    st.caption(ah["line_tip"])
     code_lines = st.session_state.code_buffers.get(tid, task["starter_code"]).splitlines()
     max_line = max(1, len(code_lines))
-    st.session_state.audit_verified_line_by_task[tid] = st.number_input(
+    curr_line = min(st.session_state.audit_verified_line_by_task.get(tid, 1), max_line)
+    verified_line = st.number_input(
         tr("audit_line_num", filename=task["filename"]),
         min_value=1,
         max_value=max_line,
-        value=min(st.session_state.audit_verified_line_by_task[tid], max_line),
+        value=curr_line,
         step=1,
         key=f"aud_line_{tid}",
     )
-    chosen_line = st.session_state.audit_verified_line_by_task[tid]
-    tagged_preview = code_lines[chosen_line - 1].strip() or "(blank line)"
-    st.code(f"{task['filename']} · Line {chosen_line}: {tagged_preview}", language="python")
+    st.session_state.audit_verified_line_by_task[tid] = int(verified_line)
+    preview = code_lines[int(verified_line) - 1].strip() if code_lines else ""
+    st.code(f"{task['filename']} · Line {int(verified_line)}: {preview}", language="python")
 
-    all_checked = all(t_checks.values()) and chosen_line >= 1
-    if st.button(tr("audit_confirm_btn"), key=f"confirm_aud_{tid}", type="primary", use_container_width=True):
-        if not all_checked:
-            st.warning(tr("audit_warn"))
-        else:
+    if st.button(tr("audit_confirm_btn"), key=f"confirm_audit_{tid}", type="primary", use_container_width=True):
+        if all([checks["check_1"], checks["check_2"], checks["check_3"]]) and verified_line >= 1:
             st.session_state.stage = "Reflect"
             st.rerun()
+        else:
+            st.warning(tr("audit_warn"))
 
 
 def render_student_reflect_stage(task: Dict[str, Any]) -> None:
     tid = task["id"]
     st.markdown(f"#### {tr('reflect_title', short_title=task['short_title'])}")
-
-    my_step = html_lib.escape(st.session_state.think_step.get(tid, "").strip() or tr("reflect_no_note"))
-    current_code = st.session_state.code_buffers.get(tid, task["starter_code"])
-    passed_flag = tid in st.session_state.completed_tasks
+    note = html_lib.escape(st.session_state.think_step.get(tid, "").strip() or tr("reflect_no_note"))
+    fb = st.session_state.task_feedback.get(tid)
+    status = tr("reflect_status_ok") if (fb and fb.get("ok")) else tr("reflect_status_wip")
 
     st.markdown(
         f"""
         <div class='scaffold-card'>
-            <div style='font-size:0.75rem; font-weight:800; color:#1d4ed8 !important;'>
-                {html_lib.escape(tr('reflect_think_head', short_title=task['short_title']))}
-            </div>
-            <p style='margin:0.25rem 0 0 0; font-size:0.9rem; color:#0f172a !important;'>{my_step}</p>
+            <div style='font-size:0.82rem; font-weight:800; color:#1d4ed8 !important;'>{html_lib.escape(tr('reflect_think_head', short_title=task['short_title']))}</div>
+            <p style='margin:0.35rem 0 0 0; font-size:0.94rem; color:#0f172a !important;'>{note}</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
-
-    status_label = tr("reflect_status_ok") if passed_flag else tr("reflect_status_wip")
-    st.caption(tr("reflect_code_cap", filename=task["filename"], status=status_label))
-    st.code(current_code, language="python")
+    st.caption(tr("reflect_code_cap", filename=task["filename"], status=status))
+    st.code(st.session_state.code_buffers.get(tid, task["starter_code"]), language="python")
 
     st.session_state.reflect_habit[tid] = st.text_area(
         f"{task['reflect_prompt']} {tr('reflect_ram_suffix')}",
         value=st.session_state.reflect_habit[tid],
         height=76,
         placeholder=tr("reflect_ph", fn_name=task["function_name"], rule=task["simple_rule"]),
-        key=f"ref_area_{tid}",
+        key=f"ref_txt_{tid}",
     )
     st.caption(tr("reflect_zero_cap"))
 
@@ -4464,37 +4535,31 @@ def render_student_reflect_stage(task: Dict[str, Any]) -> None:
         st.write(tr("gov_p1"))
         st.write(tr("gov_p2"))
         st.write(tr("gov_p3"))
-        st.caption(
-            "References (APA 7): Sweller, J. (2011). Cognitive load theory. Psychology of Learning and Motivation, 55, "
-            "37–76. https://doi.org/10.1016/B978-0-12-387691-1.00002-8 | Vygotsky, L. S. (1978). Mind in society: The "
-            "development of higher psychological processes. Harvard University Press."
-        )
 
 
 # =========================================================
-# LEFT SCAFFOLD PANE: INSTRUCTOR SIMULATED CLASSROOM VIEW + MODAL
+# LEFT SCAFFOLD PANE: INSTRUCTOR SIMULATED CLASSROOM DEMO
 # =========================================================
-@st.dialog("Project to Screen · 課堂投屏對比", width="large")
-def show_bottleneck_modal(bn: Dict[str, Any], task: Dict[str, Any]) -> None:
-    st.markdown(f"### {tr('dialog_title')}")
-    st.caption(tr("dialog_cap", short_title=task["short_title"], filename=task["filename"]))
-    st.markdown(f"**{bn['title']}**")
-    st.write(bn["summary"])
+@st.dialog("Project to Screen · Simulated Bottleneck Comparison")
+def show_bottleneck_dialog(bottleneck: Dict[str, str], task_short: str, filename: str) -> None:
+    st.markdown(f"### {bottleneck['title']}")
+    st.caption(tr("dialog_cap", short_title=task_short, filename=filename))
+    st.write(bottleneck["summary"])
 
-    c1, c2 = st.columns(2, gap="medium")
-    with c1:
+    d1, d2 = st.columns(2, gap="medium")
+    with d1:
         st.markdown(f"**{tr('dialog_math')}**")
         st.markdown("<div class='dialog-math-box'>", unsafe_allow_html=True)
-        st.latex(bn["math_rule"])
+        st.latex(bottleneck["math_rule"])
         st.markdown("</div>", unsafe_allow_html=True)
-    with c2:
+    with d2:
         st.markdown(f"**{tr('dialog_buggy')}**")
-        st.code(bn["buggy_code"], language="python")
+        st.code(bottleneck["buggy_code"], language="python")
 
     st.markdown(
         f"""
         <div class='dialog-prompt-box'>
-            <b>{html_lib.escape(tr('dialog_prompt_lbl'))}</b> {html_lib.escape(bn['discussion_prompt'])}
+            <b>{html_lib.escape(tr('dialog_prompt_lbl'))}</b> {html_lib.escape(bottleneck['discussion_prompt'])}
         </div>
         """,
         unsafe_allow_html=True,
@@ -4506,32 +4571,31 @@ def render_instructor_view(task: Dict[str, Any]) -> None:
     st.caption(tr("instr_cap"))
 
     st.markdown(f"**{tr('instr_dist_head')}**")
-    stage_labels = tr("stage_labels")
-    sim_counts = [
-        (stage_labels["Think"], 6, "#1d4ed8"),
-        (stage_labels["Pair"], 8, "#2563eb"),
-        (stage_labels["GenAI Support"], 11, "#3b82f6"),
-        (stage_labels["Audit"], 5, "#60a5fa"),
-        (stage_labels["Reflect"], 4, "#0284c7"),
+    stage_pills = [
+        ("Think" if get_lang() == "en" else "思考", "6", "#1d4ed8"),
+        ("Pair" if get_lang() == "en" else "配對", "5", "#1e40af"),
+        ("GenAI" if get_lang() == "en" else "GenAI", "7", "#2563eb"),
+        ("Audit" if get_lang() == "en" else "審核", "4", "#0284c7"),
+        ("Reflect" if get_lang() == "en" else "反思", "2", "#0369a1"),
     ]
-    pills_html = "".join(
-        f"<div class='stage-dist-pill' style='background:{color};'>"
-        f"<div class='stage-dist-name'>{html_lib.escape(name)}</div>"
-        f"<div class='stage-dist-val'>{cnt}</div>"
+    pills_markup = "".join(
+        f"<div class='stage-dist-pill' style='background:{bg};'>"
+        f"<div class='stage-dist-name'>{name}</div>"
+        f"<div class='stage-dist-val'>{count}</div>"
         f"</div>"
-        for name, cnt, color in sim_counts
+        for name, count, bg in stage_pills
     )
-    st.markdown(f"<div class='stage-dist-grid'>{pills_html}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='stage-dist-grid'>{pills_markup}</div>", unsafe_allow_html=True)
 
     st.markdown(f"**{tr('instr_pace_head')}**")
-    t1, t2 = st.columns(2, gap="small")
-    with t1:
+    p1, p2 = st.columns(2, gap="small")
+    with p1:
         st.session_state.sim_lock_pair = st.toggle(
             tr("instr_lock_pair"),
             value=st.session_state.sim_lock_pair,
             help=tr("instr_lock_pair_help"),
         )
-    with t2:
+    with p2:
         st.session_state.sim_lock_genai = st.toggle(
             tr("instr_lock_genai"),
             value=st.session_state.sim_lock_genai,
@@ -4539,19 +4603,24 @@ def render_instructor_view(task: Dict[str, Any]) -> None:
         )
 
     st.markdown(f"**{tr('instr_bn_head', filename=task['filename'])}**")
-    bn = task["bottleneck_demo"]
+    active_bn = task["bottleneck_demo"]
     st.markdown(
         f"""
-        <div class='scaffold-card-amber'>
-            <div style='font-size:0.72rem; font-weight:800; color:#92400e !important;'>{html_lib.escape(bn['badge'])}</div>
-            <div style='font-size:0.92rem; font-weight:800; color:#0f172a !important; margin-top:0.2rem;'>{html_lib.escape(bn['title'])}</div>
-            <p style='margin:0.25rem 0 0 0; font-size:0.84rem; color:#78350f !important;'>{html_lib.escape(bn['summary'])}</p>
+        <div class='scaffold-card'>
+            <div style='font-size:0.74rem; font-weight:800; color:#b45309 !important;'>{html_lib.escape(active_bn['badge'])}</div>
+            <div style='font-size:0.98rem; font-weight:800; color:#0f172a !important; margin:0.25rem 0;'>{html_lib.escape(active_bn['title'])}</div>
+            <p style='margin:0; font-size:0.9rem; color:#0f172a !important;'>{html_lib.escape(active_bn['summary'])}</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
-    if st.button(tr("instr_proj_btn"), key=f"proj_active_{bn['id']}", type="primary", use_container_width=True):
-        show_bottleneck_modal(bn, task)
+    if st.button(
+        tr("instr_proj_btn"),
+        key=f"proj_{task['id']}_{active_bn['id']}",
+        type="primary",
+        use_container_width=True,
+    ):
+        show_bottleneck_dialog(active_bn, task["short_title"], task["filename"])
 
     with st.expander(tr("instr_cross_exp"), expanded=False):
         st.caption(tr("instr_cross_cap"))
@@ -4563,19 +4632,19 @@ def render_instructor_view(task: Dict[str, Any]) -> None:
             st.markdown(
                 f"""
                 <div class='scaffold-card'>
-                    <div style='font-size:0.71rem; font-weight:800; color:#92400e !important;'>{html_lib.escape(obn['badge'])}</div>
-                    <div style='font-size:0.88rem; font-weight:800; color:#0f172a !important; margin-top:0.15rem;'>{html_lib.escape(obn['title'])}</div>
-                    <p style='margin:0.2rem 0 0 0; font-size:0.82rem; color:#334155 !important;'>{html_lib.escape(obn['summary'])}</p>
+                    <div style='font-size:0.72rem; font-weight:800; color:#1d4ed8 !important;'>{html_lib.escape(obn['badge'])}</div>
+                    <div style='font-size:0.92rem; font-weight:800; color:#0f172a !important; margin:0.2rem 0;'>{html_lib.escape(obn['title'])}</div>
+                    <p style='margin:0; font-size:0.86rem; color:#0f172a !important;'>{html_lib.escape(obn['summary'])}</p>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
             if st.button(
                 f"{tr('instr_proj_btn')} ({other_task['short_title']})",
-                key=f"proj_cross_{obn['id']}",
+                key=f"proj_other_{other_id}_{obn['id']}",
                 use_container_width=True,
             ):
-                show_bottleneck_modal(obn, other_task)
+                show_bottleneck_dialog(obn, other_task["short_title"], other_task["filename"])
 
     with st.expander(tr("instr_rubric_exp"), expanded=False):
         st.write(tr("instr_teacher_note"))
@@ -4595,14 +4664,13 @@ def render_instructor_view(task: Dict[str, Any]) -> None:
 
 
 # =========================================================
-# RIGHT PANE: REALISTIC VS CODE WORKBENCH (ACE SYNTAX + RUN TRIANGLE)
+# RIGHT PERSISTENT PANE: REALISTIC VS CODE WORKBENCH + ACE EDITOR
 # =========================================================
-def render_right_vscode_sandbox(task: Dict[str, Any]) -> None:
+def render_vscode_sandbox_pane(task: Dict[str, Any]) -> None:
     tid = task["id"]
     current_code = st.session_state.code_buffers.get(tid, task["starter_code"])
-    rev = st.session_state.ace_rev.get(tid, 0)
+    fb = st.session_state.task_feedback.get(tid)
 
-    # 1. VS Code Titlebar & Menu Bar
     st.markdown(
         f"""
         <div class='vscode-window-shell'>
@@ -4611,12 +4679,10 @@ def render_right_vscode_sandbox(task: Dict[str, Any]) -> None:
                     <span class='vscode-dot' style='background:#ff5f56;'></span>
                     <span class='vscode-dot' style='background:#ffbd2e;'></span>
                     <span class='vscode-dot' style='background:#27c93f;'></span>
-                    <span style='margin-left:8px; color:#f1f5f9 !important; font-weight:600;'>
-                        {html_lib.escape(task['filename'])} — Logic Bridge Lab — Visual Studio Code (RAM Sandbox)
-                    </span>
                 </div>
+                <span>{html_lib.escape(task['filename'])} — Logic Bridge Lab (RAM-Only VS Code)</span>
                 <div class='vscode-win-controls'>
-                    <span>—</span><span>□</span><span>✕</span>
+                    <span>─</span><span>□</span><span>✕</span>
                 </div>
             </div>
             <div class='vscode-menubar'>
@@ -4628,53 +4694,43 @@ def render_right_vscode_sandbox(task: Dict[str, Any]) -> None:
         unsafe_allow_html=True,
     )
 
-    # 2. VS Code Editor Tab Bar + Top-Right Run Python Triangle Button & Reset Button
-    tab_c1, tab_c2, tab_c3 = st.columns([3.7, 1.35, 0.55], gap="small")
-    with tab_c1:
+    tab_col, run_col, rst_col = st.columns([3.8, 0.55, 0.55], gap="small")
+    with tab_col:
         st.markdown(
             f"""
             <div class='vscode-tabbar-strip'>
                 <div class='vscode-tab-active'>
                     <span class='py-badge-icon'>PY</span>
                     <span>{html_lib.escape(task['filename'])}</span>
-                    <span class='vscode-unsaved-dot' title='Volatile RAM buffer'></span>
+                    <span class='vscode-unsaved-dot' title='Volatile RAM Buffer'></span>
                 </div>
-                <span style='color:#cbd5e1 !important; font-family:"JetBrains Mono",monospace; font-size:0.7rem;'>
-                    {html_lib.escape(task['short_title'])} · UTF-8
-                </span>
+                <span style='font-size:0.71rem; color:#cbd5e1;'>{html_lib.escape(task['short_title'])} · {html_lib.escape(tr('vscode_run_label'))}</span>
             </div>
             """,
             unsafe_allow_html=True,
         )
-    with tab_c2:
+    with run_col:
         run_clicked = st.button(
-            f"▶  {tr('vscode_run_label')}",
-            key=f"vscode_run_btn_{tid}",
+            "▶",
+            key=f"vscode_run_{tid}",
             type="primary",
             help=tr("vscode_run_help", filename=task["filename"]),
             use_container_width=True,
         )
-    with tab_c3:
-        reset_code_clicked = st.button(
+    with rst_col:
+        reset_clicked = st.button(
             "↺",
-            key=f"vscode_reset_code_{tid}",
+            key=f"vscode_rst_{tid}",
             help=tr("vscode_reset_help", filename=task["filename"]),
             use_container_width=True,
         )
 
-    # 3. VS Code Breadcrumb Path
     st.markdown(
-        f"""
-        <div class='vscode-breadcrumb'>
-            logic-bridge-lab &rsaquo; {html_lib.escape(tid)} &rsaquo; {html_lib.escape(task['filename'])} &rsaquo;
-            <span style='color:#7dd3fc !important;'>def {html_lib.escape(task['function_name'])}()</span>
-        </div>
-        """,
+        f"<div class='vscode-breadcrumb'>logic-bridge-lab &rsaquo; {html_lib.escape(tid)} &rsaquo; {html_lib.escape(task['filename'])} &rsaquo; ƒ {html_lib.escape(task['function_name'])}()</div>",
         unsafe_allow_html=True,
     )
 
-    # 4. VS Code Left Activity Bar + Ace Python Syntax-Highlighted Code Editor
-    act_col, ed_col = st.columns([0.065, 0.935], gap="small")
+    act_col, code_col = st.columns([0.36, 4.64], gap="small")
     with act_col:
         st.markdown(
             """
@@ -4687,18 +4743,19 @@ def render_right_vscode_sandbox(task: Dict[str, Any]) -> None:
                     <span title='Extensions'>⊞</span>
                 </div>
                 <div class='vscode-act-group'>
-                    <span title='Account'>☺</span>
+                    <span title='RAM Session Profile'>☺</span>
                     <span title='Settings'>⚙</span>
                 </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-    with ed_col:
+    with code_col:
+        rev = st.session_state.ace_rev.get(tid, 0)
         edited_code = st_ace(
             value=current_code,
             language="python",
-            theme="tomorrow_night_eighties",
+            theme="tomorrow_night",
             key=f"ace_editor_{tid}_{rev}",
             height=318,
             font_size=14,
@@ -4712,10 +4769,9 @@ def render_right_vscode_sandbox(task: Dict[str, Any]) -> None:
             st.session_state.code_buffers[tid] = edited_code
             current_code = edited_code
 
-    # 5. Handle Run / Reset Actions
-    if reset_code_clicked:
+    if reset_clicked:
         st.session_state.code_buffers[tid] = task["starter_code"]
-        st.session_state.ace_rev[tid] = rev + 1
+        st.session_state.ace_rev[tid] = st.session_state.ace_rev.get(tid, 0) + 1
         st.session_state.task_feedback.pop(tid, None)
         st.rerun()
 
@@ -4724,104 +4780,88 @@ def render_right_vscode_sandbox(task: Dict[str, Any]) -> None:
         st.session_state.task_feedback[tid] = result
         if result["ok"] and tid not in st.session_state.completed_tasks:
             st.session_state.completed_tasks.append(tid)
-        st.rerun()
+        elif not result["ok"] and tid in st.session_state.completed_tasks:
+            st.session_state.completed_tasks.remove(tid)
+        fb = result
 
-    # 6. Integrated VS Code Bottom Terminal Panel
-    feedback = st.session_state.task_feedback.get(tid)
-    passed_badge = (
-        f" · {feedback['passed']}/{feedback['total']} PASS"
-        if feedback
-        else f" · 0/{len(task['public_tests']) + len(task['hidden_tests'])} READY"
-    )
     st.markdown(
-        f"""
+        """
         <div class='vscode-terminal-tabs'>
-            <div>
-                <span style='margin-right:14px;'>PROBLEMS</span>
-                <span style='margin-right:14px;'>OUTPUT</span>
-                <span style='margin-right:14px;'>DEBUG CONSOLE</span>
+            <div style='display:flex; gap:14px;'>
+                <span>PROBLEMS</span>
+                <span>OUTPUT</span>
+                <span>DEBUG CONSOLE</span>
                 <span class='vscode-term-tab-active'>TERMINAL</span>
             </div>
-            <span style='color:#7dd3fc !important; font-family:"JetBrains Mono",monospace;'>
-                python3 {html_lib.escape(task['filename'])}{html_lib.escape(passed_badge)}
-            </span>
+            <span style='font-family:"JetBrains Mono",monospace; font-size:0.68rem; color:#93c5fd;'>python · RAM-only</span>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    with st.container(border=True):
-        pub_args = task["public_tests"][0]["input"]
-        pub_sig = f"{task['function_name']}{pub_args} == {task['public_tests'][0]['expected']!r}"
-        st.markdown(
-            f"""
-            <div class='vscode-terminal-prompt'>
-                <span class='ps-prefix'>PS C:\\logic-bridge-lab\\{html_lib.escape(tid)}&gt;</span>
-                python -u {html_lib.escape(task['filename'])}<br>
-                <span style='color:#cbd5e1 !important;'>
-                    {tr('term_ready', short_title=html_lib.escape(task['short_title']), pub_sig=html_lib.escape(pub_sig))}
-                </span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+    pub_args = task["public_tests"][0]["input"]
+    pub_sig = f"{task['function_name']}{pub_args}"
+    st.markdown(
+        f"""
+        <div class='vscode-terminal-prompt'>
+            <span class='ps-prefix'>PS C:\\logic-bridge-lab\\{html_lib.escape(tid)}&gt;</span> python -m unittest {html_lib.escape(task['filename'])}<br>
+            <span style='color:#cbd5e1;'>{tr('term_ready', short_title=html_lib.escape(task['short_title']), pub_sig=html_lib.escape(pub_sig))}</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-        if feedback:
-            if feedback["ok"]:
+    if fb is not None:
+        if fb["ok"]:
+            st.markdown(
+                f"<div class='ok-callout'>✓ {html_lib.escape(fb['message'])}</div>",
+                unsafe_allow_html=True,
+            )
+        else:
+            if fb.get("callout"):
+                l1, l2 = fb["callout"]
                 st.markdown(
-                    f"<div class='ok-callout'>✅ {html_lib.escape(feedback['message'])}</div>",
+                    f"""
+                    <div class='amber-callout'>
+                        <b>{html_lib.escape(l1)}</b><br>
+                        <span>{html_lib.escape(l2)}</span>
+                    </div>
+                    """,
                     unsafe_allow_html=True,
                 )
-            else:
-                if feedback.get("callout"):
-                    line1, line2 = feedback["callout"]
-                    st.markdown(
-                        f"""
-                        <div class='amber-callout'>
-                            <b>{html_lib.escape(line1)}</b><br>
-                            <span>{html_lib.escape(line2)}</span>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                if feedback.get("traceback"):
-                    st.code(feedback["traceback"], language="text")
+            st.caption(fb["message"])
+            if fb.get("traceback"):
+                st.code(fb["traceback"], language="text")
 
-            if feedback.get("trace"):
-                st.caption(tr("term_trace_lbl"))
-                st.code("\n".join(feedback["trace"]), language="text")
+        if fb.get("trace"):
+            st.caption(tr("term_trace_lbl"))
+            st.code("\n".join(fb["trace"]), language="text")
 
-            if feedback.get("details"):
-                display_rows = [
-                    {
-                        tr("col_scope"): d["Scope"],
-                        tr("col_input"): d["Input"],
-                        tr("col_expected"): d["Expected"],
-                        tr("col_actual"): d["Actual"],
-                        tr("col_result"): d["Result"],
-                    }
-                    for d in feedback["details"]
-                ]
-                st.table(display_rows)
+        if fb.get("details"):
+            rows = [
+                {
+                    tr("col_scope"): d["Scope"],
+                    tr("col_input"): d["Input"],
+                    tr("col_expected"): d["Expected"],
+                    tr("col_actual"): d["Actual"],
+                    tr("col_result"): d["Result"],
+                }
+                for d in fb["details"]
+            ]
+            st.table(rows)
 
-    # 7. VS Code Blue Status Bar & Subtle Bottom Desktop Dock Strip
     line_count = max(1, len(current_code.splitlines()))
-    role_display = (
-        TRIO_ROLES[st.session_state.active_role]["label_zh"]
-        if get_lang() == "zh"
-        else TRIO_ROLES[st.session_state.active_role]["label_en"]
-    )
+    proto_footer = "原型任務（純 RAM）" if get_lang() == "zh" else f"{task['status']} (RAM-Only)"
     st.markdown(
         f"""
         <div class='vscode-statusbar'>
-            <span>⎇ main* &nbsp;|&nbsp; ⊗ 0 &nbsp; ⚠ 0 &nbsp;|&nbsp; {html_lib.escape(role_display)}</span>
-            <span>Ln {line_count}, Col 1 &nbsp;|&nbsp; Spaces: 4 &nbsp;|&nbsp; UTF-8 &nbsp;|&nbsp; Python 3.11 (RAM-Only)</span>
+            <span>⎇ main* &nbsp; ⊗ 0 &nbsp; ⚠ 0 &nbsp; ● {html_lib.escape(proto_footer)}</span>
+            <span>Ln {line_count}, Col 1 &nbsp; Spaces: 4 &nbsp; UTF-8 &nbsp; Python 3.11</span>
         </div>
         <div class='desktop-dock-strip'>
             <div class='dock-icons'>
-                <span title='Desktop Workspace'>⊞</span>
-                <span class='dock-pill-vs'>VS Code · {html_lib.escape(task['filename'])}</span>
-                <span title='Orange Cat Socratic Agent'>🐱</span>
+                <span class='dock-pill-vs'>VS Code</span>
+                <span>📁</span><span>🌐</span><span>🧮</span><span>🐱</span>
             </div>
             <div>{html_lib.escape(tr('dock_note', short_title=task['short_title']))}</div>
         </div>
@@ -4831,11 +4871,14 @@ def render_right_vscode_sandbox(task: Dict[str, Any]) -> None:
 
 
 # =========================================================
-# MAIN APPLICATION ENTRY POINT
+# MAIN APPLICATION SHELL
 # =========================================================
 def main() -> None:
     init_session_state()
     inject_global_styles()
+    render_splash_or_transition_hook()
+
+    task = get_task_by_id(st.session_state.selected_task_id)
 
     render_top_header()
 
@@ -4843,31 +4886,30 @@ def main() -> None:
         render_overview_landing()
         return
 
-    active_task = get_task_by_id(st.session_state.selected_task_id)
-    render_top_stage_rail(active_task)
+    render_top_stage_rail(task)
 
-    # Single-Screen Side-by-Side Workspace (44% Left Scaffold / 56% Right VS Code Sandbox)
-    left_pane, right_pane = st.columns([0.44, 0.56], gap="medium")
+    left_col, right_col = st.columns([1.05, 1.0], gap="medium")
 
-    with left_pane:
+    with left_col:
         with st.container(border=True):
             if st.session_state.view_mode == "Instructor":
-                render_instructor_view(active_task)
+                render_instructor_view(task)
             else:
-                stage = st.session_state.stage
-                if stage == "Think":
-                    render_student_think_stage(active_task)
-                elif stage == "Pair":
-                    render_student_pair_stage(active_task)
-                elif stage == "GenAI Support":
-                    render_student_genai_stage(active_task)
-                elif stage == "Audit":
-                    render_student_audit_stage(active_task)
+                curr = st.session_state.stage
+                if curr == "Think":
+                    render_student_think_stage(task)
+                elif curr == "Pair":
+                    render_student_pair_stage(task)
+                elif curr == "GenAI Support":
+                    render_student_genai_stage(task)
+                elif curr == "Audit":
+                    render_student_audit_stage(task)
                 else:
-                    render_student_reflect_stage(active_task)
+                    render_student_reflect_stage(task)
 
-    with right_pane:
-        render_right_vscode_sandbox(active_task)
+    with right_col:
+        with st.container(border=True):
+            render_vscode_sandbox_pane(task)
 
 
 if __name__ == "__main__":
